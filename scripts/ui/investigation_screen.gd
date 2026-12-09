@@ -19,6 +19,8 @@ var _camera_buttons := {}  # camera id -> Button
 var _slot_buttons: Array[Button] = []
 var _board: VBoxContainer
 var _seeking := false
+var _last_scrub_ms := 0
+const SCRUB_INTERVAL_MS := 90  # seek at most ~11 times/s while dragging
 
 
 func _ready() -> void:
@@ -60,6 +62,7 @@ func _ready() -> void:
 	_seek.step = 0.01
 	_seek.drag_started.connect(func(): _seeking = true)
 	_seek.drag_ended.connect(_on_seek_end)
+	_seek.value_changed.connect(_on_seek_scrub)
 	bar.add_child(_seek)
 	_time_label = UiKit.label("", 22, UiKit.TEXT_DIM, false)
 	bar.add_child(_time_label)
@@ -168,6 +171,16 @@ func _refresh_play_button() -> void:
 		_play_btn.text = UiText.t("replay")
 	else:
 		_play_btn.text = UiText.t("play")
+
+
+## While dragging, follow the thumb with throttled seeks so the picture moves.
+## A tap on the bar (no drag) also lands here and seeks once.
+func _on_seek_scrub(value: float) -> void:
+	var now := Time.get_ticks_msec()
+	if _seeking and now - _last_scrub_ms < SCRUB_INTERVAL_MS:
+		return
+	_last_scrub_ms = now
+	player.seek(value)
 
 
 func _on_seek_end(_changed: bool) -> void:
