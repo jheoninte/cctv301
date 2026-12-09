@@ -14,7 +14,7 @@
   `export_presets.cfg`는 기기별 경로가 들어가서 git 제외 중. 대신 설정 절차를 `docs/ANDROID.md`에 정리하고, 실기기에서 .ogv 재생과 시크(seek)가 되는지 확인.
 - [ ] T03 마크 피드백 — 할 일 (Codex 추천)
   "異常をマーク"를 누르면 영상 위에 짧은 플래시/테두리 + 효과음. 발견 시와 실패 시 다르게. `investigation_screen.gd`의 `_on_mark()`.
-- [ ] T04 05번 실영상 연결 — 진행 중 (Claude). 키프레임 3장(ChatGPT)과 빈 화면 7컷은 완료
+- [x] T04 Case 1 실영상 18컷 연결 완료 (Claude). 키프레임 3장(ChatGPT), Veo 11컷(Gemini 앱 02·05, Gemini Enterprise 나머지 9컷, 8초), 키프레임 효과 7컷
   jun이 Veo 05번을 만들면 `tools/cctv_filter.py`로 변환, 재생 확인, `anomalies` 구간 조정.
 
 ## 2일차
