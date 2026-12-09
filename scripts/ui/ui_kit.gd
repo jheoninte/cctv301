@@ -113,6 +113,37 @@ static func button(text: String, min_height: int = 84) -> Button:
 	return b
 
 
+## "Video ad" mark: a rounded screen with a play triangle cut out, drawn in
+## code so it does not depend on an emoji font. Used before hint buttons.
+static func ad_icon(height: int = 30, color: Color = HINT) -> ImageTexture:
+	var w := int(round(height * 1.4))
+	var h := height
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	var r := h * 0.22
+	# Triangle (cut out): points left-top, left-bottom, right-middle.
+	var a := Vector2(w * 0.40, h * 0.26)
+	var b := Vector2(w * 0.40, h * 0.74)
+	var c := Vector2(w * 0.66, h * 0.50)
+	for y in h:
+		for x in w:
+			var p := Vector2(x + 0.5, y + 0.5)
+			# Rounded rectangle coverage.
+			var qx := maxf(maxf(r - p.x, p.x - (w - r)), 0.0)
+			var qy := maxf(maxf(r - p.y, p.y - (h - r)), 0.0)
+			var inside := Vector2(qx, qy).length() <= r
+			if not inside:
+				continue
+			var in_tri := _side(p, a, b) <= 0.0 and _side(p, b, c) <= 0.0 and _side(p, c, a) <= 0.0
+			if not in_tri:
+				img.set_pixel(x, y, color)
+	return ImageTexture.create_from_image(img)
+
+
+static func _side(p: Vector2, a: Vector2, b: Vector2) -> float:
+	return (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x)
+
+
 ## Plays the UI tap sound (via the Sfx autoload, if it is running).
 static func click(from: Node) -> void:
 	var sfx := from.get_node_or_null("/root/Sfx")

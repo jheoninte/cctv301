@@ -651,7 +651,8 @@ func _close_detail() -> void:
 # --- Hint (rewarded ad) ----------------------------------------------------
 # The hint points at one clue the solution needs that the player has not found:
 # its camera tab and time slot get a ★, like the hints after a wrong report.
-# A rewarded ad is offered first; with no ad available the hint is free.
+# It always costs one rewarded ad watched to the end. With no ad loaded the
+# dialog says so and a new ad starts loading for the next try.
 
 func open_hint() -> void:
 	_close_hint()
@@ -660,12 +661,16 @@ func open_hint() -> void:
 	var clue_id := GameState.next_hint_clue()
 	if clue_id == "":
 		box.add_child(UiKit.story_label(UiText.t("hint_none"), 26))
+	elif not Ads.is_ready():
+		Ads.preload_ad()
+		box.add_child(UiKit.story_label(UiText.t("hint_no_ad"), 26))
 	else:
-		var with_ad := Ads.is_ready()
-		box.add_child(UiKit.story_label(UiText.t("hint_offer" if with_ad else "hint_free_offer"), 26))
-		var go := UiKit.button(UiText.t("hint_watch_ad" if with_ad else "hint_free"), 88)
+		box.add_child(UiKit.story_label(UiText.t("hint_offer"), 26))
+		var go := UiKit.button(UiText.t("hint_watch_ad"), 88)
 		go.name = "HintGoButton"
 		go.add_theme_color_override("font_color", UiKit.HINT)
+		go.icon = UiKit.ad_icon(30)
+		go.add_theme_constant_override("h_separation", 12)
 		go.pressed.connect(_on_hint_go)
 		box.add_child(go)
 	var close := UiKit.button(UiText.t("close"), 64)
@@ -681,13 +686,18 @@ func _on_hint_go() -> void:
 		return
 	player.pause()
 	_refresh_play_button()
-	Ads.show_rewarded(func(result: String) -> void:
-		if not is_inside_tree():
-			return
-		if result == "skipped":
-			_show_toast(UiText.t("hint_skipped"), UiKit.TEXT_DIM)
-			return
-		give_hint(clue_id))
+	Ads.show_rewarded(_on_hint_ad.bind(clue_id))
+
+
+func _on_hint_ad(result: String, clue_id: String) -> void:
+	if not is_inside_tree():
+		return
+	if result == "rewarded":
+		give_hint(clue_id)
+	elif result == "skipped":
+		_show_toast(UiText.t("hint_skipped"), UiKit.TEXT_DIM)
+	else:
+		_show_toast(UiText.t("hint_no_ad").replace("\n", ""), UiKit.TEXT_DIM)
 
 
 ## Put the ★ on the clue's camera and time slot and say where to look.
