@@ -17,3 +17,6 @@ assets/raw/
 Thumbs.db
 .vscode/
 *.tmp
+
+# Exported builds (APK/AAB)
+builds/
