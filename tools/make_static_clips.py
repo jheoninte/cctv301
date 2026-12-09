@@ -56,7 +56,7 @@ def main() -> int:
                 "ffmpeg", "-y", "-loglevel", "error",
                 "-loop", "1", "-framerate", "24", "-i", str(keyframe(case_id, clip["camera"])),
                 "-f", "lavfi", "-i", f"anoisesrc=d={dur}:c=brown:a=0.015",
-                "-t", str(dur), "-vf", effect + ",format=yuv420p",
+                "-t", str(dur), "-vf", effect + ",scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p",
                 "-c:v", "libx264", "-c:a", "aac", "-shortest", str(raw),
             ], check=True)
             cctv_filter.convert(raw, out_dir / f"clip_{clip['id']}.ogv", dur, 6)
