@@ -14,6 +14,7 @@ var found_at: Dictionary = {}  # clue id -> seconds into its clip where it was m
 var clue_photos: Dictionary = {}  # clue id -> Texture2D snapshot of the frame where it was found
 var viewed_clips: Dictionary = {}  # clip id -> true
 var hint_clips: Array[String] = []
+var hinted_clues: Array[String] = []  # clues the hint button pointed at
 var wrong_marks := 0
 var attempts := 0
 var last_verdict: Dictionary = {}
@@ -29,6 +30,7 @@ func start_case(path: String = DEFAULT_CASE) -> bool:
 	clue_photos.clear()
 	viewed_clips.clear()
 	hint_clips.clear()
+	hinted_clues.clear()
 	wrong_marks = 0
 	attempts = 0
 	last_verdict = {}
@@ -82,3 +84,22 @@ func submit_report(answers: Dictionary, evidence: Dictionary) -> Dictionary:
 			hint_clips.append(str(clip_id))
 	hints_changed.emit()
 	return last_verdict
+
+
+## Hint button: the clue to point at next ("" when nothing is left to find).
+func next_hint_clue() -> String:
+	return Hint.next_clue(case_data, found_clues, hinted_clues)
+
+
+## Give the hint: remember it and put a ★ on the clue's clip. Returns the clip.
+func use_hint(clue_id: String) -> Dictionary:
+	var clip := case_data.clip_by_id(str(case_data.clue(clue_id).get("clip", "")))
+	if clip.is_empty():
+		return {}
+	if not hinted_clues.has(clue_id):
+		hinted_clues.append(clue_id)
+	var clip_id := str(clip.get("id", ""))
+	if not hint_clips.has(clip_id):
+		hint_clips.append(clip_id)
+	hints_changed.emit()
+	return clip

@@ -14,6 +14,7 @@ func _initialize() -> void:
 	_test_case_index()
 	_test_haptics()
 	_test_rank()
+	_test_hint()
 	print("%d checks, %d failed" % [_count, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -105,3 +106,49 @@ func _test_rank() -> void:
 	check(Rank.compute(1, 5) == "A", "first try, many wrong marks = A")
 	check(Rank.compute(3, 0) == "B", "third report = B")
 	check(Rank.best("A", "S") == "S" and Rank.best("B", "") == "B", "best rank keeps the higher one")
+
+
+func _test_hint() -> void:
+	var c := _case()
+	var ev: Dictionary = c.raw["solution"]["evidence"]
+	# Nothing found: point at the first clue of the first question.
+	var first := Hint.next_clue(c, [])
+	check(first == str(ev["what"][0]), "first hint is the first listed clue (got %s)" % first)
+	check(not c.clip_by_id(str(c.clue(first).get("clip", ""))).is_empty(), "hint clue has a clip")
+	# A question already covered is skipped in favour of one with no evidence.
+	var h := Hint.next_clue(c, ["small_bag"])
+	check(ev["courier"].has(h), "hint goes to the uncovered question (got %s)" % h)
+	# Already hinted clues are passed over while others remain.
+	h = Hint.next_clue(c, [], [first])
+	check(h != first and h != "", "second hint points somewhere new (got %s)" % h)
+	# Never a clue that was already found, never a red herring.
+	var all_valid: Array = []
+	for q in ev:
+		all_valid.append_array(ev[q])
+	var found: Array = []
+	for i in 20:
+		h = Hint.next_clue(c, found)
+		if h == "":
+			break
+		check(not found.has(h) and all_valid.has(h), "hint %s is new and valid" % h)
+		found.append(h)
+	check(Hint.next_clue(c, found) == "", "no hint once every valid clue is found")
+	check(found.size() == all_valid.size(), "hints walk through every valid clue")
+	# Every hint clue in every case points at an existing clip.
+	var d = JSON.parse_string(FileAccess.get_file_as_string("res://data/cases/index.json"))
+	for e in d.get("cases", []):
+		if not FileAccess.file_exists(str(e.get("path", ""))):
+			continue
+		var cc := CaseData.load_from_file(str(e["path"]))
+		var seen: Array = []
+		for i in 30:
+			h = Hint.next_clue(cc, seen)
+			if h == "":
+				break
+			check(not cc.clip_by_id(str(cc.clue(h).get("clip", ""))).is_empty(),
+				"case %s hint %s has a clip" % [cc.id, h])
+			seen.append(h)
+	# The ad unit switches to Google's test unit in debug builds.
+	var ads = load("res://scripts/autoload/ads.gd")
+	check(str(ads.TEST_REWARDED_UNIT).begins_with("ca-app-pub-3940256099942544/"), "debug uses Google test unit")
+	check(str(ads.REWARDED_UNIT).begins_with("ca-app-pub-6762072012517736/"), "release uses the app's unit")

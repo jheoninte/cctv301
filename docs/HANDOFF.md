@@ -14,10 +14,10 @@
 | 케이스 선택 화면, 팩 잠금, 구매/복원 | 완료 (`Store` 오토로드). iOS 실기기 결제는 아직 미검증 |
 | 앱 아이콘, 스플래시, 튜토리얼, 효과음 | 완료 |
 | Android 테스트 빌드 | 완료 ([ANDROID.md](ANDROID.md)) |
-| 리워드 광고 힌트 | 할 일 |
-| iOS 빌드, TestFlight, 심사 제출 | 할 일 |
+| 리워드 광고 힌트 | 완료 (AdMob 5.1.0, ATT). 실기기 확인은 TestFlight에서 |
+| iOS 빌드, TestFlight, 심사 제출 | 내보내기·Archive 완료 ([IOS.md](IOS.md)). 업로드·심사 제출 남음 |
 
-테스트: 단위 54개 통과, 스모크 `SMOKE OK`.
+테스트: 단위 104개 통과, 스모크 `SMOKE OK`.
 
 ## 2. 새 컴퓨터 준비
 
@@ -37,7 +37,7 @@
 
 ```
 godot --headless --path . --import
-godot --headless --path . --script res://tests/run_tests.gd     # "54 checks, 0 failed"
+godot --headless --path . --script res://tests/run_tests.gd     # "104 checks, 0 failed"
 godot --headless --path . -- --smoke                            # "SMOKE OK"
 ```
 
@@ -54,7 +54,7 @@ godot --headless --path . -- --smoke                            # "SMOKE OK"
 
 - 케이스 내용은 전부 `data/cases/<case>/case.json`. 형식은 [CASE_FORMAT.md](CASE_FORMAT.md).
 - 케이스 목록과 상품: `data/cases/index.json` (`product`가 빈 케이스는 무료).
-- 결제: `scripts/autoload/store.gd`. iOS StoreKit 플러그인 싱글턴 `InAppStore`(godot-ios-plugins API)를 쓴다. 플러그인이 없는 환경(에디터, Android)에서는 디버그 빌드에 한해 "구매" 버튼이 바로 잠금 해제한다.
+- 결제: `scripts/autoload/store.gd`. iOS StoreKit 플러그인 싱글턴 `InAppStore`(godot-ios-plugins master를 4.7.2로 빌드, `ios/plugins/inappstore`)를 쓴다. 플러그인이 없는 환경(에디터, Android)에서는 디버그 빌드에 한해 "구매" 버튼이 바로 잠금 해제한다.
 - 진행 저장: `scripts/autoload/settings.gd` (`user://`), 해결한 케이스는 `progress/solved`.
 - 화면: title → cases → briefing → investigation ⇄ report → verdict → cases.
 

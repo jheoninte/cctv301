@@ -135,6 +135,8 @@ func _handle_event(e: Dictionary) -> void:
 						prices[pid] = str(localized[i])
 				products_changed.emit()
 		"purchase":
+			if result == "progress":
+				return  # purchasing / deferred (Ask to Buy): wait for the final event
 			if result == "ok" and id != "":
 				_grant(id)
 				purchase_finished.emit(id, true, "")

@@ -132,6 +132,34 @@ func _run() -> void:
 	inv.end_guide()
 	await _frames()
 
+	# Hint button: no ad plugin here, so the hint is free. It stars the clue's
+	# camera and time slot and can jump straight to that clip.
+	var hint_clue := GameState.next_hint_clue()
+	if hint_clue == "":
+		return _fail("no hint available at the start")
+	inv.open_hint()
+	await _frames()
+	await _shot("3g_hint_offer")
+	var hint_go: Button = inv.find_child("HintGoButton", true, false)
+	if hint_go == null:
+		return _fail("hint dialog has no button")
+	hint_go.pressed.emit()
+	await _frames()
+	var hint_clip := GameState.case_data.clip_by_id(str(GameState.case_data.clue(hint_clue).get("clip", "")))
+	if not GameState.hint_clips.has(str(hint_clip.get("id"))) or not GameState.hinted_clues.has(hint_clue):
+		return _fail("hint did not star clip %s" % hint_clip.get("id"))
+	if not inv._camera_buttons[str(hint_clip["camera"])].text.begins_with("★"):
+		return _fail("hinted camera tab has no star")
+	await _shot("3h_hint_given")
+	var hint_jump: Button = inv.find_child("HintToClipButton", true, false)
+	if hint_jump == null:
+		return _fail("hint has no jump button")
+	hint_jump.pressed.emit()
+	await _frames()
+	if inv.current_clip().get("id") != hint_clip.get("id"):
+		return _fail("hint jump went to %s" % inv.current_clip().get("id"))
+	GameState.hint_clips.clear()
+
 	# Visit every clip and mark once.
 	var c: CaseData = GameState.case_data
 	for cam in c.cameras:
@@ -147,6 +175,13 @@ func _run() -> void:
 				await get_tree().create_timer(0.4).timeout
 				await _shot("3a_photo")
 				await get_tree().create_timer(1.4).timeout
+	# Everything found: the hint says so and offers no ad.
+	inv.open_hint()
+	await _frames()
+	if inv.find_child("HintGoButton", true, false) != null:
+		return _fail("hint offered with every clue found")
+	inv._close_hint()
+	await _frames()
 	var expected := c.clues.size()
 	if GameState.found_clues.size() != expected:
 		return _fail("found %d clues, expected %d" % [GameState.found_clues.size(), expected])

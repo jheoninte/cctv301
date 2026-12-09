@@ -1,0 +1,132 @@
+extends Node
+## Autoload "Ads": the rewarded ad behind the investigation hint button.
+##
+## iOS only, through the poing-studios AdMob plugin (native singleton
+## "PoingGodotAdMob") and our ATT plugin (singleton "ATT", ios/plugins/att).
+## Start-up order: consent form if required (UMP) -> App Tracking Transparency
+## prompt -> MobileAds.initialize -> preload one rewarded ad.
+## Debug builds use Google's test unit, release builds the real one.
+##
+## show_rewarded(done) always calls done(result) exactly once:
+##   "rewarded"    the player watched to the end
+##   "skipped"     the ad was closed before the reward
+##   "unavailable" no ad (no plugin, not loaded, failed to show)
+## The hint is free on "unavailable": the player is never blocked by ads.
+
+signal ready_changed
+
+const REWARDED_UNIT := "ca-app-pub-6762072012517736/6178990299"
+const TEST_REWARDED_UNIT := "ca-app-pub-3940256099942544/1712485313"  # Google iOS test unit
+const PLUGIN := "PoingGodotAdMob"
+const RETRY_SEC := 30.0
+
+var _initialized := false
+var _loading := false
+var _ad: RewardedAd = null
+var _loader: RewardedAdLoader = null
+
+
+func _ready() -> void:
+	if not has_native():
+		return
+	# ATT must be asked while the app is active, so wait for the first screen.
+	get_tree().create_timer(1.0).timeout.connect(_request_consent)
+
+
+func has_native() -> bool:
+	return Engine.has_singleton(PLUGIN) and OS.get_name() == "iOS"
+
+
+func unit_id() -> String:
+	return TEST_REWARDED_UNIT if OS.is_debug_build() else REWARDED_UNIT
+
+
+func is_ready() -> bool:
+	return _ad != null
+
+
+func show_rewarded(done: Callable) -> void:
+	if _ad == null:
+		done.call("unavailable")
+		_load()
+		return
+	var ad := _ad
+	_ad = null
+	var earned := [false]
+	var finished := [false]
+	var finish := func(result: String) -> void:
+		if finished[0]:
+			return
+		finished[0] = true
+		ad.destroy()
+		done.call(result)
+		_load()
+	var callbacks := FullScreenContentCallback.new()
+	callbacks.on_ad_dismissed_full_screen_content = func() -> void:
+		finish.call("rewarded" if earned[0] else "skipped")
+	callbacks.on_ad_failed_to_show_full_screen_content = func(_error: AdError) -> void:
+		finish.call("unavailable")
+	ad.full_screen_content_callback = callbacks
+	var listener := OnUserEarnedRewardListener.new()
+	listener.on_user_earned_reward = func(_item: RewardedItem) -> void:
+		earned[0] = true
+	ready_changed.emit()
+	ad.show(listener)
+
+
+# --- start-up --------------------------------------------------------------
+
+func _request_consent() -> void:
+	var info := UserMessagingPlatform.consent_information
+	info.update(ConsentRequestParameters.new(),
+		func() -> void:
+			if info.get_consent_status() == ConsentInformation.ConsentStatus.REQUIRED \
+					and info.get_is_consent_form_available():
+				UserMessagingPlatform.load_consent_form(
+					func(form: ConsentForm) -> void:
+						form.show(func(_error: FormError) -> void: _request_tracking()),
+					func(_error: FormError) -> void: _request_tracking())
+			else:
+				_request_tracking(),
+		func(_error: FormError) -> void: _request_tracking())
+
+
+## App Tracking Transparency prompt (only asked once by iOS), then start ads.
+func _request_tracking() -> void:
+	if Engine.has_singleton("ATT"):
+		var att := Engine.get_singleton("ATT")
+		if int(att.get_status()) == 0:
+			att.request()
+			var waited := 0.0
+			while att.is_requesting() and waited < 120.0:
+				await get_tree().create_timer(0.25).timeout
+				waited += 0.25
+	_initialize()
+
+
+func _initialize() -> void:
+	if _initialized:
+		return
+	_initialized = true
+	MobileAds.set_request_configuration(RequestConfiguration.new())
+	var on_init := OnInitializationCompleteListener.new()
+	on_init.on_initialization_complete = func(_status: InitializationStatus) -> void:
+		_load()
+	MobileAds.initialize(on_init)
+
+
+func _load() -> void:
+	if not _initialized or _loading or _ad != null:
+		return
+	_loading = true
+	if _loader == null:
+		_loader = RewardedAdLoader.new()
+	var callback := RewardedAdLoadCallback.new()
+	callback.on_ad_loaded = func(ad: RewardedAd) -> void:
+		_loading = false
+		_ad = ad
+		ready_changed.emit()
+	callback.on_ad_failed_to_load = func(_error: LoadAdError) -> void:
+		_loading = false
+		get_tree().create_timer(RETRY_SEC).timeout.connect(_load)
+	_loader.load(unit_id(), AdRequest.new(), callback)

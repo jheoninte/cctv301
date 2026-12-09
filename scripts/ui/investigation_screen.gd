@@ -26,6 +26,9 @@ var _tutorial: Control
 var guide_step := ""
 var coach: Coach
 var _mark_btn: Button
+var _hint_btn: Button
+var _hint: Control
+var _camera_text := {}  # camera id -> base button text (★ is added on top)
 var _report_btn: Button
 var _cams_row: Control
 var _slots_grid: Control
@@ -92,7 +95,18 @@ func _ready() -> void:
 	mark_btn.add_theme_color_override("font_color", UiKit.ALERT)
 	mark_btn.pressed.connect(_on_mark)
 	_mark_btn = mark_btn
-	root.add_child(mark_btn)
+	mark_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var mark_row := HBoxContainer.new()
+	mark_row.add_theme_constant_override("separation", 12)
+	mark_row.add_child(mark_btn)
+	var hint_btn := UiKit.button(UiText.t("hint"), 88)
+	hint_btn.name = "HintButton"
+	hint_btn.custom_minimum_size.x = 170
+	hint_btn.add_theme_color_override("font_color", UiKit.HINT)
+	hint_btn.pressed.connect(open_hint)
+	_hint_btn = hint_btn
+	mark_row.add_child(hint_btn)
+	root.add_child(mark_row)
 
 	_toast = UiKit.label("", 24, UiKit.HINT, false)
 	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -104,7 +118,8 @@ func _ready() -> void:
 	cams.add_theme_constant_override("separation", 10)
 	var group := ButtonGroup.new()
 	for cam in c.cameras:
-		var b := UiKit.button("%s\n%s" % [cam.get("label", ""), cam.get("name", "")], 84)
+		var cam_text := "%s\n%s" % [cam.get("label", ""), cam.get("name", "")]
+		var b := UiKit.button(cam_text, 84)
 		b.add_theme_font_size_override("font_size", 20)
 		b.toggle_mode = true
 		b.button_group = group
@@ -113,6 +128,7 @@ func _ready() -> void:
 		b.pressed.connect(func(): select(cam_id, current_slot))
 		cams.add_child(b)
 		_camera_buttons[cam_id] = b
+		_camera_text[cam_id] = cam_text
 	root.add_child(cams)
 	_cams_row = cams
 
@@ -367,6 +383,14 @@ func _show_toast(text: String, color: Color = UiKit.HINT) -> void:
 
 func _refresh_slots() -> void:
 	var c := GameState.case_data
+	# ★ on a camera tab: one of its time slots has a hint.
+	for cam_id in _camera_buttons:
+		var starred := false
+		for i in c.slots.size():
+			if GameState.hint_clips.has(str(c.clip_at(cam_id, i).get("id", ""))):
+				starred = true
+		var label_text: String = _camera_text[cam_id]
+		_camera_buttons[cam_id].text = ("★ " + label_text) if starred else label_text
 	for i in _slot_buttons.size():
 		var clip := c.clip_at(current_camera, i)
 		var marks := ""
@@ -457,6 +481,83 @@ func _close_detail() -> void:
 	if is_instance_valid(_detail):
 		_detail.queue_free()
 	_detail = null
+
+
+# --- Hint (rewarded ad) ----------------------------------------------------
+# The hint points at one clue the solution needs that the player has not found:
+# its camera tab and time slot get a ★, like the hints after a wrong report.
+# A rewarded ad is offered first; with no ad available the hint is free.
+
+func open_hint() -> void:
+	_close_hint()
+	var box := UiKit.vbox(18)
+	box.add_child(UiKit.story_label("★ " + UiText.t("hint_title"), 32, UiKit.HINT))
+	var clue_id := GameState.next_hint_clue()
+	if clue_id == "":
+		box.add_child(UiKit.story_label(UiText.t("hint_none"), 26))
+	else:
+		var with_ad := Ads.is_ready()
+		box.add_child(UiKit.story_label(UiText.t("hint_offer" if with_ad else "hint_free_offer"), 26))
+		var go := UiKit.button(UiText.t("hint_watch_ad" if with_ad else "hint_free"), 88)
+		go.name = "HintGoButton"
+		go.add_theme_color_override("font_color", UiKit.HINT)
+		go.pressed.connect(_on_hint_go)
+		box.add_child(go)
+	var close := UiKit.button(UiText.t("close"), 64)
+	close.pressed.connect(_close_hint)
+	box.add_child(close)
+	_hint = _modal(box)
+
+
+func _on_hint_go() -> void:
+	_close_hint()
+	var clue_id := GameState.next_hint_clue()
+	if clue_id == "":
+		return
+	player.pause()
+	_refresh_play_button()
+	Ads.show_rewarded(func(result: String) -> void:
+		if not is_inside_tree():
+			return
+		if result == "skipped":
+			_show_toast(UiText.t("hint_skipped"), UiKit.TEXT_DIM)
+			return
+		give_hint(clue_id))
+
+
+## Put the ★ on the clue's camera and time slot and say where to look.
+func give_hint(clue_id: String) -> void:
+	var c := GameState.case_data
+	var clip := GameState.use_hint(clue_id)
+	if clip.is_empty():
+		return
+	var cam_id := str(clip.get("camera", ""))
+	var slot := int(clip.get("slot", 0))
+	var cam := c.camera(cam_id)
+	Sfx.play("card")
+	Haptics.play("switch")
+	_refresh_slots()
+	_close_hint()
+	var box := UiKit.vbox(18)
+	box.add_child(UiKit.story_label("★ " + UiText.t("hint_title"), 32, UiKit.HINT))
+	box.add_child(UiKit.story_label(UiText.t("hint_point") % [cam.get("label", ""), cam.get("name", ""),
+		c.slot_time(slot)], 26))
+	var go := UiKit.button(UiText.t("to_clip"), 80)
+	go.name = "HintToClipButton"
+	go.pressed.connect(func():
+		_close_hint()
+		select(cam_id, slot))
+	box.add_child(go)
+	var close := UiKit.button(UiText.t("close"), 64)
+	close.pressed.connect(_close_hint)
+	box.add_child(close)
+	_hint = _modal(box)
+
+
+func _close_hint() -> void:
+	if is_instance_valid(_hint):
+		_hint.queue_free()
+	_hint = null
 
 
 ## First-run walkthrough: three short pages over the investigation screen.

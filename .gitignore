@@ -23,3 +23,8 @@ builds/
 
 # Python
 __pycache__/
+
+# AdMob native binaries: downloaded by the AdMob plugin (see docs/IOS.md)
+addons/admob/ios/bin/
+addons/admob/android/bin/
+addons/admob/downloads/
