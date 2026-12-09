@@ -14,8 +14,8 @@ var hint_clips: Array[String] = []
 var wrong_marks := 0
 var attempts := 0
 var last_verdict: Dictionary = {}
-## Show the clip description under placeholder footage. Turn off once real clips exist.
-var debug_captions := true
+## Show the clip description under real footage too (debug). Placeholder clips always show it.
+var debug_captions := false
 
 
 func start_case(path: String = DEFAULT_CASE) -> bool:

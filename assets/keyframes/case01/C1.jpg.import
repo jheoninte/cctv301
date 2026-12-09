@@ -3,11 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dpdp6g6jg3kc0"
-valid=false
+path="res://.godot/imported/C1.jpg-0de3514cc7763857e8caf79416516165.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://assets/keyframes/case01/C1.jpg"
+dest_files=["res://.godot/imported/C1.jpg-0de3514cc7763857e8caf79416516165.ctex"]
 
 [params]
 
