@@ -53,6 +53,7 @@ func _title_card(c: CaseData) -> void:
 
 	box.modulate.a = 0.0
 	Sfx.play("thump")
+	Haptics.play("title_card")
 	var tw := create_tween()
 	tw.tween_property(box, "modulate:a", 1.0, 0.8)
 	tw.tween_interval(1.6)

@@ -112,6 +112,9 @@ static func click(from: Node) -> void:
 	var sfx := from.get_node_or_null("/root/Sfx")
 	if sfx:
 		sfx.play("click")
+	var haptics := from.get_node_or_null("/root/Haptics")
+	if haptics:
+		haptics.play("tap")
 
 
 static func margin(child: Control, pad: int = 28) -> MarginContainer:

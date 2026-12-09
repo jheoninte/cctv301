@@ -72,6 +72,19 @@ func _ready() -> void:
 		Settings.set_sound_on(not Settings.sound_on)
 		refresh.call())
 	row.add_child(sound)
+	var vib := UiKit.button("", 64)
+	vib.name = "HapticsButton"
+	vib.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vib.add_theme_color_override("font_color", UiKit.TEXT_DIM)
+	var refresh_vib := func(): vib.text = UiText.t("haptics_on" if Settings.haptics_on else "haptics_off")
+	refresh_vib.call()
+	vib.pressed.connect(func():
+		Settings.set_haptics_on(not Settings.haptics_on)
+		refresh_vib.call()
+		Haptics.play("shutter"))
+	row.add_child(vib)
+	for b in [pro, sound, vib]:
+		b.add_theme_font_size_override("font_size", 22)
 
 
 func _next_clip() -> void:

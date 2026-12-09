@@ -84,6 +84,11 @@ def main():
     # Heartbeat-like low thump (two beats)
     beat = tone(48, 0.16, 0.7, "sine", 0.002, 0.12)
     save("thump", beat + silence(0.12) + [x * 0.7 for x in beat])
+    # Camera shutter: sharp click, short noise burst, second softer click
+    click1 = mix(tone(0, 0.012, 0.7, "noise", 0.0005, 0.008), tone(3200, 0.012, 0.3, "square", 0.0005, 0.008))
+    body = tone(0, 0.06, 0.25, "noise", 0.001, 0.05)
+    click2 = [x * 0.6 for x in click1]
+    save("shutter", click1 + body + silence(0.03) + click2)
     print("wrote", sorted(p.name for p in OUT.glob("*.wav")))
 
 

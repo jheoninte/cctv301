@@ -96,6 +96,7 @@ func _process(delta: float) -> void:
 			if text.visible_characters - _last_tick >= 2:
 				_last_tick = text.visible_characters
 				Sfx.play("type")
+				Haptics.play("type", 60)
 
 
 ## Waits, but returns at once after skip(). Use as: if await _wait(1.0): return
@@ -125,6 +126,7 @@ func _clear_text(fade: float = 0.4) -> void:
 
 func _static_burst(strength: float = 0.9, dur: float = 0.5) -> void:
 	Crt.burst(_static, strength, dur)
+	Haptics.play("static")
 
 
 func _show_clip(clip_id: String) -> void:
@@ -166,9 +168,11 @@ func _run() -> void:
 	if await _wait(1.4): return
 	_say(UiText.t("pro_5"), 8.0, UiKit.TEXT_DIM)
 	Sfx.play("thump")
+	Haptics.play("heartbeat")
 	if await _wait(0.7): return
 	player.pause()
 	Sfx.play("stinger")
+	Haptics.play("stinger")
 	_glitch()
 	monitor.pivot_offset = Vector2(720 * 0.47, MONITOR_H * 0.62)
 	create_tween().set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT) \

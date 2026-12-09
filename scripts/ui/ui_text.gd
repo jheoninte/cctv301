@@ -49,6 +49,8 @@ const JA := {
 	"close": "閉じる",
 	"sound_on": "サウンド：オン",
 	"sound_off": "サウンド：オフ",
+	"haptics_on": "振動：オン",
+	"haptics_off": "振動：オフ",
 	"next": "次へ",
 	"tut_start": "調査開始",
 	"tut_1_title": "カメラと時間を切り替える",

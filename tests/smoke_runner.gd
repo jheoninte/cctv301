@@ -110,7 +110,12 @@ func _run() -> void:
 			var anomalies: Array = inv.current_clip().get("anomalies", [])
 			if not anomalies.is_empty():
 				inv.player.seek(float(anomalies[0].get("start", 0.0)) + 0.1)
+			var before := GameState.found_clues.size()
 			inv._on_mark()
+			if before == 0 and GameState.found_clues.size() == 1 and shots_dir != "":
+				await get_tree().create_timer(0.4).timeout
+				await _shot("3a_photo")
+				await get_tree().create_timer(1.4).timeout
 	var expected := c.clues.size()
 	if GameState.found_clues.size() != expected:
 		return _fail("found %d clues, expected %d" % [GameState.found_clues.size(), expected])
