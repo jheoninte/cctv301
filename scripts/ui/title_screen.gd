@@ -35,6 +35,7 @@ func _ready() -> void:
 	var v := UiKit.vbox(18)
 	var m := UiKit.margin(v, 48)
 	m.offset_top = MONITOR_TOP + 405 + 40
+	m.add_theme_constant_override("margin_bottom", 28 + int(UiKit.safe_insets().y))
 	add_child(m)
 	var t := UiKit.label(UiText.t("app_title"), 96, UiKit.ACCENT)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -86,6 +87,10 @@ func _ready() -> void:
 	row.add_child(vib)
 	for b in [pro, sound, vib]:
 		b.add_theme_font_size_override("font_size", 22)
+	var copy := UiKit.label(UiText.t("copyright"), 18, Color(UiKit.TEXT_DIM, 0.75), false)
+	copy.name = "Copyright"
+	copy.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(copy)
 
 
 func _next_clip() -> void:

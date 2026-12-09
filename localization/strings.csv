@@ -1,5 +1,6 @@
 keys,ja,ko,en,zh_CN,zh_TW
 ui.app_title,CCTV 301,CCTV 301,CCTV 301,CCTV 301,CCTV 301
+ui.copyright,"Interest LLC. & COMINO Inc. All Rights Reserved.","Interest LLC. & COMINO Inc. All Rights Reserved.","Interest LLC. & COMINO Inc. All Rights Reserved.","Interest LLC. & COMINO Inc. All Rights Reserved.","Interest LLC. & COMINO Inc. All Rights Reserved."
 ui.app_subtitle,防犯カメラ映像から、真相を見つけ出せ。,CCTV 영상 속에서 진상을 밝혀내라.,Find the truth in the security footage.,从监控录像中找出真相。,從監視器畫面中找出真相。
 ui.start,調査を始める,조사 시작,Start Investigation,开始调查,開始調查
 ui.briefing_header,依頼,의뢰,Request,委托,委託

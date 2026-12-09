@@ -6,6 +6,7 @@ extends RefCounted
 
 const JA := {
 	"app_title": "CCTV 301",
+	"copyright": "Interest LLC. & COMINO Inc. All Rights Reserved.",
 	"app_subtitle": "防犯カメラ映像から、真相を見つけ出せ。",
 	"start": "調査を始める",
 	"briefing_header": "依頼",
