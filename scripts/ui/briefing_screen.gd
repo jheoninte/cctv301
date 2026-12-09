@@ -14,6 +14,10 @@ func _ready() -> void:
 	for line in c.raw.get("briefing", []):
 		lines.add_child(UiKit.story_label(str(line), 28))
 	v.add_child(panel)
+	# How the rank is decided, so players know wrong marks count.
+	var rule := UiKit.label(UiText.t("rank_rule"), 22, UiKit.TEXT_DIM)
+	rule.name = "RankRule"
+	v.add_child(rule)
 	v.add_child(UiKit.spacer())
 	var go_btn := UiKit.button(UiText.t("go_footage"), 100)
 	ConsoleStyle.primary(go_btn, "camera")

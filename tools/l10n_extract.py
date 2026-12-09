@@ -133,6 +133,8 @@ for cid in sorted(os.listdir(os.path.join(ROOT, "data/cases"))):
         for o in q["options"]:
             mark = " ※정답" if o["id"] == ans else ""
             add(f"{K}.question.{q['id']}.option.{o['id']}", f, f"보고서 답 선택지 (드롭다운){mark}", 30, o["label"])
+    for i, line in enumerate(d.get("epilogue", [])):
+        add(f"{K}.epilogue.{i}", f, "정답 후 에필로그 「その後」 (명조체 한 줄)", 0, line)
     for vk, v in d.get("verdicts", {}).items():
         names = {"correct": "정답", "partial": "일부 정답", "partial_evidence": "증거 부족", "wrong": "오답"}
         add(f"{K}.verdict.{vk}.title", f, f"판정 제목 ({names.get(vk, vk)}). 아주 큰 글씨", 16, v["title"])

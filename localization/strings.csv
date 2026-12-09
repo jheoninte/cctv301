@@ -36,6 +36,11 @@ ui.solved_stamp,解決,해결,SOLVED,解决,解決
 ui.tap_skip,タップでスキップ,탭하여 건너뛰기,Tap to Skip,点击跳过,點擊跳過
 ui.to_title,タイトルへ,타이틀로,To Title,返回标题,返回標題
 ui.to_cases,事件ファイルへ,사건 파일로,Case Files,返回案件档案,返回案件檔案
+ui.epilogue_header,その後,그 후,Afterward,后来,後來
+ui.next_case,次の事件へ,다음 사건으로,Next Case,前往下一个案件,前往下一個案件
+ui.rank_detail,提出 %d回 ／ 誤マーク %d回 → 評価 %s,제출 %d회 / 오답 마크 %d회 → 평가 %s,Reports: %d / Wrong marks: %d → Rank %s,提交 %d 次 / 误标记 %d 次 → 评价 %s,提交 %d 次 / 誤標記 %d 次 → 評價 %s
+ui.rank_rule,評価 S：1回目の提出で正解・誤マーク2回以内\n評価 A：提出2回以内・誤マーク6回以内,평가 S: 첫 제출에 정답·오답 마크 2회 이내\n평가 A: 제출 2회 이내·오답 마크 6회 이내,"Rank S: solved on the 1st report, up to 2 wrong marks\nRank A: up to 2 reports, up to 6 wrong marks",评价 S：首次提交即正确·误标记2次以内\n评价 A：提交2次以内·误标记6次以内,評價 S：首次提交即正確·誤標記2次以內\n評價 A：提交2次以內·誤標記6次以內
+ui.locked_tap,この事件は「%s」で解放されます。,이 사건은 '%s'에서 해금됩니다.,"Unlock this case with ""%s"".",购买“%s”即可解锁此案件。,購買「%s」即可解鎖此案件。
 ui.cases_header,事件ファイル,사건 파일,Case Files,案件档案,案件檔案
 ui.case_solved,解決済み,해결됨,Solved,已解决,已解決
 ui.case_new,未解決,미해결,Unsolved,未解决,未解決
@@ -53,7 +58,7 @@ ui.hint_title,ヒント,힌트,Hint,提示,提示
 ui.hint_offer,広告を見ると、まだ見つけていない証拠の場所を1つ教えます。,광고를 시청하면 아직 찾지 못한 증거 위치 1곳을 알려줍니다.,Watch an ad to reveal the location of 1 unfound piece of evidence.,观看广告即可获取 1 处尚未发现的证据位置。,觀看廣告即可取得 1 處尚未發現的證據位置。
 ui.hint_watch_ad,動画広告を見てヒントを得る,동영상 광고 보고 힌트 받기,Watch Ad for Hint,观看视频广告获取提示,觀看影片廣告取得提示
 ui.hint_no_ad,広告を読み込めませんでした。\nしばらくしてからもう一度お試しください。,광고를 불러오지 못했습니다.\n잠시 후 다시 시도해 주세요.,Failed to load ad.\nPlease try again later.,无法加载广告。\n请稍后再试。,無法載入廣告。\n請稍後再試。
-ui.hint_point,%s %s の %s の映像に、\nまだ見つけていない証拠がある。,%s %s의 %s 영상에\n아직 찾지 못한 증거가 있다.,Check %s %s at %s —\nthere is still unfound evidence.,在 %s %s %s 的录像中，\n还有尚未发现的证据。,在 %s %s %s 的畫面中，\n還有尚未發現的證據。
+ui.hint_point,%s %s（%s）\nこの映像に、まだ見つけていない証拠がある。,%s %s의 %s 영상에\n아직 찾지 못한 증거가 있다.,Check %s %s at %s —\nthere is still unfound evidence.,在 %s %s %s 的录像中，\n还有尚未发现的证据。,在 %s %s %s 的畫面中，\n還有尚未發現的證據。
 ui.hint_none,必要な証拠はすべて見つけている。\n「報告書」で真相を答えよう。,필요한 증거는 모두 찾았다.\n'보고서'에서 진상을 밝히자.,You've found all the evidence.\nSubmit your findings in the Report.,所有必要证据均已找到。\n前往“报告书”回答真相吧。,所有必要證據均已找到。\n前往「報告書」回答真相吧。
 ui.hint_skipped,広告を最後まで見るとヒントがもらえます,광고를 끝까지 보면 힌트가 지급됩니다,Watch the full ad to receive a hint,完整观看广告即可获得提示,完整觀看廣告即可獲得提示
 ui.to_clip,この映像を見る,이 영상 보기,View Footage,查看该录像,查看該畫面
@@ -82,13 +87,13 @@ ui.pro_terminal,映像解析端末  ARCHIVE,영상 분석 단말기  ARCHIVE,FOO
 ui.pro_1,2026年12月6日　深夜,2026년 12월 6일  심야,"December 6, 2026 — Late Night",2026年12月6日  深夜,2026年12月6日  深夜
 ui.pro_2,ある古いマンションの防犯カメラが、\n奇妙な一夜を記録していた。,어느 낡은 맨션의 CCTV가\n기묘한 하룻밤을 기록했다.,Security cameras in an old apartment\ncaptured a strange night.,某栋老旧公寓的监控摄像头，\n记录下了诡异的一夜。,某棟老舊公寓的監視器，\n記錄下了詭異的一夜。
 ui.pro_3,23:40　配達員風の人物が、\n301号室の前に箱を置いた。\n\nノックは、しなかった。,23:40  배달원 차림의 인물이\n301호 앞에 상자를 놓았다.\n\n노크는 하지 않았다.,23:40 — A courier-like person\nleft a box outside Room 301.\n\nThey didn't knock.,23:40  一名看似快递员的人，\n在301室门前放下一个箱子。\n\n他没有敲门。,23:40  一名看似快遞員的人，\n在301室門前放下一個箱子。\n\n他沒有敲門。
-ui.pro_4,03:10　フードの人物が、\n大きなバッグを抱えて出ていく。,03:10  후드를 쓴 인물이\n커다란 가방을 안고 나간다.,03:10 — A hooded figure walks out\ncarrying a large bag.,03:10  一名戴兜帽的人，\n抱着一个大包走了出去。,03:10  一名戴兜帽的人，\n抱著一個大包走了出去。
+ui.pro_4,03:10　フードの人物が、\n足早に出ていく。,03:10  후드를 쓴 인물이\n서둘러 나간다.,03:10 — A hooded figure\nhurries out.,03:10  一名戴兜帽的人，\n匆匆走了出去。,03:10  一名戴兜帽的人，\n匆匆走了出去。
 ui.pro_5,そして――,그리고――,And then—,然后——,然後——
 ui.pro_6,こちらを、見た。,이쪽을 바라보았다.,They looked right at the lens.,他朝这边看了一眼。,他朝這邊看了一眼。
 ui.pro_7,その夜から、301号室の住人と\n連絡が取れていない。,"그날 밤 이후, 301호 입주민과\n연락이 닿지 않는다.","Since that night, the resident\nof Room 301 has been unreachable.",从那一夜起，便再也联系不上\n301室的住户。,從那一夜起，便再也聯繫不上\n301室的住戶。
 ui.pro_8,残されたのは、\n3台の防犯カメラの映像だけ。,남겨진 것은\nCCTV 3대의 영상뿐.,All that remains is the footage\nfrom three security cameras.,留下的，只有\n3台监控摄像头的录像。,留下的，只有\n3台監視器的畫面。
 ui.pro_9,映像は嘘をつかない。\nだが、すべてを映すわけでもない。,영상은 거짓말을 하지 않는다.\n하지만 모든 것을 비추지도 않는다.,Cameras don't lie.\nYet they don't show everything.,录像不会说谎。\n但也并非映照出一切。,畫面不會說謊。\n但也並非映照出一切。
-ui.pro_10,あなたは、映像解析を請け負う調査員。\n最初の依頼が届いている。,당신은 영상 분석을 맡은 조사원.\n첫 번째 의뢰가 도착했다.,You are an investigator analyzing footage.\nYour first case has arrived.,你是一名承接录像分析的调查员。\n第一份委托已经送达。,你是一名承接畫面分析的調查員。\n第一份委託已經送達。
+ui.pro_10,あなたは、\n映像解析を請け負う調査員。\n最初の依頼が届いている。,당신은 영상 분석을 맡은 조사원.\n첫 번째 의뢰가 도착했다.,You are an investigator analyzing footage.\nYour first case has arrived.,你是一名承接录像分析的调查员。\n第一份委托已经送达。,你是一名承接畫面分析的調查員。\n第一份委託已經送達。
 ui.pro_start,依頼を受ける,의뢰 수락,Accept Request,接受委托,接受委託
 ui.tut_3_text,証拠がそろったら右上の「報告書」へ。答えと、その根拠になる証拠を選んで提出しよう。,증거가 모이면 오른쪽 위 '보고서'로 이동하자. 답변과 그 근거가 되는 증거를 선택해 제출하면 된다.,"Once you've gathered evidence, open ""Report"" in the top right. Choose your answers and supporting evidence to submit.",集齐证据后，前往右上角的“报告书”。选择答案及作为依据的证据并提交吧。,集齊證據後，前往右上角的「報告書」。選擇答案及作為依據的證據並提交吧。
 fmt.briefing_date,%s年%d月%d日,%s년 %d월 %d일,%s-%02d-%02d,%s年%d月%d日,%s年%d月%d日
@@ -166,6 +171,9 @@ case.case01.verdict.partial_evidence.title,証拠不足,증거 부족,Weak Evide
 case.case01.verdict.partial_evidence.text,結論は合っている。だが、選んだ証拠ではそれを裏付けられない。,결론은 맞았다. 하지만 선택한 증거로는 이를 뒷받침할 수 없다.,"Your conclusion is right, but the evidence you selected doesn't back it up.",结论是正确的，但所选证据不足以支撑这一结论。,結論是正確的，但所選證據不足以支撐這一結論。
 case.case01.verdict.wrong.title,結論に誤り,결론 오류,Wrong Conclusion,结论有误,結論有誤
 case.case01.verdict.wrong.text,争った跡はない。連れ去られたのなら、なぜ荷物が増えているのか。映像をもう一度確認しよう。,다툰 흔적은 없다. 납치당한 것이라면 왜 짐이 늘어난 걸까. 영상을 다시 한번 확인하자.,"There are no signs of a struggle. If they were abducted, why did their luggage increase? Review the footage once more.",现场没有打斗痕迹。若是遭到掳走，行李为何反而变多了？再确认一遍录像吧。,現場沒有打鬥痕跡。若是遭到擄走，行李為何反而變多了？再確認一遍畫面吧。
+case.case01.epilogue.0,三日後、管理会社に一通のメールが届いた。,"사흘 뒤, 관리회사에 메일 한 통이 도착했다.","Three days later, the management company received an email.",三天后，物业管理公司收到了一封邮件。,三天後，物業管理公司收到了一封郵件。
+case.case01.epilogue.1,「しばらく部屋には戻りません。あの人が、また来るかもしれないから」,"""당분간 방에는 돌아가지 않겠습니다. 그 사람이 또 올지도 모르니까요.""","""I won't be coming back for a while. That person might come again.""",“我暂时不会回去了。那个人，可能还会再来。”,「我暫時不會回去了。那個人，可能還會再來。」
+case.case01.epilogue.2,箱を置いていった“配達員”が誰なのか。それはまだ、誰も知らない。,상자를 두고 간 '배달원'이 누구인지는 아직 아무도 모른다.,"Who the ""courier"" who left the box really was, no one knows yet.",留下箱子的“快递员”究竟是谁，至今无人知晓。,留下箱子的「快遞員」究竟是誰，至今無人知曉。
 case.case02.title,消えた自転車,사라진 자전거,The Missing Bicycle,消失的自行车,消失的腳踏車
 case.case02.briefing.0,管理会社からの依頼です。,관리회사의 의뢰입니다.,This is a request from the property management company.,这是来自物业管理公司的委托。,這是來自物業管理公司的委託。
 case.case02.briefing.1,402号室の住人から「買ったばかりの電動自転車を盗まれた」と届け出がありました。,402호 입주민으로부터 '막 산 전기자전거를 도난당했다'는 신고가 접수되었습니다.,The resident of Room 402 reported that their newly bought e-bike was stolen.,402室的住户报案称“刚买的电动自行车被偷了”。,402室的住戶報案稱「剛買的電動腳踏車被偷了」。
@@ -214,6 +222,9 @@ case.case02.verdict.partial_evidence.title,証拠不足,증거 부족,Weak Evide
 case.case02.verdict.partial_evidence.text,結論は合っている。だが、選んだ証拠ではそれを裏付けられない。,결론은 맞았다. 하지만 선택한 증거로는 이를 뒷받침할 수 없다.,"Your conclusion is right, but the evidence you selected doesn't back it up.",结论是正确的，但所选证据不足以支撑这一结论。,結論是正確的，但所選證據不足以支撐這一結論。
 case.case02.verdict.wrong.title,結論に誤り,결론 오류,Wrong Conclusion,结论有误,結論有誤
 case.case02.verdict.wrong.text,チェーンは切られていない。泥棒が鍵を持っているだろうか。映像をもう一度確認しよう。,체인은 끊어지지 않았다. 도둑이 열쇠를 가지고 있었을까. 영상을 다시 한번 확인하자.,The chain wasn't cut. Would a thief have the key? Review the footage once more.,链条并没有被剪断，小偷怎么会有钥匙呢？再确认一遍录像吧。,鏈條並沒有被剪斷，小偷怎麼會有鑰匙呢？再確認一遍畫面吧。
+case.case02.epilogue.0,保険金の請求は、その日のうちに取り下げられた。,보험금 청구는 그날 안에 취하되었다.,The insurance claim was withdrawn that same day.,保险理赔申请当天就被撤回了。,保險理賠申請當天就被撤回了。
+case.case02.epilogue.1,翌月、402号室の住人は静かに引っ越していった。,"다음 달, 402호 입주민은 조용히 이사를 나갔다.","The next month, the resident of Room 402 quietly moved out.",第二个月，402室的住户悄悄搬走了。,隔月，402室的住戶悄悄搬走了。
+case.case02.epilogue.2,防犯カメラの映像が、またひとつ嘘を暴いた。,방범 카메라 영상이 또 하나의 거짓말을 밝혀냈다.,The camera footage had exposed one more lie.,监控录像，又揭穿了一个谎言。,監視器畫面，又揭穿了一個謊言。
 case.case03.title,ゴミ置き場の煙,쓰레기장의 연기,Smoke in the Trash Area,垃圾站的烟雾,垃圾站的煙霧
 case.case03.briefing.0,管理会社からの依頼です。,관리회사의 의뢰입니다.,This is a request from the property management company.,这是来自物业管理公司的委托。,這是來自物業管理公司的委託。
 case.case03.briefing.1,明け方、ゴミ置き場のゴミ袋から煙が上がり、住人が消し止めました。,새벽녘 쓰레기장의 쓰레기봉투에서 연기가 피어올라 입주민이 진화했습니다.,"At dawn, smoke rose from a trash bag in the disposal area before a resident put it out.",凌晨时分，垃圾站的垃圾袋冒出浓烟，所幸被住户及时扑灭。,凌晨時分，垃圾站的垃圾袋冒出濃煙，所幸被住戶及時撲滅。
@@ -260,6 +271,9 @@ case.case03.verdict.partial_evidence.title,証拠不足,증거 부족,Weak Evide
 case.case03.verdict.partial_evidence.text,結論は合っている。だが、選んだ証拠ではそれを裏付けられない。,결론은 맞았다. 하지만 선택한 증거로는 이를 뒷받침할 수 없다.,"Your conclusion is right, but the evidence you selected doesn't back it up.",结论是正确的，但所选证据不足以支撑这一结论。,結論是正確的，但所選證據不足以支撐這一結論。
 case.case03.verdict.wrong.title,結論に誤り,결론 오류,Wrong Conclusion,结论有误,結論有誤
 case.case03.verdict.wrong.text,205号室の住人は吸い殻を持ち帰っている。思い込みで人を疑う前に、映像をもう一度確認しよう。,205호 입주민은 담배꽁초를 챙겨 들어갔다. 선입견으로 사람을 의심하기 전에 영상을 다시 한번 확인하자.,"The resident of Room 205 took his cigarette butt with him. Before jumping to conclusions, check the footage again.",205室的住户把烟头随身带走了。凭先入为主的印象怀疑别人之前，再确认一遍录像吧。,205室的住戶把菸蒂隨身帶走了。憑先入為主的印象懷疑別人之前，再確認一遍畫面吧。
+case.case03.epilogue.0,翌朝、203号室の住人が管理人室を訪ねてきた。,"다음 날 아침, 203호 입주민이 관리사무소를 찾아왔다.","The next morning, the resident of Room 203 came to the manager's office.",第二天早上，203室的住户来到了管理员室。,第二天早上，203室的住戶來到了管理員室。
+case.case03.epilogue.1,「知らなかったんです」と、何度も頭を下げたという。,"""몰랐어요""라며 몇 번이고 고개를 숙였다고 한다.","""I didn't know,"" they said, bowing again and again.",据说，对方一再低头道歉：“我真的不知道。”,據說，對方一再低頭道歉：「我真的不知道。」
+case.case03.epilogue.2,205号室の住人は、今日も外で携帯灰皿を手にしている。,205호 입주민은 오늘도 밖에서 휴대용 재떨이를 손에 들고 있다.,"Outside, the resident of Room 205 still holds a pocket ashtray, as always.",205室的住户今天也在外面，手里拿着便携烟灰缸。,205室的住戶今天也在外面，手裡拿著隨身菸灰缸。
 case.case04.title,301号室、再び,"301호, 다시 한번","Room 301, Again",301室，再次出现,301室，再次出現
 case.case04.briefing.0,管理会社からの依頼です。,관리회사의 의뢰입니다.,This is a request from the property management company.,这是来自物业管理公司的委托。,這是來自物業管理公司的委託。
 case.case04.briefing.1,301号室の住人は無事に連絡が取れ、近く部屋に戻る予定です。,301호 입주민은 무사히 연락이 닿아 조만간 방으로 돌아올 예정입니다.,"We have safely reached the resident of Room 301, who plans to return home soon.",301室的住户已平安取得联系，近期便会搬回房间。,301室的住戶已平安取得聯繫，近期便會搬回房間。
@@ -306,3 +320,6 @@ case.case04.verdict.partial_evidence.title,証拠不足,증거 부족,Weak Evide
 case.case04.verdict.partial_evidence.text,結論は合っている。だが、選んだ証拠ではそれを裏付けられない。,결론은 맞았다. 하지만 선택한 증거로는 이를 뒷받침할 수 없다.,"Your conclusion is right, but the evidence you selected doesn't back it up.",结论是正确的，但所选证据不足以支撑这一结论。,結論是正確的，但所選證據不足以支撐這一結論。
 case.case04.verdict.wrong.title,結論に誤り,결론 오류,Wrong Conclusion,结论有误,結論有誤
 case.case04.verdict.wrong.text,荷物を持たない配達員がいるだろうか。映像をもう一度確認しよう。,짐을 들지 않은 배달원이 있을까. 영상을 다시 한번 확인하자.,Would a courier arrive with no packages? Review the footage once more.,哪有不带包裹的快递员呢？再确认一遍录像吧。,哪有不帶包裹的快遞員呢？再確認一遍畫面吧。
+case.case04.epilogue.0,一週間後、住人は新しい鍵で301号室のドアを開けた。,"일주일 뒤, 입주민은 새 열쇠로 301호 문을 열었다.","A week later, the resident opened the door of Room 301 with a new key.",一周后，住户用新钥匙打开了301室的门。,一週後，住戶用新鑰匙打開了301室的門。
+case.case04.epilogue.1,「ただいま」と、誰もいない部屋に小さくつぶやいて。,"""다녀왔습니다."" 아무도 없는 방에 작게 중얼거리며.","""I'm home,"" they whispered to the empty room.",对着空无一人的房间，轻声说了一句：“我回来了。”,對著空無一人的房間，輕聲說了一句：「我回來了。」
+case.case04.epilogue.2,廊下のカメラは、今夜も静かにこの建物を見守っている。,복도의 카메라는 오늘 밤도 조용히 이 건물을 지켜보고 있다.,"Tonight, the corridor camera quietly watches over the building again.",今晚，走廊的摄像头依旧静静守望着这栋楼。,今晚，走廊的攝影機依舊靜靜守望著這棟樓。

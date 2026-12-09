@@ -82,8 +82,14 @@ func _run() -> void:
 	if main.current.find_child("Buy_casepack1", true, false) == null:
 		return _fail("no buy button for the case pack")
 	var locked: Button = main.current.find_child("Case_case02", true, false)
-	if locked == null or not locked.disabled:
-		return _fail("pack case not locked")
+	if locked == null or locked.modulate.a > 0.9:
+		return _fail("pack case not shown as locked")
+	# Tapping a locked case points at the pack instead of doing nothing.
+	main.current.open_case("case02")
+	await _frames()
+	if main.current_name != "cases" or main.current._status.text == "":
+		return _fail("locked case tap gave no feedback")
+	await _shot("1c_locked_tap")
 	main.current.buy("casepack1")
 	await _frames(3)
 	if not Store.is_owned("casepack1") or main.current.find_child("Buy_casepack1", true, false) != null:
@@ -254,9 +260,11 @@ func _run() -> void:
 		return _fail("no hints after wrong report")
 	await _shot("5_verdict_wrong")
 
-	# Correct report.
+	# Correct report. The answers from the wrong report are still filled in.
 	main.go("report")
 	await _frames()
+	if not main.current.is_picker_chosen("what") or not main.current.is_picker_chosen("courier", true):
+		return _fail("report answers were cleared after reinvestigating")
 	main.current.fill({"what": "left", "courier": "third_party"}, {"what": "white_sneakers", "courier": "no_label_box"})
 	main.current._on_submit()
 	await _frames()
@@ -267,6 +275,10 @@ func _run() -> void:
 		return _fail("solved recap has no evidence cards")
 	if not Settings.ranks.has("case01"):
 		return _fail("rank not saved")
+	if verdict.find_child("Epilogue", true, false) == null or verdict.find_child("RankDetail", true, false) == null:
+		return _fail("solved verdict has no epilogue / rank detail")
+	if verdict.next_case().get("id", "") != "case02":
+		return _fail("no next case after case01")
 	if shots_dir != "" and DisplayServer.get_name() != "headless":
 		await get_tree().create_timer(verdict.recap_clues().size() * 1.1 + 1.0).timeout
 		await _shot("6a_recap_stamp")

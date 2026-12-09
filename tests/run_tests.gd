@@ -20,6 +20,7 @@ func _initialize() -> void:
 	_test_l10n()
 	_test_analytics()
 	_test_progress_save()
+	_test_keep_tail()
 	print("%d checks, %d failed" % [_count, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -252,3 +253,10 @@ func _test_progress_save() -> void:
 	check(gs.found_clues.is_empty(), "progress: cleared after the case is solved")
 	gs.free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
+func _test_keep_tail() -> void:
+	var s := L10n.keep_tail("あなたは、映像解析を請け負う調査員。")
+	check(s.replace("\u2060", "") == "あなたは、映像解析を請け負う調査員。", "keep_tail keeps the text")
+	check(s.ends_with("調\u2060査\u2060員\u2060。") and s.contains("う\u2060調"), "keep_tail glues the last characters (ja)")
+	check(L10n.keep_tail("短い。") == "短い。", "keep_tail leaves short lines alone")

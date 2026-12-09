@@ -69,7 +69,7 @@ func focus(rect: Rect2, text: String, blocking: bool = true, with_ok: bool = fal
 	_ring_tween.tween_property(_ring, "modulate:a", 0.25, 0.55)
 	_ring_tween.tween_property(_ring, "modulate:a", 1.0, 0.55)
 
-	text_label.text = text
+	text_label.text = L10n.keep_tail(text)
 	ok_button.visible = with_ok
 	bubble.reset_size()
 	var bs := bubble.get_combined_minimum_size()

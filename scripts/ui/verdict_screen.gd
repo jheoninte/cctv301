@@ -39,22 +39,75 @@ func _ready() -> void:
 			var line := "★ %s %s  %s" % [cam.get("label", ""), cam.get("name", ""),
 				GameState.case_data.slot_time(int(clip.get("slot", -1)))]
 			v.add_child(UiKit.label(line, 26, UiKit.HINT))
+	if solved:
+		_add_epilogue(v)
 	v.add_child(UiKit.spacer())
 	if solved:
 		var closed := UiKit.story_label("%s　%s" % [UiText.t("case_closed"), UiText.t("rank") % rank], 32, UiKit.ACCENT)
 		v.add_child(closed)
-		next_button = UiKit.button(UiText.t("to_cases"), 100)
-		ConsoleStyle.primary(next_button, "folder")
-		next_button.pressed.connect(func(): navigate.emit("cases"))
+		var detail := UiKit.label(UiText.t("rank_detail") % [GameState.attempts, GameState.wrong_marks, rank], 22, UiKit.TEXT_DIM)
+		detail.name = "RankDetail"
+		v.add_child(detail)
+		v.add_child(UiKit.label(UiText.t("rank_rule"), 18, Color(UiKit.TEXT_DIM, 0.8)))
+		var nxt := next_case()
+		if not nxt.is_empty():
+			# Lead straight into the next case (or to the case pack if it is locked).
+			next_button = UiKit.button(UiText.t("next_case"), 100)
+			ConsoleStyle.primary(next_button, "next")
+			next_button.pressed.connect(func(): _go_next(nxt))
+			var files := UiKit.button(UiText.t("to_cases"), 72)
+			files.name = "FilesButton"
+			files.pressed.connect(func(): navigate.emit("cases"))
+			v.add_child(next_button)
+			next_button.name = "NextButton"
+			v.add_child(files)
+		else:
+			next_button = UiKit.button(UiText.t("to_cases"), 100)
+			ConsoleStyle.primary(next_button, "folder")
+			next_button.pressed.connect(func(): navigate.emit("cases"))
 	else:
 		next_button = UiKit.button(UiText.t("reinvestigate"), 100)
 		ConsoleStyle.primary(next_button, "search")
 		next_button.pressed.connect(func(): navigate.emit("investigation"))
-	next_button.name = "NextButton"
-	v.add_child(next_button)
+	if next_button.get_parent() == null:
+		next_button.name = "NextButton"
+		v.add_child(next_button)
 
 	if solved:
 		_play_recap.call_deferred()
+
+
+## 「その後」: a few quiet lines on what happened next.
+func _add_epilogue(v: VBoxContainer) -> void:
+	var lines: Array = GameState.case_data.raw.get("epilogue", [])
+	if lines.is_empty():
+		return
+	var panel := PanelContainer.new()
+	panel.name = "Epilogue"
+	var box := UiKit.vbox(10)
+	panel.add_child(box)
+	box.add_child(UiKit.story_label(UiText.t("epilogue_header"), 26, UiKit.ACCENT))
+	for line in lines:
+		box.add_child(UiKit.story_label(str(line), 24, UiKit.TEXT))
+	v.add_child(panel)
+
+
+## The case after this one in the case list ({} for the last case).
+func next_case() -> Dictionary:
+	var found := false
+	for e in Store.cases:
+		if found:
+			return e
+		if str(e.get("id", "")) == GameState.case_id:
+			found = true
+	return {}
+
+
+func _go_next(entry: Dictionary) -> void:
+	if Store.case_unlocked(entry) and Store.case_installed(entry) and GameState.start_case(str(entry["path"])):
+		navigate.emit("briefing")
+	else:
+		navigate.emit("cases")  # the case pack card is at the top there
 
 
 ## Clues the solution relies on that the player actually found, in finding order.

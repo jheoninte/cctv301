@@ -150,7 +150,7 @@ static func box(color: Color, radius: int = 10, pad: int = 12) -> StyleBoxFlat:
 
 static func label(text: String, size: int = 26, color: Color = TEXT, wrap: bool = true) -> Label:
 	var l := Label.new()
-	l.text = text
+	l.text = L10n.keep_tail(text) if wrap else text
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", color)
 	if wrap:

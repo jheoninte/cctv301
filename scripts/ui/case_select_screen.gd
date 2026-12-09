@@ -81,7 +81,10 @@ func _case_button(entry: Dictionary) -> Button:
 	if UiKit.story_font():
 		b.add_theme_font_override("font", UiKit.story_font())
 	b.add_theme_font_size_override("font_size", 30)
-	b.disabled = not (unlocked and installed)
+	# Locked cases stay tappable (dimmed) and point at the case pack.
+	b.disabled = unlocked and not installed
+	if not unlocked:
+		b.modulate = Color(1, 1, 1, 0.55)
 	if Settings.solved.has(id):
 		b.add_theme_color_override("font_color", UiKit.ACCENT)
 	b.pressed.connect(func(): open_case(id))
@@ -119,8 +122,26 @@ func open_case(id: String) -> void:
 			if Store.case_unlocked(entry) and Store.case_installed(entry):
 				if GameState.start_case(str(entry["path"])):
 					navigate.emit("briefing")
+			elif not Store.case_unlocked(entry):
+				_point_to_pack(str(entry.get("product", "")))
 			return
 
 
 func _on_purchase_finished(_product: String, ok: bool, _message: String) -> void:
 	_status.text = UiText.t("purchase_done" if ok else "purchase_failed")
+
+
+## Tapped a locked case: say which pack unlocks it and pulse its buy button.
+func _point_to_pack(product: String) -> void:
+	Sfx.play("click")
+	Haptics.play("tick")
+	_status.text = UiText.t("locked_tap") % str(Store.product(product).get("title", ""))
+	var b := _list.find_child("Buy_" + product, true, false) as Control
+	if b == null:
+		return
+	(_list.get_parent() as ScrollContainer).ensure_control_visible(b)
+	b.pivot_offset = b.size / 2.0
+	var tw := create_tween()
+	for i in 2:
+		tw.tween_property(b, "scale", Vector2(1.05, 1.05), 0.12)
+		tw.tween_property(b, "scale", Vector2.ONE, 0.12)

@@ -39,6 +39,7 @@ func _ready() -> void:
 		for o in q.get("options", []):
 			answer.add_item(str(o.get("label", "")))
 			answer.set_item_metadata(answer.item_count - 1, str(o.get("id", "")))
+		answer.get_popup().set_item_disabled(0, true)  # placeholder: shown in the field, not pickable
 		answer.item_selected.connect(func(_i): _refresh())
 		pv.add_child(answer)
 		_answer_pickers[qid] = answer
@@ -57,6 +58,8 @@ func _ready() -> void:
 		for clue_id in GameState.found_clues:
 			ev.add_item(str(c.clue(clue_id).get("title", clue_id)))
 			ev.set_item_metadata(ev.item_count - 1, clue_id)
+		if not GameState.found_clues.is_empty():
+			ev.get_popup().set_item_disabled(0, true)
 		ev.item_selected.connect(func(_i): _refresh())
 		pv.add_child(ev)
 		_evidence_pickers[qid] = ev

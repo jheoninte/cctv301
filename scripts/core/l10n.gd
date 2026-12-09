@@ -59,6 +59,32 @@ static func t(key: String, fallback: String) -> String:
 	return keep_words(s) if lang == "ko" else s
 
 
+## Japanese / Chinese can break between any two characters, so a long line
+## may leave one or two characters alone on the last row (「調査/員。」).
+## Glue the last few characters of each paragraph with WORD JOINER (U+2060)
+## so the final row always carries a few characters.
+const TAIL_KEEP := 6
+
+
+static func keep_tail(s: String) -> String:
+	if not (current() in ["ja", "zh_CN", "zh_TW"]):
+		return s
+	var out := PackedStringArray()
+	for para in s.split("\n"):
+		if para.length() < TAIL_KEEP * 2 or para.right(TAIL_KEEP).contains(" ") or para.contains("\u2060"):
+			out.append(para)
+			continue
+		var head := para.left(para.length() - TAIL_KEEP)
+		var tail := para.right(TAIL_KEEP)
+		var glued := ""
+		for i in tail.length():
+			glued += tail[i]
+			if i < tail.length() - 1:
+				glued += "\u2060"
+		out.append(head + glued)
+	return "\n".join(out)
+
+
 ## Korean wraps between words, not between syllables: put a WORD JOINER
 ## (U+2060) between neighbouring Hangul syllables so the line breaker keeps
 ## each word whole (like CSS word-break: keep-all).
@@ -97,6 +123,9 @@ static func localize_case(d: Dictionary) -> void:
 		q["prompt"] = t(qk + ".prompt", str(q.get("prompt", "")))
 		for o in q.get("options", []):
 			o["label"] = t("%s.option.%s" % [qk, o.get("id", "")], str(o.get("label", "")))
+	var epi: Array = d.get("epilogue", [])
+	for i in epi.size():
+		epi[i] = t("%s.epilogue.%d" % [k, i], str(epi[i]))
 	var verdicts: Dictionary = d.get("verdicts", {})
 	for vk in verdicts:
 		var v: Dictionary = verdicts[vk]

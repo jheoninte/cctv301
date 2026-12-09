@@ -520,7 +520,7 @@ func _photo_fly(photo: Texture2D, caption: String) -> void:
 
 
 func _show_toast(text: String, color: Color = UiKit.HINT) -> void:
-	_toast.text = text
+	_toast.text = L10n.keep_tail(text)
 	_toast.add_theme_color_override("font_color", color)
 	_toast_left = 2.5
 
