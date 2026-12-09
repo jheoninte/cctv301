@@ -164,7 +164,7 @@ func get_length() -> float:
 func seek(t: float) -> void:
 	_position = clampf(t, 0.0, _length)
 	if _use_video and _video.is_playing():
-		# Theora seeking is coarse in Godot 4.x; good enough for 8-second clips.
+		# Theora seeking needs Godot 4.5+ (4.4 ignores it with a warning).
 		_video.stream_position = _position
 	_update_overlay()
 

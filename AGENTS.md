@@ -20,7 +20,7 @@ godot --headless --path . -- --smoke
 
 ## 코드 규칙
 
-- Godot 4.4 GDScript, 정적 타입(`var x: int`, `:=`)을 쓴다. 경고도 에러로 취급되는 경우가 있으니 경고를 남기지 않는다.
+- Godot 4.7 GDScript, 정적 타입(`var x: int`, `:=`)을 쓴다. 경고도 에러로 취급되는 경우가 있으니 경고를 남기지 않는다.
 - Control의 내장 메서드 이름(`get_position`, `get_rect` 등)과 겹치는 함수 이름을 만들지 않는다.
 - 화면은 `ScreenBase`를 상속하고 `navigate.emit("화면이름")`으로만 이동한다. 화면끼리 직접 참조하지 않고 상태는 `GameState`로 주고받는다.
 - UI는 코드로 만든다 (`UiKit` 헬퍼). .tscn은 루트만 둔다. 에디터로 만든 씬을 추가해도 되지만, 그 경우 스모크 테스트가 계속 통과해야 한다.
