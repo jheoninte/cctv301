@@ -49,6 +49,7 @@
 - [ ] R09 iOS 실기기에서 케이스 팩 구매·복원 확인 (StoreKit 샌드박스) — R03과 함께
 - [x] R11 첫 실행 프롤로그(스킵 가능, Case 1 브리핑으로 연결), 타이틀 CCTV 모니터 루프, 효과음 4종 추가, `Bgm` 오토로드 — Claude
 - [ ] R12 BGM 5곡 (Suno Pro, jun 생성 → `assets/audio/bgm/<name>.ogg`) — 프롬프트: [prompts/bgm.md](prompts/bgm.md)
+- [x] R13 체험형 튜토리얼 (첫 단서에서 멈춤 → 마크 → 카메라 → 시간 → 보고서) — Claude
 - [ ] R10 IAP 심사용 스크린샷, Case 2~4 일본어 문구 검수 — 할 일
 
 ## 아이디어 (MVP 이후)

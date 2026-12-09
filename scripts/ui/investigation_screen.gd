@@ -22,6 +22,13 @@ var _seeking := false
 var _markers: Control
 var _detail: Control
 var _tutorial: Control
+## Guided first-play tutorial: "" (off), "watch", "mark", "camera", "slot", "report"
+var guide_step := ""
+var coach: Coach
+var _mark_btn: Button
+var _report_btn: Button
+var _cams_row: Control
+var _slots_grid: Control
 var _last_scrub_ms := 0
 const SCRUB_INTERVAL_MS := 90  # seek at most ~11 times/s while dragging
 
@@ -44,6 +51,7 @@ func _ready() -> void:
 	report_btn.name = "ReportButton"
 	report_btn.custom_minimum_size.x = 150
 	report_btn.pressed.connect(func(): navigate.emit("report"))
+	_report_btn = report_btn
 	header.add_child(report_btn)
 	root.add_child(header)
 
@@ -83,6 +91,7 @@ func _ready() -> void:
 	mark_btn.name = "MarkButton"
 	mark_btn.add_theme_color_override("font_color", UiKit.ALERT)
 	mark_btn.pressed.connect(_on_mark)
+	_mark_btn = mark_btn
 	root.add_child(mark_btn)
 
 	_toast = UiKit.label("", 24, UiKit.HINT, false)
@@ -105,6 +114,7 @@ func _ready() -> void:
 		cams.add_child(b)
 		_camera_buttons[cam_id] = b
 	root.add_child(cams)
+	_cams_row = cams
 
 	# Time slots
 	var grid := GridContainer.new()
@@ -119,6 +129,7 @@ func _ready() -> void:
 		grid.add_child(b)
 		_slot_buttons.append(b)
 	root.add_child(grid)
+	_slots_grid = grid
 
 	# Evidence board
 	root.add_child(UiKit.label(UiText.t("board"), 24, UiKit.TEXT_DIM, false))
@@ -136,10 +147,12 @@ func _ready() -> void:
 	_refresh_board()
 	select(str(c.cameras[0].get("id", "")), 0)
 	if not Settings.tutorial_done and not "--smoke" in OS.get_cmdline_user_args():
-		_show_tutorial()
+		start_guide.call_deferred()
 
 
 func select(camera_id: String, slot: int) -> void:
+	if guide_step in ["camera", "slot"] and (camera_id != current_camera or slot != current_slot):
+		_guide_after_select.call_deferred()
 	var c := GameState.case_data
 	current_camera = camera_id
 	current_slot = slot
@@ -170,6 +183,74 @@ func _process(delta: float) -> void:
 		_toast_left -= delta
 		if _toast_left <= 0.0:
 			_toast.text = ""
+	if guide_step == "watch":
+		_guide_watch()
+
+
+# --- Guided tutorial -------------------------------------------------------
+# Learn by doing on the first clip: watch, the clip pauses on the clue,
+# tap "mark" (first evidence photo), then switch camera, time, and meet the
+# report button. Each step is one short line.
+
+func start_guide() -> void:
+	var clip := current_clip()
+	if clip.get("anomalies", []).is_empty():
+		Settings.set_tutorial_done()
+		return
+	guide_step = "watch"
+	coach = Coach.new()
+	add_child(coach)
+	coach.focus(player.get_global_rect(), UiText.t("coach_watch"), false)
+	player.seek(0.0)
+	player.play()
+	_refresh_play_button()
+
+
+## Pause on the first clue and spotlight the mark button.
+func _guide_watch() -> void:
+	var a: Dictionary = current_clip().get("anomalies", [])[0]
+	var start := float(a.get("start", 0.0))
+	var end := float(a.get("end", 0.0))
+	var t := player.get_time()
+	if t >= minf(start + 1.0, (start + end) / 2.0):
+		player.pause()
+		_refresh_play_button()
+		guide_step = "mark"
+		Sfx.play("thump")
+		Haptics.play("heartbeat")
+		coach.focus(_mark_btn.get_global_rect(), UiText.t("coach_mark"))
+	elif not player.is_playing() and t >= player.get_length() - 0.05:
+		player.seek(0.0)
+		player.play()
+
+
+func _guide_after_mark(found_new: bool) -> void:
+	if guide_step != "mark" or not found_new:
+		return
+	guide_step = "camera"
+	await get_tree().create_timer(1.6).timeout
+	if guide_step == "camera" and is_instance_valid(coach):
+		coach.focus(_cams_row.get_global_rect(), UiText.t("coach_camera"))
+
+
+func _guide_after_select() -> void:
+	match guide_step:
+		"camera":
+			guide_step = "slot"
+			coach.focus(_slots_grid.get_global_rect(), UiText.t("coach_slot"))
+		"slot":
+			guide_step = "report"
+			Settings.set_tutorial_done()
+			coach.focus(_report_btn.get_global_rect(), UiText.t("coach_report"), true, true)
+			coach.continued.connect(end_guide, CONNECT_ONE_SHOT)
+
+
+func end_guide() -> void:
+	guide_step = ""
+	Settings.set_tutorial_done()
+	if is_instance_valid(coach):
+		coach.finish()
+	coach = null
 
 
 func _toggle_play() -> void:
@@ -218,6 +299,9 @@ func _on_mark() -> void:
 				GameState.clue_photos[r["clue"]] = snap
 			_refresh_board()
 			_photo_fly(GameState.clue_photo(r["clue"]), str(GameState.case_data.clue(r["clue"]).get("title", "")))
+			if guide_step == "mark":
+				coach.visible = false
+				_guide_after_mark(true)
 			player.flash(UiKit.ACCENT, true)
 			_show_toast(UiText.t("mark_new") % GameState.case_data.clue(r["clue"]).get("title", ""), UiKit.ACCENT)
 			_refresh_slots()

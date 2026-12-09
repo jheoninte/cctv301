@@ -101,6 +101,37 @@ func _run() -> void:
 	if inv.player.get_time() <= 0.0:
 		return _fail("placeholder clip does not play")
 
+	# Guided tutorial: watch -> pauses on the clue -> mark -> camera -> slot -> report.
+	inv.select("C1", 0)
+	await _frames()
+	inv.start_guide()
+	if inv.guide_step != "watch":
+		return _fail("guide did not start")
+	var first_a: Dictionary = inv.current_clip()["anomalies"][0]
+	inv.player.seek(float(first_a["start"]) + 1.2)
+	inv.player.play()
+	await _frames(3)
+	if inv.guide_step != "mark":
+		return _fail("guide did not stop on the clue (step %s)" % inv.guide_step)
+	await get_tree().create_timer(0.4).timeout
+	await _shot("3d_coach_mark")
+	inv._on_mark()
+	await get_tree().create_timer(2.0).timeout
+	if inv.guide_step != "camera":
+		return _fail("guide did not move to camera step")
+	await _shot("3e_coach_camera")
+	inv.select("C2", 0)
+	await _frames(2)
+	if inv.guide_step != "slot":
+		return _fail("guide did not move to slot step")
+	inv.select("C2", 1)
+	await _frames(2)
+	if inv.guide_step != "report" or not Settings.tutorial_done:
+		return _fail("guide did not reach the report step")
+	await _shot("3f_coach_report")
+	inv.end_guide()
+	await _frames()
+
 	# Visit every clip and mark once.
 	var c: CaseData = GameState.case_data
 	for cam in c.cameras:
