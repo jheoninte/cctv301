@@ -47,6 +47,11 @@ func _ready() -> void:
 		ev.custom_minimum_size = Vector2(0, 76)
 		ev.add_item(UiText.t("choose_evidence"))
 		ev.set_item_metadata(0, "")
+		if GameState.found_clues.is_empty():
+			# Nothing to pick yet: say so in the field instead of opening an empty list.
+			ev.set_item_text(0, UiText.t("no_evidence_yet"))
+			ev.disabled = true
+			ev.add_theme_icon_override("arrow", ImageTexture.create_from_image(Image.create(1, 1, false, Image.FORMAT_RGBA8)))
 		for clue_id in GameState.found_clues:
 			ev.add_item(str(c.clue(clue_id).get("title", clue_id)))
 			ev.set_item_metadata(ev.item_count - 1, clue_id)
@@ -97,8 +102,9 @@ func _style_picker(picker: OptionButton) -> void:
 	if chosen:
 		sb.border_width_left = 6
 		sb.border_color = UiKit.ACCENT
-	for state in ["normal", "hover", "pressed"]:
+	for state in ["normal", "hover", "pressed", "disabled"]:
 		picker.add_theme_stylebox_override(state, sb)
+	picker.add_theme_color_override("font_disabled_color", Color(UiKit.TEXT_DIM, 0.8))
 
 
 func is_picker_chosen(qid: String, evidence: bool = false) -> bool:

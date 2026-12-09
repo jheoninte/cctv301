@@ -20,6 +20,7 @@ ui.report_header,調査報告書,조사 보고서,Case Report,调查报告书,�
 ui.choose_answer,回答を選択,답변 선택,Select Answer,选择回答,選擇回答
 ui.choose_evidence,根拠となる証拠を選択,근거가 될 증거 선택,Select Supporting Evidence,选择作为依据的证据,選擇作為依據的證據
 ui.evidence_label,根拠,근거,Evidence,依据,依據
+ui.no_evidence_yet,まだ証拠がありません,아직 증거가 없습니다,No evidence yet,尚未收集到证据,尚未收集到證據
 ui.need_evidence,証拠がまだありません。映像に戻って証拠を集めよう。,아직 증거가 없습니다. 영상으로 돌아가 증거를 모으세요.,No evidence collected yet. Return to the footage to gather clues.,尚未收集到证据。请返回录像界面收集证据。,尚未收集到證據。請返回畫面收集證據。
 ui.submit,報告書を提出,보고서 제출,Submit Report,提交报告书,提交報告書
 ui.back,戻る,돌아가기,Back,返回,返回

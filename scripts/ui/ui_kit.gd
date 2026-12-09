@@ -120,6 +120,22 @@ static func make_theme() -> Theme:
 		th.set_stylebox("disabled", t, dis)
 		th.set_stylebox("focus", t, StyleBoxEmpty.new())
 	th.set_color("font_color", "OptionButton", ConsoleStyle.TEXT)
+	# Dropdown list of an OptionButton: console panel, roomy rows, cyan hover.
+	th.set_stylebox("panel", "PopupMenu", ConsoleStyle.panel(ConsoleStyle.CYAN_DIM, 0.35, Color(0.04, 0.1, 0.12, 0.98), 8, 10))
+	var hov := StyleBoxFlat.new()
+	hov.bg_color = Color(0.07, 0.24, 0.27, 1.0)
+	hov.set_corner_radius_all(6)
+	th.set_stylebox("hover", "PopupMenu", hov)
+	th.set_font_size("font_size", "PopupMenu", 28)
+	th.set_color("font_color", "PopupMenu", ConsoleStyle.TEXT)
+	th.set_color("font_hover_color", "PopupMenu", Color.WHITE)
+	th.set_color("font_disabled_color", "PopupMenu", ConsoleStyle.TEXT_DIM)
+	th.set_constant("v_separation", "PopupMenu", 22)
+	th.set_constant("item_start_padding", "PopupMenu", 18)
+	var blank := ImageTexture.create_from_image(Image.create(1, 1, false, Image.FORMAT_RGBA8))
+	th.set_icon("radio_unchecked", "PopupMenu", blank)
+	th.set_icon("radio_checked", "PopupMenu", blank)
+	th.set_constant("item_end_padding", "PopupMenu", 18)
 	th.set_stylebox("panel", "PanelContainer", ConsoleStyle.panel(ConsoleStyle.EDGE, 0.0, ConsoleStyle.PANEL, 8, 16))
 	return th
 

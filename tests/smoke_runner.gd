@@ -95,6 +95,15 @@ func _run() -> void:
 	if main.current_name != "briefing":
 		return _fail("case01 did not open briefing")
 	await _shot("2_briefing")
+	# Report before any evidence: the evidence fields say so and can't be opened.
+	GameState.found_clues.clear()
+	main.go("report")
+	await _frames()
+	for qid in main.current._evidence_pickers:
+		var ev: OptionButton = main.current._evidence_pickers[qid]
+		if not ev.disabled or ev.get_item_text(0) != UiText.t("no_evidence_yet"):
+			return _fail("evidence picker usable with no evidence")
+	await _shot("4b_report_empty")
 	main.go("investigation")
 	await _frames(3)
 	var inv = main.current

@@ -26,6 +26,7 @@ const JA := {
 	"choose_answer": "回答を選択",
 	"choose_evidence": "根拠となる証拠を選択",
 	"evidence_label": "根拠",
+	"no_evidence_yet": "まだ証拠がありません",
 	"need_evidence": "証拠がまだありません。映像に戻って証拠を集めよう。",
 	"submit": "報告書を提出",
 	"back": "戻る",
