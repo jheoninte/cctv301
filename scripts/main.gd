@@ -33,6 +33,8 @@ func _ready() -> void:
 	go("prologue" if show_prologue else "title")
 	if "--smoke" in OS.get_cmdline_user_args():
 		add_child(preload("res://tests/smoke_runner.gd").new())
+	elif "--demo" in OS.get_cmdline_user_args():
+		add_child(load("res://tests/demo_runner.gd").new())
 
 
 func go(screen_name: String) -> void:
