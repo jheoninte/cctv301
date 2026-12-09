@@ -16,7 +16,7 @@ Xcode 프로젝트를 내보내고 Archive → App Store Connect(TestFlight) 업
 
 - AdMob 앱 ID는 `project.godot`의 `admob/general/ios/app_id` → 내보낼 때 Info.plist `GADApplicationIdentifier`, `SKAdNetworkItems`가 자동으로 들어간다.
 - 리워드 광고 단위: 디버그 빌드는 Google 테스트 단위, 릴리스 빌드는 실제 단위 (`scripts/autoload/ads.gd`). **TestFlight는 릴리스 빌드라 실제 광고가 나온다.** 테스트 중 광고를 많이 누르지 않는다.
-- 시작 1초 뒤: UMP 동의(필요한 지역만) → ATT 동의 창(`NSUserTrackingUsageDescription`, `ios/plugins/att/att.gdip`) → 광고 SDK 초기화 → 리워드 광고 1개 미리 로드.
+- 첫 화면 전에: UMP 동의(필요한 지역만) → ATT 동의 창(`NSUserTrackingUsageDescription`, `ios/plugins/att/att.gdip`)에 답할 때까지 프롤로그·타이틀을 띄우지 않는다(`Ads.consent_finished`). 그다음 광고 SDK 초기화 → 리워드 광고 1개 미리 로드.
 - 힌트: 조사 화면의 「？ ヒント」. 광고를 끝까지 보면 아직 못 찾은 필요한 단서의 카메라·시간대에 ★. 광고가 없거나 실패하면 무료로 준다. 고르는 규칙은 `scripts/core/hint.gd`.
 
 ## 3. 내보내기와 Archive

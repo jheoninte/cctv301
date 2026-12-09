@@ -24,6 +24,10 @@ func _ready() -> void:
 	bg.color = UiKit.BG
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
+	# On iOS the ad consent / tracking popups come first; the prologue (music,
+	# typing, haptics) starts only after they are answered.
+	if not Ads.consent_done:
+		await Ads.consent_finished
 	var show_prologue := not Settings.prologue_seen or "--prologue" in OS.get_cmdline_user_args()
 	go("prologue" if show_prologue else "title")
 	if "--smoke" in OS.get_cmdline_user_args():

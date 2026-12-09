@@ -152,3 +152,8 @@ func _test_hint() -> void:
 	var ads = load("res://scripts/autoload/ads.gd")
 	check(str(ads.TEST_REWARDED_UNIT).begins_with("ca-app-pub-3940256099942544/"), "debug uses Google test unit")
 	check(str(ads.REWARDED_UNIT).begins_with("ca-app-pub-6762072012517736/"), "release uses the app's unit")
+	# Off iOS there are no consent popups: the first screen must not wait.
+	var ads_node: Node = ads.new()
+	ads_node._ready()
+	check(ads_node.consent_done, "consent is done at once without the iOS plugin")
+	ads_node.free()

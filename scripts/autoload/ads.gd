@@ -4,7 +4,9 @@ extends Node
 ## iOS only, through the poing-studios AdMob plugin (native singleton
 ## "PoingGodotAdMob") and our ATT plugin (singleton "ATT", ios/plugins/att).
 ## Start-up order: consent form if required (UMP) -> App Tracking Transparency
-## prompt -> MobileAds.initialize -> preload one rewarded ad.
+## prompt -> consent_finished -> MobileAds.initialize -> preload one rewarded ad.
+## The first screen waits for consent_finished so the prologue does not start
+## under the system popups. Off iOS (or without the plugin) it is done at once.
 ## Debug builds use Google's test unit, release builds the real one.
 ##
 ## show_rewarded(done) always calls done(result) exactly once:
@@ -14,11 +16,17 @@ extends Node
 ## The hint is free on "unavailable": the player is never blocked by ads.
 
 signal ready_changed
+signal consent_finished
 
 const REWARDED_UNIT := "ca-app-pub-6762072012517736/6178990299"
 const TEST_REWARDED_UNIT := "ca-app-pub-3940256099942544/1712485313"  # Google iOS test unit
 const PLUGIN := "PoingGodotAdMob"
 const RETRY_SEC := 30.0
+const CONSENT_TIMEOUT_SEC := 8.0  # give up on a slow consent check (not on a visible form)
+
+var consent_done := false
+var _tracking_started := false
+var _form_showing := false
 
 var _initialized := false
 var _loading := false
@@ -28,9 +36,10 @@ var _loader: RewardedAdLoader = null
 
 func _ready() -> void:
 	if not has_native():
+		consent_done = true
 		return
-	# ATT must be asked while the app is active, so wait for the first screen.
-	get_tree().create_timer(1.0).timeout.connect(_request_consent)
+	# ATT must be asked while the app is active, so wait a moment after launch.
+	get_tree().create_timer(0.8).timeout.connect(_request_consent)
 
 
 func has_native() -> bool:
@@ -77,6 +86,9 @@ func show_rewarded(done: Callable) -> void:
 # --- start-up --------------------------------------------------------------
 
 func _request_consent() -> void:
+	get_tree().create_timer(CONSENT_TIMEOUT_SEC).timeout.connect(func() -> void:
+		if not _form_showing:
+			_request_tracking())
 	var info := UserMessagingPlatform.consent_information
 	info.update(ConsentRequestParameters.new(),
 		func() -> void:
@@ -84,6 +96,7 @@ func _request_consent() -> void:
 					and info.get_is_consent_form_available():
 				UserMessagingPlatform.load_consent_form(
 					func(form: ConsentForm) -> void:
+						_form_showing = true
 						form.show(func(_error: FormError) -> void: _request_tracking()),
 					func(_error: FormError) -> void: _request_tracking())
 			else:
@@ -93,15 +106,32 @@ func _request_consent() -> void:
 
 ## App Tracking Transparency prompt (only asked once by iOS), then start ads.
 func _request_tracking() -> void:
+	if _tracking_started:
+		return
+	_tracking_started = true
 	if Engine.has_singleton("ATT"):
 		var att := Engine.get_singleton("ATT")
-		if int(att.get_status()) == 0:
+		# iOS ignores the request while the app is not active yet: then the
+		# status stays "not determined" and we ask again a moment later.
+		for attempt in 3:
+			if int(att.get_status()) != 0:
+				break
 			att.request()
 			var waited := 0.0
-			while att.is_requesting() and waited < 120.0:
+			while att.is_requesting() and waited < 300.0:
 				await get_tree().create_timer(0.25).timeout
 				waited += 0.25
+			if int(att.get_status()) == 0:
+				await get_tree().create_timer(1.0).timeout
+	_finish_consent()
 	_initialize()
+
+
+func _finish_consent() -> void:
+	if consent_done:
+		return
+	consent_done = true
+	consent_finished.emit()
 
 
 func _initialize() -> void:
