@@ -22,7 +22,8 @@ func _ready() -> void:
 	bg.color = UiKit.BG
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
-	go("title" if Settings.prologue_seen else "prologue")
+	var show_prologue := not Settings.prologue_seen or "--prologue" in OS.get_cmdline_user_args()
+	go("prologue" if show_prologue else "title")
 	if "--smoke" in OS.get_cmdline_user_args():
 		add_child(preload("res://tests/smoke_runner.gd").new())
 
