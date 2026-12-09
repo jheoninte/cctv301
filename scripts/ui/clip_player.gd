@@ -130,6 +130,22 @@ func set_clip(clip: Dictionary, camera: Dictionary, slot_time: String, date: Str
 	_update_overlay()
 
 
+## The current picture without overlays, 320x180 (video frame, else keyframe).
+func snapshot() -> Texture2D:
+	var img: Image = null
+	if _use_video and _video.get_video_texture():
+		img = _video.get_video_texture().get_image()
+	if (img == null or img.is_empty()) and _keyframe.texture:
+		img = _keyframe.texture.get_image()
+	if img == null or img.is_empty():
+		return null
+	img = img.duplicate()
+	if img.is_compressed():
+		img.decompress()
+	img.resize(320, 180, Image.INTERPOLATE_BILINEAR)
+	return ImageTexture.create_from_image(img)
+
+
 ## Silence the footage's own sound (title screen loops under music).
 func set_muted(muted: bool) -> void:
 	_video.volume_db = -80.0 if muted else 0.0

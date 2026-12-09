@@ -14,6 +14,8 @@ const SCREENS := {
 
 var current: ScreenBase
 var current_name := ""
+var _veil: ColorRect
+var _dark: ColorRect
 
 
 func _ready() -> void:
@@ -38,3 +40,23 @@ func go(screen_name: String) -> void:
 	current_name = screen_name
 	current.navigate.connect(go)
 	add_child(current)
+	_transition()
+
+
+## Brief "channel change" between screens: a dark veil with faint static that clears.
+func _transition() -> void:
+	if _veil == null:
+		_veil = Crt.static_noise()
+		_veil.z_index = 100
+		add_child(_veil)
+		_dark = ColorRect.new()
+		_dark.color = Color.BLACK
+		_dark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_dark.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_dark.z_index = 99
+		add_child(_dark)
+	var mat := _veil.material as ShaderMaterial
+	_dark.modulate.a = 0.85
+	var tw := create_tween()
+	tw.tween_method(func(a: float): mat.set_shader_parameter("amount", a), 0.25, 0.0, 0.28)
+	tw.parallel().tween_property(_dark, "modulate:a", 0.0, 0.3).set_ease(Tween.EASE_OUT)

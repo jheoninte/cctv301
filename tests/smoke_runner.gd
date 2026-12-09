@@ -168,6 +168,16 @@ func _run() -> void:
 	await _frames()
 	if GameState.last_verdict.get("result") != "correct":
 		return _fail("correct report judged %s" % GameState.last_verdict.get("result"))
+	var verdict = main.current
+	if verdict.recap_clues().is_empty():
+		return _fail("solved recap has no evidence cards")
+	if not Settings.ranks.has("case01"):
+		return _fail("rank not saved")
+	if shots_dir != "" and DisplayServer.get_name() != "headless":
+		await get_tree().create_timer(verdict.recap_clues().size() * 1.1 + 1.0).timeout
+		await _shot("6a_recap_stamp")
+	verdict.skip_recap()
+	await get_tree().create_timer(0.7).timeout
 	await _shot("6_verdict_correct")
 	print("SMOKE OK (%d clues, %d attempts)" % [GameState.found_clues.size(), GameState.attempts])
 	# Let the verdict jingle finish so its stream is released before quitting.

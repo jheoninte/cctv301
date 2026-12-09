@@ -13,6 +13,7 @@ func _initialize() -> void:
 	_test_timestamp()
 	_test_case_index()
 	_test_haptics()
+	_test_rank()
 	print("%d checks, %d failed" % [_count, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -97,3 +98,10 @@ func _test_haptics() -> void:
 	check(ok, "haptic pulses are [start, 1..200 ms, 0..1]")
 	for k in ["tap", "shutter", "miss", "heartbeat", "stinger", "stamp", "correct", "wrong"]:
 		check(patterns.has(k), "haptic pattern %s exists" % k)
+
+
+func _test_rank() -> void:
+	check(Rank.compute(1, 0) == "S", "first try, clean marks = S")
+	check(Rank.compute(1, 5) == "A", "first try, many wrong marks = A")
+	check(Rank.compute(3, 0) == "B", "third report = B")
+	check(Rank.best("A", "S") == "S" and Rank.best("B", "") == "B", "best rank keeps the higher one")

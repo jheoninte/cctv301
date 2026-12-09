@@ -207,7 +207,7 @@ func _on_seek_end(_changed: bool) -> void:
 
 
 func _on_mark() -> void:
-	var snap := _capture_player()
+	var snap := player.snapshot()
 	var r := GameState.mark(current_clip(), player.get_time())
 	match r["status"]:
 		"new":
@@ -231,27 +231,6 @@ func _on_mark() -> void:
 			Sfx.play("mark_none")
 			player.flash(UiKit.ALERT, false)
 			_show_toast(UiText.t("mark_none"), UiKit.HINT)
-
-
-## The video panel as it looks right now (null when nothing is rendered, e.g. headless).
-func _capture_player() -> Texture2D:
-	if DisplayServer.get_name() == "headless":
-		return null
-	var tex := get_viewport().get_texture()
-	if tex == null:
-		return null
-	var img := tex.get_image()
-	if img == null or img.is_empty():
-		return null
-	var k := Vector2(img.get_size()) / get_viewport_rect().size
-	var r := player.get_global_rect()
-	var region := Rect2i(Vector2i(r.position * k), Vector2i(r.size * k))
-	region = region.intersection(Rect2i(Vector2i.ZERO, img.get_size()))
-	if region.size.x < 8 or region.size.y < 8:
-		return null
-	var crop := img.get_region(region)
-	crop.resize(320, 180, Image.INTERPOLATE_BILINEAR)
-	return ImageTexture.create_from_image(crop)
 
 
 ## Shutter: the frame turns into a photo, tilts, and drops onto the evidence board.

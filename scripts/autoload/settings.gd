@@ -8,6 +8,7 @@ var haptics_on := true
 var tutorial_done := false
 var prologue_seen := false
 var solved: Dictionary = {}  # case id -> true
+var ranks: Dictionary = {}  # case id -> best rank "S" | "A" | "B"
 
 var _cfg := ConfigFile.new()
 
@@ -20,6 +21,9 @@ func _ready() -> void:
 		prologue_seen = bool(_cfg.get_value("progress", "prologue_seen", false))
 		for c in _cfg.get_value("progress", "solved", []):
 			solved[str(c)] = true
+		var saved_ranks = _cfg.get_value("progress", "ranks", {})
+		if saved_ranks is Dictionary:
+			ranks = saved_ranks
 	_apply()
 
 
@@ -44,10 +48,12 @@ func set_prologue_seen(seen: bool = true) -> void:
 	save()
 
 
-func set_solved(case_id: String) -> void:
-	if case_id == "" or solved.has(case_id):
+func set_solved(case_id: String, rank: String = "") -> void:
+	if case_id == "":
 		return
 	solved[case_id] = true
+	if rank != "":
+		ranks[case_id] = Rank.best(rank, str(ranks.get(case_id, "")))
 	save()
 
 
@@ -57,6 +63,7 @@ func save() -> void:
 	_cfg.set_value("progress", "tutorial_done", tutorial_done)
 	_cfg.set_value("progress", "prologue_seen", prologue_seen)
 	_cfg.set_value("progress", "solved", solved.keys())
+	_cfg.set_value("progress", "ranks", ranks)
 	_cfg.save(PATH)
 
 

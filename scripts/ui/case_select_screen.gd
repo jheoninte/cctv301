@@ -71,6 +71,8 @@ func _case_button(entry: Dictionary) -> Button:
 		state = UiText.t("case_coming")
 	elif Settings.solved.has(id):
 		state = UiText.t("case_solved")
+		if Settings.ranks.has(id):
+			state += "　" + UiText.t("rank") % Settings.ranks[id]
 	else:
 		state = UiText.t("case_new")
 	var b := UiKit.button("%s  %s\n%s" % [entry.get("number", ""), entry.get("title", ""), state], 120)

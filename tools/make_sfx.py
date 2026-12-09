@@ -89,6 +89,12 @@ def main():
     body = tone(0, 0.06, 0.25, "noise", 0.001, 0.05)
     click2 = [x * 0.6 for x in click1]
     save("shutter", click1 + body + silence(0.03) + click2)
+    # Hanko stamp: heavy low thud + short paper slap
+    thud = mix(tone(70, 0.35, 0.8, "sine", 0.001, 0.3), tone(140, 0.12, 0.3, "tri", 0.001, 0.1))
+    slap = tone(0, 0.05, 0.5, "noise", 0.0005, 0.04)
+    save("stamp", mix(thud, slap))
+    # Evidence card appearing in the solution recap: soft paper flick
+    save("card", mix(tone(0, 0.07, 0.3, "noise", 0.002, 0.06), tone(900, 0.05, 0.12, "sine", 0.002, 0.04)))
     print("wrote", sorted(p.name for p in OUT.glob("*.wav")))
 
 

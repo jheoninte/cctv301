@@ -1,14 +1,27 @@
 extends ScreenBase
+## Verdict. When solved, a short drama-style recap plays first: the key evidence
+## photos appear one by one, the truth is written out, and a 「解決」 hanko is
+## stamped with the case rank. Tap anywhere to skip the recap.
+
+const MAX_RECAP_CARDS := 4
+
+var solved := false
+var rank := ""
+var next_button: Button
+var _recap: Control
+var _recap_done := false
 
 
 func _ready() -> void:
 	var r := GameState.last_verdict
-	var result := str(r.get("result", ""))
-	var solved := result == "correct"
+	solved = str(r.get("result", "")) == "correct"
+	if solved:
+		rank = Rank.compute(GameState.attempts, GameState.wrong_marks)
+		Settings.set_solved(GameState.case_id, rank)
+		Bgm.play("solved", 2.5)
 	Sfx.play("verdict_correct" if solved else "verdict_wrong")
 	Haptics.play("correct" if solved else "wrong")
-	if solved:
-		Bgm.play("solved", 2.5)
+
 	var v := UiKit.vbox(24)
 	add_child(UiKit.margin(v, 44))
 	v.add_child(UiKit.label(UiText.t("attempts") % GameState.attempts, 24, UiKit.TEXT_DIM))
@@ -25,14 +38,150 @@ func _ready() -> void:
 				GameState.case_data.slot_time(int(clip.get("slot", -1)))]
 			v.add_child(UiKit.label(line, 26, UiKit.HINT))
 	v.add_child(UiKit.spacer())
-	var b: Button
 	if solved:
-		Settings.set_solved(GameState.case_id)
-		v.add_child(UiKit.story_label(UiText.t("case_closed"), 30, UiKit.ACCENT))
-		b = UiKit.button(UiText.t("to_cases"), 100)
-		b.pressed.connect(func(): navigate.emit("cases"))
+		var closed := UiKit.story_label("%s　%s" % [UiText.t("case_closed"), UiText.t("rank") % rank], 32, UiKit.ACCENT)
+		v.add_child(closed)
+		next_button = UiKit.button(UiText.t("to_cases"), 100)
+		next_button.pressed.connect(func(): navigate.emit("cases"))
 	else:
-		b = UiKit.button(UiText.t("reinvestigate"), 100)
-		b.pressed.connect(func(): navigate.emit("investigation"))
-	b.name = "NextButton"
-	v.add_child(b)
+		next_button = UiKit.button(UiText.t("reinvestigate"), 100)
+		next_button.pressed.connect(func(): navigate.emit("investigation"))
+	next_button.name = "NextButton"
+	v.add_child(next_button)
+
+	if solved:
+		_play_recap.call_deferred()
+
+
+## Clues the solution relies on that the player actually found, in finding order.
+func recap_clues() -> Array[String]:
+	var wanted := {}
+	var ev: Dictionary = GameState.case_data.raw.get("solution", {}).get("evidence", {})
+	for q in ev:
+		for id in ev[q]:
+			wanted[str(id)] = true
+	var out: Array[String] = []
+	for id in GameState.found_clues:
+		if wanted.has(id) and out.size() < MAX_RECAP_CARDS:
+			out.append(id)
+	return out
+
+
+func _play_recap() -> void:
+	_recap = ColorRect.new()
+	_recap.name = "Recap"
+	(_recap as ColorRect).color = Color("07090a")
+	_recap.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_recap.gui_input.connect(func(e: InputEvent):
+		if e is InputEventMouseButton and e.pressed:
+			skip_recap())
+	add_child(_recap)
+
+	var head := UiKit.story_label(UiText.t("truth"), 44, UiKit.ACCENT, false)
+	head.position = Vector2(48, 90)
+	_recap.add_child(head)
+	var hint := UiKit.label(UiText.t("tap_skip"), 20, UiKit.TEXT_DIM, false)
+	hint.position = Vector2(48, 1210)
+	_recap.add_child(hint)
+
+	var ids := recap_clues()
+	var y := 180.0
+	for i in ids.size():
+		if _recap_done:
+			return
+		var card := _photo_card(ids[i], i)
+		card.position = Vector2(60 + (i % 2) * 40, y)
+		card.modulate.a = 0.0
+		card.scale = Vector2(1.08, 1.08)
+		_recap.add_child(card)
+		Sfx.play("card")
+		Haptics.play("tick")
+		var tw := create_tween()
+		tw.tween_property(card, "modulate:a", 1.0, 0.25)
+		tw.parallel().tween_property(card, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		y += 215.0
+		await get_tree().create_timer(1.1).timeout
+	if _recap_done:
+		return
+	await get_tree().create_timer(0.4).timeout
+	if _recap_done:
+		return
+	_stamp()
+	await get_tree().create_timer(2.2).timeout
+	skip_recap()
+
+
+func _photo_card(clue_id: String, i: int) -> Control:
+	var clue := GameState.case_data.clue(clue_id)
+	var row := PanelContainer.new()
+	row.add_theme_stylebox_override("panel", UiKit.box(Color("efeae0"), 4, 10))
+	row.rotation = deg_to_rad(-2.0 if i % 2 == 0 else 1.5)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 14)
+	row.add_child(h)
+	var pic := TextureRect.new()
+	pic.texture = GameState.clue_photo(clue_id)
+	pic.custom_minimum_size = Vector2(256, 144)
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	h.add_child(pic)
+	var t := UiKit.vbox(6)
+	t.custom_minimum_size = Vector2(300, 0)
+	t.add_child(UiKit.story_label(str(clue.get("title", "")), 26, Color("1d1d1d")))
+	t.add_child(UiKit.story_label(str(clue.get("text", "")), 19, Color("444444")))
+	h.add_child(t)
+	row.size = Vector2(600, 170)
+	row.pivot_offset = Vector2(300, 85)
+	return row
+
+
+## Red hanko 「解決」 with the rank, slammed onto the recap.
+func _stamp() -> void:
+	var seal := PanelContainer.new()
+	seal.name = "Stamp"
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0, 0, 0, 0)
+	sb.border_color = UiKit.ALERT
+	sb.set_border_width_all(8)
+	sb.set_corner_radius_all(22)
+	sb.set_content_margin_all(18)
+	seal.add_theme_stylebox_override("panel", sb)
+	var box := UiKit.vbox(0)
+	seal.add_child(box)
+	var word := UiKit.story_label(UiText.t("solved_stamp"), 96, UiKit.ALERT, false)
+	word.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(word)
+	var rk := UiKit.story_label(UiText.t("rank") % rank, 30, UiKit.ALERT, false)
+	rk.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(rk)
+	_recap.add_child(seal)
+	seal.reset_size()
+	seal.pivot_offset = seal.size / 2.0
+	seal.position = Vector2(540, 1060) - seal.size / 2.0
+	seal.rotation = deg_to_rad(-12.0)
+	seal.scale = Vector2(2.6, 2.6)
+	seal.modulate.a = 0.0
+	var tw := create_tween()
+	tw.tween_property(seal, "modulate:a", 1.0, 0.08)
+	tw.parallel().tween_property(seal, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_callback(func():
+		Sfx.play("stamp")
+		Haptics.play("stamp")
+		_shake(_recap))
+
+
+func _shake(node: Control) -> void:
+	var base := node.position
+	var tw := create_tween()
+	for i in 5:
+		tw.tween_property(node, "position", base + Vector2(randf_range(-10, 10), randf_range(-8, 8)), 0.03)
+	tw.tween_property(node, "position", base, 0.04)
+
+
+func skip_recap() -> void:
+	if _recap_done or _recap == null:
+		return
+	_recap_done = true
+	var tw := create_tween()
+	tw.tween_property(_recap, "modulate:a", 0.0, 0.5)
+	tw.tween_callback(_recap.queue_free)
