@@ -5,7 +5,8 @@ extends RefCounted
 ## Case-specific text lives in case.json.
 
 const JA := {
-	"app_title": "CCTV 301",
+	"app_title": "301号室",
+	"app_title_kicker": "防犯カメラ",  # Japanese logo only (CCTV is not a common word in Japan)
 	"copyright": "Interest LLC. & COMINO Inc. All Rights Reserved.",
 	"app_subtitle": "防犯カメラ映像から、真相を見つけ出せ。",
 	"start": "調査を始める",
@@ -21,6 +22,7 @@ const JA := {
 	"pause": "❚❚",
 	"replay": "↺",
 	"board": "証拠ボード",
+	"board_more": "↓ ほか %d 件",
 	"board_empty": "まだ証拠がありません。気になる場面で「異常をマーク」を押そう。",
 	"hint_label": "ヒント：★の映像を見直そう",
 	"report_header": "調査報告書",

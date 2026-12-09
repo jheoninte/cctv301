@@ -19,6 +19,7 @@ func _initialize() -> void:
 	_test_ui_bits()
 	_test_l10n()
 	_test_analytics()
+	_test_progress_save()
 	print("%d checks, %d failed" % [_count, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -218,3 +219,36 @@ func _test_analytics() -> void:
 		check(str(e["params"]["long"]).length() == 100, "long values are cut to 100 chars")
 		check(a.last("bad name").is_empty(), "invalid names are dropped")
 	a.free()
+
+
+func _test_progress_save() -> void:
+	var path := "user://test_progress.cfg"
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	var gs: Node = load("res://scripts/autoload/game_state.gd").new()
+	gs.save_path = path
+	gs.photo_dir = "user://test_photos"
+	check(gs.start_case(), "progress: case starts")
+	gs.persist = true
+	var c: CaseData = gs.case_data
+	var clip := {}
+	for cl in c.clips:
+		if not cl.get("anomalies", []).is_empty():
+			clip = cl
+			break
+	var a: Dictionary = clip["anomalies"][0]
+	gs.mark(clip, (float(a["start"]) + float(a["end"])) / 2.0)
+	gs.mark(clip, -1.0)
+	gs.mark_viewed(clip)
+	gs.set_report_draft({"q1": "x"}, {"q1": str(a["clue"])})
+	var img := Image.create(8, 8, false, Image.FORMAT_RGB8)
+	gs.set_clue_photo(str(a["clue"]), ImageTexture.create_from_image(img))
+	gs.start_case()  # simulates the next launch
+	check(gs.found_clues == [str(a["clue"])], "progress: found evidence comes back after restart")
+	check(gs.wrong_marks == 1 and gs.viewed_clips.has(str(clip["id"])), "progress: wrong marks and viewed clips come back")
+	check(gs.report_answers.get("q1") == "x", "progress: report draft comes back")
+	check(gs.clue_photos.has(str(a["clue"])), "progress: evidence photo comes back")
+	gs.clear_progress(gs.case_id)
+	gs.start_case()
+	check(gs.found_clues.is_empty(), "progress: cleared after the case is solved")
+	gs.free()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))

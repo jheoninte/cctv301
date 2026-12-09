@@ -32,6 +32,7 @@ func _ready() -> void:
 		pv.add_child(UiKit.story_label(str(q.get("prompt", "")), 30))
 
 		var answer := OptionButton.new()
+		_limit_popup(answer)
 		answer.custom_minimum_size = Vector2(0, 76)
 		answer.add_item(UiText.t("choose_answer"))
 		answer.set_item_metadata(0, "")
@@ -44,6 +45,7 @@ func _ready() -> void:
 
 		pv.add_child(UiKit.label(UiText.t("evidence_label"), 22, UiKit.TEXT_DIM))
 		var ev := OptionButton.new()
+		_limit_popup(ev)
 		ev.custom_minimum_size = Vector2(0, 76)
 		ev.add_item(UiText.t("choose_evidence"))
 		ev.set_item_metadata(0, "")
@@ -73,6 +75,13 @@ func _ready() -> void:
 	_submit.pressed.connect(_on_submit)
 	row.add_child(_submit)
 	outer.add_child(row)
+	# Bring back the draft from last time (only evidence the player still holds).
+	for qid in GameState.report_answers:
+		if _answer_pickers.has(qid):
+			_select_by_meta(_answer_pickers[qid], str(GameState.report_answers[qid]))
+	for qid in GameState.report_evidence:
+		if _evidence_pickers.has(qid):
+			_select_by_meta(_evidence_pickers[qid], str(GameState.report_evidence[qid]))
 	_refresh()
 
 
@@ -89,6 +98,13 @@ func _refresh() -> void:
 		if _selected(_answer_pickers[qid]) == "" or _selected(_evidence_pickers[qid]) == "":
 			ready = false
 	_submit.disabled = not ready
+	var answers := {}
+	var evidence := {}
+	for qid in _answer_pickers:
+		answers[qid] = _selected(_answer_pickers[qid])
+		evidence[qid] = _selected(_evidence_pickers[qid])
+	if answers != GameState.report_answers or evidence != GameState.report_evidence:
+		GameState.set_report_draft(answers, evidence)
 
 
 ## Placeholder ("…を選択") stays dim; a chosen answer is shown in the accent
@@ -135,3 +151,11 @@ func _on_submit() -> void:
 		evidence[qid] = _selected(_evidence_pickers[qid])
 	GameState.submit_report(answers, evidence)
 	navigate.emit("verdict")
+
+
+## Long lists (evidence) scroll inside the safe area instead of running
+## under the home indicator.
+func _limit_popup(picker: OptionButton) -> void:
+	var vh := get_viewport_rect().size.y if is_inside_tree() else 1560.0
+	var insets := UiKit.safe_insets()
+	picker.get_popup().max_size = Vector2i(16384, int((vh - insets.x - insets.y) * 0.55))  # x must be non-zero or the limit is ignored

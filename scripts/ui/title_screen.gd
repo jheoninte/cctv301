@@ -37,10 +37,24 @@ func _ready() -> void:
 	m.offset_top = MONITOR_TOP + 405 + 40
 	m.add_theme_constant_override("margin_bottom", 28 + int(UiKit.safe_insets().y))
 	add_child(m)
-	var t := UiKit.label(UiText.t("app_title"), 96, UiKit.ACCENT)
+	# Logo: small kicker over the room number. Japanese and Chinese use the
+	# mincho story font ("CCTV" is not an everyday word in Japan); Korean and
+	# English keep the monospace monitor look. A kicker of "-" means none.
+	var serif := L10n.current() in ["ja", "zh_CN", "zh_TW"]
+	var logo_font: Font = UiKit.story_font() if serif else UiKit.mono_font()
+	var kicker := UiText.t("app_title_kicker")
+	if kicker != "-" and kicker != "":
+		var k := UiKit.label(kicker, 40, UiKit.ACCENT)
+		k.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		if logo_font:
+			k.add_theme_font_override("font", logo_font)
+		k.add_theme_constant_override("outline_size", 0)
+		v.add_child(k)
+	var title_text := UiText.t("app_title")
+	var t := UiKit.label(title_text, 96 if title_text.length() <= 5 else 84, UiKit.ACCENT)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	if UiKit.mono_font():
-		t.add_theme_font_override("font", UiKit.mono_font())
+	if logo_font:
+		t.add_theme_font_override("font", logo_font)
 	t.add_theme_constant_override("outline_size", 0)
 	v.add_child(t)
 	var s := UiKit.story_label(UiText.t("app_subtitle"), 28, UiKit.TEXT_DIM)

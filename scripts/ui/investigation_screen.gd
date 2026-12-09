@@ -18,6 +18,8 @@ var _toast_left := 0.0
 var _camera_buttons := {}  # camera id -> Button
 var _slot_buttons: Array[Button] = []
 var _board: VBoxContainer
+var _board_scroll: ScrollContainer
+var _board_more: Label
 var _seeking := false
 var _markers: Control
 var _detail: Control
@@ -231,7 +233,26 @@ func _ready() -> void:
 	_board = UiKit.vbox(10)
 	_board.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(_board)
-	root.add_child(scroll)
+	_board_scroll = scroll
+	# The board scrolls; show how many cards are below the fold so it doesn't
+	# look like only the first few were kept.
+	var board_box := Control.new()
+	board_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	board_box.clip_contents = true
+	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	board_box.add_child(scroll)
+	_board_more = UiKit.label("", 20, ConsoleStyle.CYAN, false)
+	_board_more.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_board_more.add_theme_stylebox_override("normal", ConsoleStyle.panel(ConsoleStyle.CYAN, 0.25, Color(0.03, 0.07, 0.09, 0.92), 14, 6))
+	_board_more.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	_board_more.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_board_more.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_board_more.offset_bottom = -8
+	_board_more.visible = false
+	board_box.add_child(_board_more)
+	root.add_child(board_box)
+	scroll.get_v_scroll_bar().value_changed.connect(func(_v): _update_board_more())
+	scroll.get_v_scroll_bar().changed.connect(_update_board_more)
 
 	GameState.clue_found.connect(func(_id):
 		_refresh_board()
@@ -245,7 +266,7 @@ func _ready() -> void:
 func _case_number() -> String:
 	for e in Store.cases:
 		if str(e.get("id", "")) == GameState.case_id:
-			return str(e.get("number", "")).capitalize()
+			return str(e.get("number", ""))  # "CASE 01", same as other screens
 	return ""
 
 
@@ -435,7 +456,7 @@ func _on_mark() -> void:
 			Sfx.play("mark_found")
 			Haptics.play("shutter")
 			if snap:
-				GameState.clue_photos[r["clue"]] = snap
+				GameState.set_clue_photo(r["clue"], snap)
 			_refresh_board()
 			_photo_fly(GameState.clue_photo(r["clue"]), str(GameState.case_data.clue(r["clue"]).get("title", "")))
 			if guide_step == "mark":
@@ -542,7 +563,9 @@ func _refresh_board() -> void:
 	if GameState.found_clues.is_empty():
 		_board.add_child(UiKit.label(UiText.t("board_empty"), 22, UiKit.TEXT_DIM))
 		return
-	for clue_id in GameState.found_clues:
+	var newest_first := GameState.found_clues.duplicate()
+	newest_first.reverse()  # a new find shows at the top, where the photo flies to
+	for clue_id in newest_first:
 		var clue := c.clue(clue_id)
 		var cid := str(clue_id)
 		var card := Button.new()
@@ -596,6 +619,22 @@ func _refresh_board() -> void:
 		card.add_child(row)
 		row.minimum_size_changed.connect(func(): card.custom_minimum_size.y = row.get_combined_minimum_size().y + 20)
 		_board.add_child(card)
+	_board_scroll.scroll_vertical = 0
+	_update_board_more.call_deferred()
+
+
+## "↓ N more" badge while cards are hidden below the board's bottom edge.
+func _update_board_more() -> void:
+	if _board_more == null or _board_scroll == null:
+		return
+	var bottom := _board_scroll.scroll_vertical + _board_scroll.size.y
+	var hidden := 0
+	for card in _board.get_children():
+		if card is Button and card.position.y + card.size.y * 0.5 > bottom:
+			hidden += 1
+	_board_more.visible = hidden > 0
+	if hidden > 0:
+		_board_more.text = UiText.t("board_more") % hidden
 
 
 func _draw_markers() -> void:

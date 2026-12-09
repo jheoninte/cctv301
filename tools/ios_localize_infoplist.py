@@ -5,6 +5,8 @@
   (folders and Xcode project references).
 - Adds the App Tracking Transparency prompt (ios.NSUserTrackingUsageDescription
   in localization/strings.csv) to every language's InfoPlist.strings.
+- Sets the home-screen name per language (ios.CFBundleDisplayName), replacing
+  any value Godot wrote.
 - Lists the languages in knownRegions and CFBundleLocalizations.
 
 Usage: python3 tools/ios_localize_infoplist.py build/ios
@@ -17,7 +19,10 @@ import re
 import sys
 
 RENAME = {"zh_CN": "zh-Hans", "zh_TW": "zh-Hant"}
-KEYS = {"ios.NSUserTrackingUsageDescription": "NSUserTrackingUsageDescription"}
+KEYS = {
+    "ios.NSUserTrackingUsageDescription": "NSUserTrackingUsageDescription",
+    "ios.CFBundleDisplayName": "CFBundleDisplayName",  # home-screen name per language
+}
 
 
 def esc(s: str) -> str:
@@ -57,9 +62,14 @@ def main(out_dir: str) -> None:
         col = inv.get(lang, lang)
         for plist_key, row in rows.items():
             value = row.get(col) or row.get("en")
-            if not value or re.search(rf"^{plist_key}\s*=", text, re.M):
+            if not value:
                 continue
-            text = text.rstrip("\n") + f'\n{plist_key} = "{esc(value)}";\n'
+            line = f'{plist_key} = "{esc(value)}";'
+            pat = re.compile(rf"^{plist_key}\s*=.*$", re.M)
+            if pat.search(text):
+                text = pat.sub(lambda _: line, text)
+            else:
+                text = text.rstrip("\n") + "\n" + line + "\n"
         open(path, "w", encoding="utf-8").write(text)
 
     m = re.search(r"knownRegions = \((.*?)\);", pbx, re.S)
@@ -76,6 +86,8 @@ def main(out_dir: str) -> None:
     with open(info_path, "wb") as f:
         plistlib.dump(info, f)
 
+    if "ja" not in langs:
+        print("WARNING: no ja.lproj; the Japanese home-screen name will not apply")
     print("Localized Info.plist strings:", ", ".join(langs))
 
 

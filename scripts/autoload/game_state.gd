@@ -6,6 +6,9 @@ signal clue_found(clue_id: String)
 signal hints_changed
 
 const DEFAULT_CASE := "res://data/cases/case01/case.json"
+## Unsolved progress per case survives app restarts (cleared once solved).
+const SAVE_PATH := "user://progress.cfg"
+const PHOTO_DIR := "user://photos"
 
 var case_data: CaseData
 var case_id := ""
@@ -18,8 +21,22 @@ var hinted_clues: Array[String] = []  # clues the hint button pointed at
 var wrong_marks := 0
 var attempts := 0
 var last_verdict: Dictionary = {}
+var report_answers: Dictionary = {}  # question id -> answer id (draft report)
+var report_evidence: Dictionary = {}  # question id -> clue id (draft report)
+## Save progress to disk. Off for automated test / demo runs.
+var persist := true
+var save_path := SAVE_PATH
+var photo_dir := PHOTO_DIR
 ## Show the clip description under real footage too (debug). Placeholder clips always show it.
 var debug_captions := false
+
+
+func _ready() -> void:
+	# Automated runs (unit tests, smoke, demo recording) never touch the save.
+	var args := OS.get_cmdline_args() + OS.get_cmdline_user_args()
+	for flag in ["--smoke", "--demo", "--script", "--test"]:
+		if flag in args:
+			persist = false
 
 
 func start_case(path: String = DEFAULT_CASE) -> bool:
@@ -34,9 +51,13 @@ func start_case(path: String = DEFAULT_CASE) -> bool:
 	wrong_marks = 0
 	attempts = 0
 	last_verdict = {}
+	report_answers.clear()
+	report_evidence.clear()
 	if not case_data.is_valid():
 		push_error("Case failed to load: %s" % "\n".join(case_data.load_errors))
 		return false
+	if persist:
+		_load_progress()
 	Analytics.log_event("case_start", {"case_id": case_id})
 	return true
 
@@ -51,7 +72,30 @@ func clue_photo(clue_id: String) -> Texture2D:
 
 
 func mark_viewed(clip: Dictionary) -> void:
-	viewed_clips[str(clip.get("id", ""))] = true
+	var id := str(clip.get("id", ""))
+	if viewed_clips.has(id):
+		return
+	viewed_clips[id] = true
+	save_progress()
+
+
+## Keep the frame where a clue was found (also written to disk).
+func set_clue_photo(clue_id: String, tex: Texture2D) -> void:
+	clue_photos[clue_id] = tex
+	if not persist or tex == null:
+		return
+	var img := tex.get_image()
+	if img == null:
+		return
+	DirAccess.make_dir_recursive_absolute(photo_dir)
+	img.save_jpg(_photo_path(clue_id), 0.85)
+
+
+## Remember the draft report so it is still filled in next time.
+func set_report_draft(answers: Dictionary, evidence: Dictionary) -> void:
+	report_answers = answers.duplicate()
+	report_evidence = evidence.duplicate()
+	save_progress()
 
 
 ## Player tapped "mark anomaly" at time t (seconds) in clip.
@@ -66,9 +110,11 @@ func mark(clip: Dictionary, t: float) -> Dictionary:
 			found_at[clue_id] = t
 			Analytics.log_event("clue_found", {"case_id": case_id, "clue_id": clue_id,
 				"count": found_clues.size()})
+			save_progress()
 			clue_found.emit(clue_id)
 			return {"status": "new", "clue": clue_id}
 	wrong_marks += 1
+	save_progress()
 	return {"status": "none", "clue": ""}
 
 
@@ -88,6 +134,10 @@ func submit_report(answers: Dictionary, evidence: Dictionary) -> Dictionary:
 	for clip_id in last_verdict.get("hint_clips", []):
 		if not hint_clips.has(str(clip_id)):
 			hint_clips.append(str(clip_id))
+	if str(last_verdict.get("result", "")) == "correct":
+		clear_progress(case_id)  # solved: replaying starts fresh
+	else:
+		save_progress()
 	hints_changed.emit()
 	return last_verdict
 
@@ -107,5 +157,77 @@ func use_hint(clue_id: String) -> Dictionary:
 	var clip_id := str(clip.get("id", ""))
 	if not hint_clips.has(clip_id):
 		hint_clips.append(clip_id)
+	save_progress()
 	hints_changed.emit()
 	return clip
+
+
+func save_progress() -> void:
+	if not persist or case_id == "":
+		return
+	var cfg := ConfigFile.new()
+	cfg.load(save_path)
+	cfg.set_value(case_id, "found_clues", found_clues.duplicate())
+	cfg.set_value(case_id, "found_at", found_at.duplicate())
+	cfg.set_value(case_id, "viewed_clips", viewed_clips.keys())
+	cfg.set_value(case_id, "hint_clips", hint_clips.duplicate())
+	cfg.set_value(case_id, "hinted_clues", hinted_clues.duplicate())
+	cfg.set_value(case_id, "wrong_marks", wrong_marks)
+	cfg.set_value(case_id, "attempts", attempts)
+	cfg.set_value(case_id, "report_answers", report_answers.duplicate())
+	cfg.set_value(case_id, "report_evidence", report_evidence.duplicate())
+	cfg.save(save_path)
+
+
+func clear_progress(id: String) -> void:
+	if not persist or id == "":
+		return
+	var cfg := ConfigFile.new()
+	if cfg.load(save_path) == OK and cfg.has_section(id):
+		cfg.erase_section(id)
+		cfg.save(save_path)
+	var dir := DirAccess.open(photo_dir)
+	if dir:
+		for f in dir.get_files():
+			if f.begins_with(id + "__"):
+				dir.remove(f)
+
+
+func _load_progress() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(save_path) != OK or not cfg.has_section(case_id):
+		return
+	for c in cfg.get_value(case_id, "found_clues", []):
+		var cid := str(c)
+		if case_data.clue(cid).is_empty() or found_clues.has(cid):
+			continue  # skip clues a case update removed
+		found_clues.append(cid)
+		if FileAccess.file_exists(_photo_path(cid)):
+			var img := Image.load_from_file(_photo_path(cid))
+			if img:
+				clue_photos[cid] = ImageTexture.create_from_image(img)
+	var at = cfg.get_value(case_id, "found_at", {})
+	if at is Dictionary:
+		found_at = at
+	for c in cfg.get_value(case_id, "viewed_clips", []):
+		viewed_clips[str(c)] = true
+	for c in cfg.get_value(case_id, "hint_clips", []):
+		hint_clips.append(str(c))
+	for c in cfg.get_value(case_id, "hinted_clues", []):
+		hinted_clues.append(str(c))
+	wrong_marks = int(cfg.get_value(case_id, "wrong_marks", 0))
+	attempts = int(cfg.get_value(case_id, "attempts", 0))
+	var ra = cfg.get_value(case_id, "report_answers", {})
+	if ra is Dictionary:
+		report_answers = ra
+	var re = cfg.get_value(case_id, "report_evidence", {})
+	if re is Dictionary:
+		report_evidence = re
+
+
+func has_progress() -> bool:
+	return not found_clues.is_empty() or not viewed_clips.is_empty()
+
+
+func _photo_path(clue_id: String) -> String:
+	return "%s/%s__%s.jpg" % [photo_dir, case_id, clue_id]

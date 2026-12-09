@@ -1,6 +1,7 @@
 keys,ja,ko,en,zh_CN,zh_TW
-ui.app_title,CCTV 301,CCTV 301,CCTV 301,CCTV 301,CCTV 301
-ui.copyright,"Interest LLC. & COMINO Inc. All Rights Reserved.","Interest LLC. & COMINO Inc. All Rights Reserved.","Interest LLC. & COMINO Inc. All Rights Reserved.","Interest LLC. & COMINO Inc. All Rights Reserved.","Interest LLC. & COMINO Inc. All Rights Reserved."
+ui.app_title,301号室,301호,Room 301,301号监控室,301號房
+ui.app_title_kicker,防犯カメラ,CCTV,CCTV,-,監視器
+ui.copyright,Interest LLC. & COMINO Inc. All Rights Reserved.,Interest LLC. & COMINO Inc. All Rights Reserved.,Interest LLC. & COMINO Inc. All Rights Reserved.,Interest LLC. & COMINO Inc. All Rights Reserved.,Interest LLC. & COMINO Inc. All Rights Reserved.
 ui.app_subtitle,防犯カメラ映像から、真相を見つけ出せ。,CCTV 영상 속에서 진상을 밝혀내라.,Find the truth in the security footage.,从监控录像中找出真相。,從監視器畫面中找出真相。
 ui.start,調査を始める,조사 시작,Start Investigation,开始调查,開始調查
 ui.briefing_header,依頼,의뢰,Request,委托,委託
@@ -15,6 +16,7 @@ ui.play,▶,▶,▶,▶,▶
 ui.pause,❚❚,❚❚,❚❚,❚❚,❚❚
 ui.replay,↺,↺,↺,↺,↺
 ui.board,証拠ボード,증거 보드,Evidence Board,证据板,證據板
+ui.board_more,↓ ほか %d 件,↓ 외 %d건,↓ %d more,↓ 还有 %d 条,↓ 還有 %d 條
 ui.board_empty,まだ証拠がありません。気になる場面で「異常をマーク」を押そう。,아직 증거가 없습니다. 신경 쓰이는 장면에서 '이상 마크'를 누르세요.,"No evidence yet. Press ""Mark Anomaly"" when you spot something suspicious.",暂无证据。在可疑画面点击“标记异常”。,尚無證據。在可疑畫面點擊「標記異常」。
 ui.hint_label,ヒント：★の映像を見直そう,힌트: ★ 표시 영상을 다시 보자,Hint: Rewatch ★ footage,提示：回看标有★的录像,提示：回看標有★的畫面
 ui.report_header,調査報告書,조사 보고서,Case Report,调查报告书,調查報告書
@@ -94,7 +96,7 @@ ios.NSCameraUsageDescription,このアプリはカメラを使用しません。
 ios.NSMicrophoneUsageDescription,このアプリはマイクを使用しません。,이 앱은 마이크를 사용하지 않습니다.,This app does not use the microphone.,本应用不使用麦克风。,本應用程式不使用麥克風。
 ios.NSPhotoLibraryUsageDescription,このアプリは写真ライブラリを使用しません。,이 앱은 사진 보관함을 사용하지 않습니다.,This app does not use the photo library.,本应用不使用照片图库。,本應用程式不使用照片圖庫。
 ios.NSUserTrackingUsageDescription,ヒント用の広告をお客様に合った内容で表示するために使用します。許可しなくてもすべての機能を利用できます。,힌트용 광고를 사용자에게 맞춤 제공하기 위해 사용됩니다. 허용하지 않아도 모든 기능을 이용할 수 있습니다.,Used to deliver personalized ads for hints. You can still use all app features even if you do not allow tracking.,用于为您展示更贴合需求的提示广告。即使不允许，您仍可使用本应用的全部功能。,用於為您顯示更符合需求的提示廣告。即使不允許，您仍可使用本應用程式的全部功能。
-ios.CFBundleDisplayName,CCTV 301,CCTV 301,CCTV 301,CCTV 301,CCTV 301
+ios.CFBundleDisplayName,防犯カメラ301,CCTV 301호,CCTV Room 301,301号监控室,監視器301號房
 index.product.casepack1.title,事件ファイル 第1弾,사건 파일 제1탄,Case Files Vol. 1,案件档案 第1弹,案件檔案 第1彈
 index.case01.title,301号室の宅配便,301호의 택배,Delivery at Room 301,301室的快递,301室的快遞
 index.case02.title,消えた自転車,사라진 자전거,The Missing Bicycle,消失的自行车,消失的腳踏車
