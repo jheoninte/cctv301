@@ -1,0 +1,68 @@
+extends Node
+## Autoload "GameState": progress of the case currently being played.
+## UI screens read and write through here; no screen talks to another directly.
+
+signal clue_found(clue_id: String)
+signal hints_changed
+
+const DEFAULT_CASE := "res://data/cases/case01/case.json"
+
+var case_data: CaseData
+var found_clues: Array[String] = []
+var viewed_clips: Dictionary = {}  # clip id -> true
+var hint_clips: Array[String] = []
+var wrong_marks := 0
+var attempts := 0
+var last_verdict: Dictionary = {}
+## Show the clip description under placeholder footage. Turn off once real clips exist.
+var debug_captions := true
+
+
+func start_case(path: String = DEFAULT_CASE) -> bool:
+	case_data = CaseData.load_from_file(path)
+	found_clues.clear()
+	viewed_clips.clear()
+	hint_clips.clear()
+	wrong_marks = 0
+	attempts = 0
+	last_verdict = {}
+	if not case_data.is_valid():
+		push_error("Case failed to load: %s" % "\n".join(case_data.load_errors))
+		return false
+	return true
+
+
+func mark_viewed(clip: Dictionary) -> void:
+	viewed_clips[str(clip.get("id", ""))] = true
+
+
+## Player tapped "mark anomaly" at time t (seconds) in clip.
+## Returns {"status": "new"|"already"|"none", "clue": clue id or ""}.
+func mark(clip: Dictionary, t: float) -> Dictionary:
+	for a in clip.get("anomalies", []):
+		if t >= float(a.get("start", 0.0)) and t <= float(a.get("end", 0.0)):
+			var clue_id := str(a.get("clue", ""))
+			if found_clues.has(clue_id):
+				return {"status": "already", "clue": clue_id}
+			found_clues.append(clue_id)
+			clue_found.emit(clue_id)
+			return {"status": "new", "clue": clue_id}
+	wrong_marks += 1
+	return {"status": "none", "clue": ""}
+
+
+func clip_has_found_clue(clip: Dictionary) -> bool:
+	for a in clip.get("anomalies", []):
+		if found_clues.has(str(a.get("clue", ""))):
+			return true
+	return false
+
+
+func submit_report(answers: Dictionary, evidence: Dictionary) -> Dictionary:
+	attempts += 1
+	last_verdict = Verdict.evaluate(case_data, answers, evidence)
+	for clip_id in last_verdict.get("hint_clips", []):
+		if not hint_clips.has(str(clip_id)):
+			hint_clips.append(str(clip_id))
+	hints_changed.emit()
+	return last_verdict

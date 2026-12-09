@@ -1,0 +1,76 @@
+class_name UiKit
+extends RefCounted
+## Small helpers so screens can build their UI in code with a consistent look.
+
+const BG := Color("0d1012")
+const PANEL := Color("171c1f")
+const PANEL_LIGHT := Color("222a2e")
+const TEXT := Color("e6ece8")
+const TEXT_DIM := Color("8a9a94")
+const ACCENT := Color("6fd39a")  # CCTV green
+const ALERT := Color("e0453a")  # REC red
+const HINT := Color("f0c24b")
+
+
+static func make_theme() -> Theme:
+	var th := Theme.new()
+	th.default_font_size = 26
+	th.set_color("font_color", "Label", TEXT)
+	th.set_color("font_color", "Button", TEXT)
+	th.set_stylebox("normal", "Button", box(PANEL_LIGHT, 10, 14))
+	th.set_stylebox("hover", "Button", box(PANEL_LIGHT.lightened(0.08), 10, 14))
+	th.set_stylebox("pressed", "Button", box(ACCENT.darkened(0.55), 10, 14))
+	th.set_stylebox("disabled", "Button", box(PANEL, 10, 14))
+	th.set_stylebox("focus", "Button", StyleBoxEmpty.new())
+	th.set_stylebox("normal", "OptionButton", box(PANEL_LIGHT, 10, 14))
+	th.set_stylebox("hover", "OptionButton", box(PANEL_LIGHT.lightened(0.08), 10, 14))
+	th.set_stylebox("pressed", "OptionButton", box(PANEL_LIGHT, 10, 14))
+	th.set_stylebox("focus", "OptionButton", StyleBoxEmpty.new())
+	th.set_stylebox("panel", "PanelContainer", box(PANEL, 12, 16))
+	return th
+
+
+static func box(color: Color, radius: int = 10, pad: int = 12) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = color
+	sb.set_corner_radius_all(radius)
+	sb.set_content_margin_all(pad)
+	return sb
+
+
+static func label(text: String, size: int = 26, color: Color = TEXT, wrap: bool = true) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", color)
+	if wrap:
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return l
+
+
+static func button(text: String, min_height: int = 84) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(0, min_height)
+	return b
+
+
+static func margin(child: Control, pad: int = 28) -> MarginContainer:
+	var m := MarginContainer.new()
+	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for side in ["left", "right", "top", "bottom"]:
+		m.add_theme_constant_override("margin_" + side, pad)
+	m.add_child(child)
+	return m
+
+
+static func vbox(sep: int = 16) -> VBoxContainer:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", sep)
+	return v
+
+
+static func spacer() -> Control:
+	var c := Control.new()
+	c.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	return c

@@ -1,0 +1,63 @@
+extends SceneTree
+## Unit tests (no window). Run:
+##   godot --headless --path . --script res://tests/run_tests.gd
+## Exit code 0 = all passed.
+
+var _failures := 0
+var _count := 0
+
+
+func _initialize() -> void:
+	_test_case_loads()
+	_test_verdicts()
+	_test_timestamp()
+	print("%d checks, %d failed" % [_count, _failures])
+	quit(1 if _failures > 0 else 0)
+
+
+func check(cond: bool, what: String) -> void:
+	_count += 1
+	if not cond:
+		_failures += 1
+		printerr("FAIL: " + what)
+
+
+func _case() -> CaseData:
+	return CaseData.load_from_file("res://data/cases/case01/case.json")
+
+
+func _test_case_loads() -> void:
+	var c := _case()
+	check(c.is_valid(), "case01 valid: %s" % "; ".join(c.load_errors))
+	check(c.clips.size() == c.cameras.size() * c.slots.size(), "every camera has a clip for every slot")
+	for cam in c.cameras:
+		for s in c.slots.size():
+			check(not c.clip_at(str(cam["id"]), s).is_empty(), "clip exists for %s/%d" % [cam["id"], s])
+	for clue_id in c.clues:
+		var clip := c.clip_by_id(str(c.clue(clue_id).get("clip", "")))
+		check(not clip.is_empty(), "clue %s points at a clip" % clue_id)
+
+
+func _test_verdicts() -> void:
+	var c := _case()
+	var good_ev := {"what": "bigger_bag", "courier": "courier_return"}
+	var r := Verdict.evaluate(c, {"what": "left", "courier": "third_party"}, good_ev)
+	check(r.result == "correct", "correct answer -> correct (got %s)" % r.result)
+	r = Verdict.evaluate(c, {"what": "abducted", "courier": "third_party"}, good_ev)
+	check(r.result == "wrong", "abducted -> wrong (got %s)" % r.result)
+	check(not r.hint_clips.is_empty(), "wrong gives hint clips")
+	r = Verdict.evaluate(c, {"what": "left", "courier": "resident"}, good_ev)
+	check(r.result == "partial", "left + resident -> partial (got %s)" % r.result)
+	r = Verdict.evaluate(c, {"what": "left", "courier": "real_courier"}, good_ev)
+	check(r.result == "partial", "left + real courier -> partial (got %s)" % r.result)
+	r = Verdict.evaluate(c, {"what": "left", "courier": "third_party"}, {"what": "drunk_neighbor", "courier": "courier_return"})
+	check(r.result == "partial_evidence", "red herring evidence -> partial_evidence (got %s)" % r.result)
+
+
+func _test_timestamp() -> void:
+	var u := ClipPlayer._compute_base_unix("2026/12/06", "01:15")
+	var dt := Time.get_datetime_dict_from_unix_time(u)
+	check(dt.day == 7 and dt.hour == 1 and dt.minute == 15, "after-midnight slot is next day")
+	u = ClipPlayer._compute_base_unix("2026/12/06", "22:10")
+	dt = Time.get_datetime_dict_from_unix_time(u)
+	check(dt.day == 6 and dt.hour == 22, "evening slot is case date")

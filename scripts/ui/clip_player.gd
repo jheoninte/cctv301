@@ -1,0 +1,203 @@
+class_name ClipPlayer
+extends Control
+## Shows one CCTV clip with the camera overlay (camera name, timestamp, REC).
+## Plays the .ogv if it exists; otherwise runs a procedural placeholder with the
+## same interface, so the rest of the game works before any Veo clip exists.
+##
+## Timestamp and camera label are drawn here, not burned into the video:
+## generated video can't render stable digits, and this keeps clips reusable.
+
+signal finished
+
+var _clip: Dictionary = {}
+var _length := 8.0
+var _position := 0.0
+var _playing := false
+var _use_video := false
+var _base_unix := 0  # unix time of the clip's first frame (for the timestamp)
+
+var _bg: ColorRect
+var _keyframe: TextureRect
+var _video: VideoStreamPlayer
+var _caption: Label
+var _cam_label: Label
+var _time_label: Label
+var _rec: Label
+var _placeholder_tag: Label
+var _noise_t := 0.0
+
+
+func _init() -> void:
+	clip_contents = true
+	_bg = ColorRect.new()
+	_bg.color = Color("10170f")
+	_bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_bg)
+
+	_keyframe = TextureRect.new()
+	_keyframe.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_keyframe.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_keyframe.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_keyframe.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_keyframe)
+
+	_video = VideoStreamPlayer.new()
+	_video.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_video.expand = true
+	_video.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_video.finished.connect(_on_video_finished)
+	add_child(_video)
+
+	_caption = UiKit.label("", 22, Color(0.85, 0.95, 0.88, 0.9))
+	_caption.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_caption.offset_left = 28
+	_caption.offset_right = -28
+	_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_caption)
+
+	_placeholder_tag = UiKit.label(UiText.t("placeholder"), 18, UiKit.HINT, false)
+	_placeholder_tag.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 12)
+	_placeholder_tag.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_placeholder_tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_placeholder_tag)
+
+	_cam_label = _overlay_label(Control.PRESET_TOP_LEFT)
+	_time_label = _overlay_label(Control.PRESET_TOP_RIGHT)
+	_time_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_rec = _overlay_label(Control.PRESET_BOTTOM_RIGHT)
+	_rec.text = "● REC"
+	_rec.add_theme_color_override("font_color", UiKit.ALERT)
+	_rec.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+
+
+func _overlay_label(preset: int) -> Label:
+	var l := UiKit.label("", 20, Color(0.92, 0.96, 0.92, 0.95), false)
+	l.add_theme_color_override("font_outline_color", Color.BLACK)
+	l.add_theme_constant_override("outline_size", 6)
+	l.set_anchors_and_offsets_preset(preset, Control.PRESET_MODE_MINSIZE, 12)
+	if preset in [Control.PRESET_TOP_RIGHT, Control.PRESET_BOTTOM_RIGHT]:
+		l.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	if preset in [Control.PRESET_BOTTOM_LEFT, Control.PRESET_BOTTOM_RIGHT]:
+		l.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(l)
+	return l
+
+
+## camera: case camera dict. slot_time: "23:40". date: "2026/12/06" (night of the case).
+func set_clip(clip: Dictionary, camera: Dictionary, slot_time: String, date: String,
+		video_path: String, keyframe_path: String, show_caption: bool) -> void:
+	_clip = clip
+	_length = float(clip.get("duration", 8.0))
+	_position = 0.0
+	_playing = false
+	_base_unix = _compute_base_unix(date, slot_time)
+	_cam_label.text = "%s  %s" % [camera.get("label", ""), camera.get("name", "")]
+
+	_keyframe.texture = load(keyframe_path) if keyframe_path != "" else null
+
+	_use_video = false
+	_video.stop()
+	_video.stream = null
+	if video_path != "":
+		var stream: VideoStream = load(video_path)
+		if stream:
+			_video.stream = stream
+			_use_video = true
+	_video.visible = _use_video
+	_placeholder_tag.visible = not _use_video
+	var desc := str(clip.get("desc", ""))
+	if _use_video:
+		_caption.text = desc if show_caption else ""
+		_caption.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	else:
+		_caption.text = "[clip %s]\n%s" % [clip.get("id", "?"), desc]
+		_caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_update_overlay()
+
+
+func play() -> void:
+	if _position >= _length - 0.01:
+		seek(0.0)
+	_playing = true
+	if _use_video:
+		if _video.is_playing():
+			_video.paused = false
+		else:
+			_video.play()
+			if _position > 0.0:
+				_video.stream_position = _position
+
+
+func pause() -> void:
+	_playing = false
+	if _use_video:
+		_video.paused = true
+
+
+func is_playing() -> bool:
+	return _playing
+
+
+func get_time() -> float:
+	return _position
+
+
+func get_length() -> float:
+	return _length
+
+
+func seek(t: float) -> void:
+	_position = clampf(t, 0.0, _length)
+	if _use_video and _video.is_playing():
+		# Theora seeking is coarse in Godot 4.x; good enough for 8-second clips.
+		_video.stream_position = _position
+	_update_overlay()
+
+
+func _process(delta: float) -> void:
+	if _playing:
+		if _use_video:
+			_position = minf(_video.stream_position, _length)
+		else:
+			_position += delta
+			if _position >= _length:
+				_position = _length
+				_playing = false
+				finished.emit()
+	if not _use_video:
+		# Cheap "live signal" flicker for placeholder footage.
+		_noise_t += delta
+		var v := 0.06 + 0.015 * sin(_noise_t * 31.0) + randf() * 0.01
+		_bg.color = Color(v * 0.8, v * 1.2, v * 0.9)
+	_rec.visible = _playing and fmod(Time.get_ticks_msec() / 500.0, 2.0) < 1.0
+	_update_overlay()
+
+
+func _on_video_finished() -> void:
+	_playing = false
+	_position = _length
+	finished.emit()
+
+
+func _update_overlay() -> void:
+	var dt := Time.get_datetime_dict_from_unix_time(_base_unix + int(_position))
+	_time_label.text = "%04d/%02d/%02d %02d:%02d:%02d" % [dt.year, dt.month, dt.day, dt.hour, dt.minute, dt.second]
+
+
+## Slots before noon belong to the morning after the case date.
+static func _compute_base_unix(date: String, slot_time: String) -> int:
+	var d := date.split("/")
+	var hm := slot_time.split(":")
+	if d.size() != 3 or hm.size() != 2:
+		return 0
+	var unix := Time.get_unix_time_from_datetime_dict({
+		"year": int(d[0]), "month": int(d[1]), "day": int(d[2]),
+		"hour": int(hm[0]), "minute": int(hm[1]), "second": 0,
+	})
+	if int(hm[0]) < 12:
+		unix += 86400
+	return int(unix)

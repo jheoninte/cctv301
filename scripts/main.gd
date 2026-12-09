@@ -1,0 +1,37 @@
+extends Control
+## Root scene: owns the theme and swaps full-screen pages.
+## Flow: title -> briefing -> investigation <-> report -> verdict -> (investigation | title)
+
+const SCREENS := {
+	"title": preload("res://scripts/ui/title_screen.gd"),
+	"briefing": preload("res://scripts/ui/briefing_screen.gd"),
+	"investigation": preload("res://scripts/ui/investigation_screen.gd"),
+	"report": preload("res://scripts/ui/report_screen.gd"),
+	"verdict": preload("res://scripts/ui/verdict_screen.gd"),
+}
+
+var current: ScreenBase
+var current_name := ""
+
+
+func _ready() -> void:
+	theme = UiKit.make_theme()
+	var bg := ColorRect.new()
+	bg.color = UiKit.BG
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(bg)
+	go("title")
+	if "--smoke" in OS.get_cmdline_user_args():
+		add_child(preload("res://tests/smoke_runner.gd").new())
+
+
+func go(screen_name: String) -> void:
+	if not SCREENS.has(screen_name):
+		push_error("Unknown screen: %s" % screen_name)
+		return
+	if current:
+		current.queue_free()
+	current = SCREENS[screen_name].new()
+	current_name = screen_name
+	current.navigate.connect(go)
+	add_child(current)

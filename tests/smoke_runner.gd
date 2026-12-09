@@ -1,0 +1,97 @@
+extends Node
+## End-to-end smoke test that drives the real UI. Run:
+##   godot --headless --path . -- --smoke
+## Prints "SMOKE OK" and exits 0 on success.
+## With a window (not --headless), add --shots=<dir> to save a PNG of each screen.
+
+var main: Node
+var shots_dir := ""
+
+
+func _ready() -> void:
+	main = get_parent()
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--shots="):
+			shots_dir = arg.trim_prefix("--shots=")
+	_run.call_deferred()
+
+
+func _fail(msg: String) -> void:
+	printerr("SMOKE FAIL: " + msg)
+	get_tree().quit(1)
+
+
+func _frames(n: int = 2) -> void:
+	for i in n:
+		await get_tree().process_frame
+
+
+func _shot(shot_name: String) -> void:
+	if shots_dir == "" or DisplayServer.get_name() == "headless":
+		return
+	await RenderingServer.frame_post_draw
+	DirAccess.make_dir_recursive_absolute(shots_dir)
+	get_viewport().get_texture().get_image().save_png(shots_dir.path_join(shot_name + ".png"))
+
+
+func _run() -> void:
+	await _frames()
+	await _shot("1_title")
+	if main.current_name != "title":
+		return _fail("does not start on title")
+	main.current._on_start()
+	await _frames()
+	if main.current_name != "briefing":
+		return _fail("start did not open briefing")
+	await _shot("2_briefing")
+	main.go("investigation")
+	await _frames(3)
+	var inv = main.current
+
+	# Placeholder playback must advance on its own.
+	await get_tree().create_timer(0.5).timeout
+	if inv.player.get_time() <= 0.0:
+		return _fail("placeholder clip does not play")
+
+	# Visit every clip and mark once.
+	var c: CaseData = GameState.case_data
+	for cam in c.cameras:
+		for s in c.slots.size():
+			inv.select(str(cam["id"]), s)
+			await _frames(1)
+			inv._on_mark()
+	var expected := c.clues.size()
+	if GameState.found_clues.size() != expected:
+		return _fail("found %d clues, expected %d" % [GameState.found_clues.size(), expected])
+	if GameState.viewed_clips.size() != c.clips.size():
+		return _fail("not all clips marked viewed")
+	inv.select("C2", 1)
+	await get_tree().create_timer(1.2).timeout
+	await _shot("3_investigation")
+
+	# Wrong report -> hints -> back to investigation.
+	main.go("report")
+	await _frames()
+	main.current.fill({"what": "abducted", "courier": "third_party"}, {"what": "bigger_bag", "courier": "courier_return"})
+	await _shot("4_report")
+	if main.current._submit.disabled:
+		return _fail("submit disabled after filling report")
+	main.current._on_submit()
+	await _frames()
+	if main.current_name != "verdict" or GameState.last_verdict.get("result") != "wrong":
+		return _fail("wrong report not judged wrong")
+	if GameState.hint_clips.is_empty():
+		return _fail("no hints after wrong report")
+	await _shot("5_verdict_wrong")
+
+	# Correct report.
+	main.go("report")
+	await _frames()
+	main.current.fill({"what": "left", "courier": "third_party"}, {"what": "white_sneakers", "courier": "no_label_box"})
+	main.current._on_submit()
+	await _frames()
+	if GameState.last_verdict.get("result") != "correct":
+		return _fail("correct report judged %s" % GameState.last_verdict.get("result"))
+	await _shot("6_verdict_correct")
+	print("SMOKE OK (%d clues, %d attempts)" % [GameState.found_clues.size(), GameState.attempts])
+	get_tree().quit(0)

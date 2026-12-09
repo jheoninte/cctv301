@@ -1,0 +1,107 @@
+extends ScreenBase
+## Report: one answer + one supporting clue per question, then submit.
+
+var _answer_pickers := {}  # question id -> OptionButton
+var _evidence_pickers := {}  # question id -> OptionButton
+var _submit: Button
+
+
+func _ready() -> void:
+	var c := GameState.case_data
+	var outer := UiKit.vbox(18)
+	add_child(UiKit.margin(outer, 32))
+	outer.add_child(UiKit.label(UiText.t("report_header"), 40, UiKit.ACCENT))
+
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var v := UiKit.vbox(18)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(v)
+	outer.add_child(scroll)
+
+	if GameState.found_clues.is_empty():
+		v.add_child(UiKit.label(UiText.t("need_evidence"), 26, UiKit.HINT))
+
+	for q in c.raw.get("report", {}).get("questions", []):
+		var qid := str(q.get("id", ""))
+		var panel := PanelContainer.new()
+		var pv := UiKit.vbox(12)
+		panel.add_child(pv)
+		pv.add_child(UiKit.label(str(q.get("prompt", "")), 30))
+
+		var answer := OptionButton.new()
+		answer.custom_minimum_size = Vector2(0, 76)
+		answer.add_item(UiText.t("choose_answer"))
+		answer.set_item_metadata(0, "")
+		for o in q.get("options", []):
+			answer.add_item(str(o.get("label", "")))
+			answer.set_item_metadata(answer.item_count - 1, str(o.get("id", "")))
+		answer.item_selected.connect(func(_i): _refresh())
+		pv.add_child(answer)
+		_answer_pickers[qid] = answer
+
+		pv.add_child(UiKit.label(UiText.t("evidence_label"), 22, UiKit.TEXT_DIM))
+		var ev := OptionButton.new()
+		ev.custom_minimum_size = Vector2(0, 76)
+		ev.add_item(UiText.t("choose_evidence"))
+		ev.set_item_metadata(0, "")
+		for clue_id in GameState.found_clues:
+			ev.add_item(str(c.clue(clue_id).get("title", clue_id)))
+			ev.set_item_metadata(ev.item_count - 1, clue_id)
+		ev.item_selected.connect(func(_i): _refresh())
+		pv.add_child(ev)
+		_evidence_pickers[qid] = ev
+		v.add_child(panel)
+
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 16)
+	var back := UiKit.button(UiText.t("back"))
+	back.custom_minimum_size.x = 180
+	back.pressed.connect(func(): navigate.emit("investigation"))
+	row.add_child(back)
+	_submit = UiKit.button(UiText.t("submit"))
+	_submit.name = "SubmitButton"
+	_submit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_submit.pressed.connect(_on_submit)
+	row.add_child(_submit)
+	outer.add_child(row)
+	_refresh()
+
+
+func _selected(picker: OptionButton) -> String:
+	return str(picker.get_item_metadata(picker.selected)) if picker.selected >= 0 else ""
+
+
+func _refresh() -> void:
+	var ready := true
+	for qid in _answer_pickers:
+		if _selected(_answer_pickers[qid]) == "" or _selected(_evidence_pickers[qid]) == "":
+			ready = false
+	_submit.disabled = not ready
+
+
+## Also used by the smoke test.
+func fill(answers: Dictionary, evidence: Dictionary) -> void:
+	for qid in answers:
+		_select_by_meta(_answer_pickers[qid], answers[qid])
+	for qid in evidence:
+		_select_by_meta(_evidence_pickers[qid], evidence[qid])
+	_refresh()
+
+
+func _select_by_meta(picker: OptionButton, value: String) -> void:
+	for i in picker.item_count:
+		if str(picker.get_item_metadata(i)) == value:
+			picker.select(i)
+			return
+
+
+func _on_submit() -> void:
+	var answers := {}
+	var evidence := {}
+	for qid in _answer_pickers:
+		answers[qid] = _selected(_answer_pickers[qid])
+		evidence[qid] = _selected(_evidence_pickers[qid])
+	GameState.submit_report(answers, evidence)
+	navigate.emit("verdict")
