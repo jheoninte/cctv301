@@ -81,7 +81,15 @@ static func button(text: String, min_height: int = 84) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.custom_minimum_size = Vector2(0, min_height)
+	b.pressed.connect(func(): click(b))
 	return b
+
+
+## Plays the UI tap sound (via the Sfx autoload, if it is running).
+static func click(from: Node) -> void:
+	var sfx := from.get_node_or_null("/root/Sfx")
+	if sfx:
+		sfx.play("click")
 
 
 static func margin(child: Control, pad: int = 28) -> MarginContainer:

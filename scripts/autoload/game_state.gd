@@ -9,6 +9,7 @@ const DEFAULT_CASE := "res://data/cases/case01/case.json"
 
 var case_data: CaseData
 var found_clues: Array[String] = []
+var found_at: Dictionary = {}  # clue id -> seconds into its clip where it was marked
 var viewed_clips: Dictionary = {}  # clip id -> true
 var hint_clips: Array[String] = []
 var wrong_marks := 0
@@ -21,6 +22,7 @@ var debug_captions := false
 func start_case(path: String = DEFAULT_CASE) -> bool:
 	case_data = CaseData.load_from_file(path)
 	found_clues.clear()
+	found_at.clear()
 	viewed_clips.clear()
 	hint_clips.clear()
 	wrong_marks = 0
@@ -45,6 +47,7 @@ func mark(clip: Dictionary, t: float) -> Dictionary:
 			if found_clues.has(clue_id):
 				return {"status": "already", "clue": clue_id}
 			found_clues.append(clue_id)
+			found_at[clue_id] = t
 			clue_found.emit(clue_id)
 			return {"status": "new", "clue": clue_id}
 	wrong_marks += 1

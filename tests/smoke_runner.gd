@@ -72,6 +72,26 @@ func _run() -> void:
 	await get_tree().create_timer(1.2).timeout
 	await _shot("3_investigation")
 
+	# Evidence card detail jumps to its clip at the marked time.
+	inv.show_clue_detail("courier_stairs")
+	await _frames()
+	await _shot("3b_clue_detail")
+	var to_clip: Button = inv.find_child("ToClipButton", true, false)
+	if to_clip == null:
+		return _fail("clue detail has no jump button")
+	to_clip.pressed.emit()
+	await _frames()
+	if inv.current_clip().get("id") != "06":
+		return _fail("jump went to clip %s, expected 06" % inv.current_clip().get("id"))
+	if absf(inv.player.get_time() - float(GameState.found_at["courier_stairs"])) > 0.5:
+		return _fail("jump did not seek to the marked time")
+
+	# First-run tutorial pages through and is remembered.
+	inv._show_tutorial()
+	await _frames()
+	await _shot("3c_tutorial")
+	inv._tutorial.queue_free()
+
 	# Wrong report -> hints -> back to investigation.
 	main.go("report")
 	await _frames()
@@ -97,4 +117,6 @@ func _run() -> void:
 		return _fail("correct report judged %s" % GameState.last_verdict.get("result"))
 	await _shot("6_verdict_correct")
 	print("SMOKE OK (%d clues, %d attempts)" % [GameState.found_clues.size(), GameState.attempts])
+	# Let the verdict jingle finish so its stream is released before quitting.
+	await get_tree().create_timer(1.2).timeout
 	get_tree().quit(0)

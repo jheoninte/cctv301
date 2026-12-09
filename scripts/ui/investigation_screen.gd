@@ -19,6 +19,9 @@ var _camera_buttons := {}  # camera id -> Button
 var _slot_buttons: Array[Button] = []
 var _board: VBoxContainer
 var _seeking := false
+var _markers: Control
+var _detail: Control
+var _tutorial: Control
 var _last_scrub_ms := 0
 const SCRUB_INTERVAL_MS := 90  # seek at most ~11 times/s while dragging
 
@@ -64,6 +67,13 @@ func _ready() -> void:
 	_seek.drag_ended.connect(_on_seek_end)
 	_seek.value_changed.connect(_on_seek_scrub)
 	bar.add_child(_seek)
+	# ◆ where clues in this clip were found (T07)
+	_markers = Control.new()
+	_markers.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_markers.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_markers.draw.connect(_draw_markers)
+	_markers.resized.connect(_markers.queue_redraw)
+	_seek.add_child(_markers)
 	_time_label = UiKit.label("", 22, UiKit.TEXT_DIM, false)
 	bar.add_child(_time_label)
 	root.add_child(bar)
@@ -119,9 +129,13 @@ func _ready() -> void:
 	scroll.add_child(_board)
 	root.add_child(scroll)
 
-	GameState.clue_found.connect(func(_id): _refresh_board())
+	GameState.clue_found.connect(func(_id):
+		_refresh_board()
+		_markers.queue_redraw())
 	_refresh_board()
 	select(str(c.cameras[0].get("id", "")), 0)
+	if not Settings.tutorial_done and not "--smoke" in OS.get_cmdline_user_args():
+		_show_tutorial()
 
 
 func select(camera_id: String, slot: int) -> void:
@@ -139,6 +153,7 @@ func select(camera_id: String, slot: int) -> void:
 	_seek.max_value = player.get_length()
 	_camera_buttons[camera_id].button_pressed = true
 	_refresh_slots()
+	_markers.queue_redraw()
 	_refresh_play_button()
 
 
@@ -192,13 +207,16 @@ func _on_mark() -> void:
 	var r := GameState.mark(current_clip(), player.get_time())
 	match r["status"]:
 		"new":
+			Sfx.play("mark_found")
 			player.flash(UiKit.ACCENT, true)
 			_show_toast(UiText.t("mark_new") % GameState.case_data.clue(r["clue"]).get("title", ""), UiKit.ACCENT)
 			_refresh_slots()
 		"already":
+			Sfx.play("mark_already")
 			player.flash(UiKit.TEXT_DIM, false)
 			_show_toast(UiText.t("mark_already"), UiKit.TEXT_DIM)
 		_:
+			Sfx.play("mark_none")
 			player.flash(UiKit.ALERT, false)
 			_show_toast(UiText.t("mark_none"), UiKit.HINT)
 
@@ -242,5 +260,100 @@ func _refresh_board() -> void:
 		card.add_theme_font_size_override("font_size", 22)
 		card.text = "◆ %s\n%s" % [clue.get("title", ""), clue.get("text", "")]
 		var clip := c.clip_by_id(str(clue.get("clip", "")))
-		card.pressed.connect(func(): select(str(clip.get("camera", "")), int(clip.get("slot", 0))))
+		var cid := str(clue_id)
+		card.pressed.connect(func(): show_clue_detail(cid))
 		_board.add_child(card)
+
+
+func _draw_markers() -> void:
+	var clip := current_clip()
+	var length := player.get_length()
+	if clip.is_empty() or length <= 0.0:
+		return
+	# HSlider's grabber travels inside a small inset on both ends.
+	var inset := 10.0
+	var w := _markers.size.x - inset * 2.0
+	var y := _markers.size.y * 0.5 - 16.0
+	for a in clip.get("anomalies", []):
+		var clue_id := str(a.get("clue", ""))
+		if not GameState.found_at.has(clue_id):
+			continue
+		var t := clampf(float(GameState.found_at[clue_id]), 0.0, length)
+		var x := inset + w * t / length
+		var pts := PackedVector2Array([Vector2(x, y - 7), Vector2(x + 7, y), Vector2(x, y + 7), Vector2(x - 7, y)])
+		_markers.draw_colored_polygon(pts, UiKit.ACCENT)
+
+
+## Evidence card detail (T06): clue text + where it was seen, with a jump to it.
+func show_clue_detail(clue_id: String) -> void:
+	_close_detail()
+	var c := GameState.case_data
+	var clue := c.clue(clue_id)
+	var clip := c.clip_by_id(str(clue.get("clip", "")))
+	var cam := c.camera(str(clip.get("camera", "")))
+	var box := UiKit.vbox(18)
+	box.add_child(UiKit.label("◆ " + str(clue.get("title", "")), 32, UiKit.ACCENT))
+	box.add_child(UiKit.label("%s %s  %s" % [cam.get("label", ""), cam.get("name", ""),
+		c.slot_time(int(clip.get("slot", 0)))], 22, UiKit.TEXT_DIM))
+	box.add_child(UiKit.label(str(clue.get("text", "")), 26))
+	var go := UiKit.button(UiText.t("to_clip"), 80)
+	go.name = "ToClipButton"
+	go.pressed.connect(func():
+		_close_detail()
+		select(str(clip.get("camera", "")), int(clip.get("slot", 0)))
+		player.seek(float(GameState.found_at.get(clue_id, 0.0))))
+	box.add_child(go)
+	var close := UiKit.button(UiText.t("close"), 64)
+	close.pressed.connect(_close_detail)
+	box.add_child(close)
+	_detail = _modal(box)
+
+
+func _close_detail() -> void:
+	if is_instance_valid(_detail):
+		_detail.queue_free()
+	_detail = null
+
+
+## First-run walkthrough: three short pages over the investigation screen.
+func _show_tutorial(page: int = 0) -> void:
+	if is_instance_valid(_tutorial):
+		_tutorial.queue_free()
+	var pages := ["tut_1", "tut_2", "tut_3"]
+	var box := UiKit.vbox(18)
+	box.add_child(UiKit.label("%d / %d" % [page + 1, pages.size()], 22, UiKit.TEXT_DIM))
+	box.add_child(UiKit.label(UiText.t(pages[page] + "_title"), 32, UiKit.ACCENT))
+	box.add_child(UiKit.label(UiText.t(pages[page] + "_text"), 26))
+	var last := page == pages.size() - 1
+	var b := UiKit.button(UiText.t("tut_start" if last else "next"), 80)
+	b.pressed.connect(func():
+		if last:
+			Settings.set_tutorial_done()
+			_tutorial.queue_free()
+			player.play()
+			_refresh_play_button()
+		else:
+			_show_tutorial(page + 1))
+	box.add_child(b)
+	player.pause()
+	_refresh_play_button()
+	_tutorial = _modal(box)
+
+
+## Dimmed full-screen layer with a centered panel. Returns the layer.
+func _modal(content: Control) -> Control:
+	var layer := Control.new()
+	layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.6)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(dim)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(center)
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size.x = 600
+	panel.add_child(content)
+	center.add_child(panel)
+	add_child(layer)
+	return layer

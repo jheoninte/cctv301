@@ -5,6 +5,7 @@ func _ready() -> void:
 	var r := GameState.last_verdict
 	var result := str(r.get("result", ""))
 	var solved := result == "correct"
+	Sfx.play("verdict_correct" if solved else "verdict_wrong")
 	var v := UiKit.vbox(24)
 	add_child(UiKit.margin(v, 44))
 	v.add_child(UiKit.label(UiText.t("attempts") % GameState.attempts, 24, UiKit.TEXT_DIM))
