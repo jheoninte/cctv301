@@ -34,7 +34,7 @@ func _ready() -> void:
 
 	# Header
 	var header := HBoxContainer.new()
-	var title := UiKit.label(c.title, 28, UiKit.TEXT, false)
+	var title := UiKit.story_label(c.title, 28, UiKit.TEXT, false)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.clip_text = true
 	header.add_child(title)
@@ -293,10 +293,10 @@ func show_clue_detail(clue_id: String) -> void:
 	var clip := c.clip_by_id(str(clue.get("clip", "")))
 	var cam := c.camera(str(clip.get("camera", "")))
 	var box := UiKit.vbox(18)
-	box.add_child(UiKit.label("◆ " + str(clue.get("title", "")), 32, UiKit.ACCENT))
+	box.add_child(UiKit.story_label("◆ " + str(clue.get("title", "")), 32, UiKit.ACCENT))
 	box.add_child(UiKit.label("%s %s  %s" % [cam.get("label", ""), cam.get("name", ""),
 		c.slot_time(int(clip.get("slot", 0)))], 22, UiKit.TEXT_DIM))
-	box.add_child(UiKit.label(str(clue.get("text", "")), 26))
+	box.add_child(UiKit.story_label(str(clue.get("text", "")), 26))
 	var go := UiKit.button(UiText.t("to_clip"), 80)
 	go.name = "ToClipButton"
 	go.pressed.connect(func():
@@ -323,8 +323,8 @@ func _show_tutorial(page: int = 0) -> void:
 	var pages := ["tut_1", "tut_2", "tut_3"]
 	var box := UiKit.vbox(18)
 	box.add_child(UiKit.label("%d / %d" % [page + 1, pages.size()], 22, UiKit.TEXT_DIM))
-	box.add_child(UiKit.label(UiText.t(pages[page] + "_title"), 32, UiKit.ACCENT))
-	box.add_child(UiKit.label(UiText.t(pages[page] + "_text"), 26))
+	box.add_child(UiKit.story_label(UiText.t(pages[page] + "_title"), 32, UiKit.ACCENT))
+	box.add_child(UiKit.story_label(UiText.t(pages[page] + "_text"), 26))
 	var last := page == pages.size() - 1
 	var b := UiKit.button(UiText.t("tut_start" if last else "next"), 80)
 	b.pressed.connect(func():

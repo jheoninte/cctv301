@@ -27,7 +27,7 @@ func _ready() -> void:
 	var b: Button
 	if solved:
 		Settings.set_solved(GameState.case_id)
-		v.add_child(UiKit.label(UiText.t("case_closed"), 30, UiKit.ACCENT))
+		v.add_child(UiKit.story_label(UiText.t("case_closed"), 30, UiKit.ACCENT))
 		b = UiKit.button(UiText.t("to_cases"), 100)
 		b.pressed.connect(func(): navigate.emit("cases"))
 	else:

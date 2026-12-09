@@ -15,7 +15,7 @@ func _ready() -> void:
 	back.custom_minimum_size.x = 140
 	back.pressed.connect(func(): navigate.emit("title"))
 	top.add_child(back)
-	var h := UiKit.label(UiText.t("cases_header"), 40, UiKit.ACCENT)
+	var h := UiKit.story_label(UiText.t("cases_header"), 40, UiKit.ACCENT)
 	h.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	top.add_child(h)
@@ -76,6 +76,9 @@ func _case_button(entry: Dictionary) -> Button:
 	var b := UiKit.button("%s  %s\n%s" % [entry.get("number", ""), entry.get("title", ""), state], 120)
 	b.name = "Case_" + id
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	if UiKit.story_font():
+		b.add_theme_font_override("font", UiKit.story_font())
+	b.add_theme_font_size_override("font_size", 30)
 	b.disabled = not (unlocked and installed)
 	if Settings.solved.has(id):
 		b.add_theme_color_override("font_color", UiKit.ACCENT)
@@ -88,7 +91,7 @@ func _pack_card(product: String) -> Control:
 	var v := UiKit.vbox(10)
 	panel.add_child(UiKit.margin(v, 18))
 	var p := Store.product(product)
-	v.add_child(UiKit.label(str(p.get("title", "")), 30, UiKit.HINT))
+	v.add_child(UiKit.story_label(str(p.get("title", "")), 30, UiKit.HINT))
 	v.add_child(UiKit.label(UiText.t("pack_desc"), 24, UiKit.TEXT_DIM))
 	var b := UiKit.button(UiText.t("buy_pack") % [p.get("title", ""), Store.price(product)], 84)
 	b.name = "Buy_" + product

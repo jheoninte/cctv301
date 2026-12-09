@@ -11,7 +11,7 @@ func _ready() -> void:
 	var c := GameState.case_data
 	var outer := UiKit.vbox(18)
 	add_child(UiKit.margin(outer, 32))
-	outer.add_child(UiKit.label(UiText.t("report_header"), 40, UiKit.ACCENT))
+	outer.add_child(UiKit.story_label(UiText.t("report_header"), 40, UiKit.ACCENT))
 
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -29,7 +29,7 @@ func _ready() -> void:
 		var panel := PanelContainer.new()
 		var pv := UiKit.vbox(12)
 		panel.add_child(pv)
-		pv.add_child(UiKit.label(str(q.get("prompt", "")), 30))
+		pv.add_child(UiKit.story_label(str(q.get("prompt", "")), 30))
 
 		var answer := OptionButton.new()
 		answer.custom_minimum_size = Vector2(0, 76)

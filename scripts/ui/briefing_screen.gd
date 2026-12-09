@@ -19,3 +19,54 @@ func _ready() -> void:
 	go_btn.name = "GoButton"
 	go_btn.pressed.connect(func(): navigate.emit("investigation"))
 	v.add_child(go_btn)
+	_title_card(c)
+
+
+## Drama-style title card over the briefing: case number, title, date. Tap to skip.
+func _title_card(c: CaseData) -> void:
+	var card := ColorRect.new()
+	card.name = "TitleCard"
+	card.color = Color.BLACK
+	card.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(card)
+	var box := UiKit.vbox(22)
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	card.add_child(box)
+	var num := UiKit.label(str(c.raw.get("subtitle", "")), 26, UiKit.ACCENT, false)
+	if UiKit.mono_font():
+		num.add_theme_font_override("font", UiKit.mono_font())
+	num.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(num)
+	var rule := ColorRect.new()
+	rule.color = Color(UiKit.TEXT, 0.5)
+	rule.custom_minimum_size = Vector2(0, 2)
+	rule.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	rule.custom_minimum_size.x = 120
+	box.add_child(rule)
+	var t := UiKit.story_label(c.title, 60)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(t)
+	var d := UiKit.story_label(_date_ja(str(c.raw.get("date", ""))), 26, UiKit.TEXT_DIM)
+	d.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(d)
+
+	box.modulate.a = 0.0
+	Sfx.play("thump")
+	var tw := create_tween()
+	tw.tween_property(box, "modulate:a", 1.0, 0.8)
+	tw.tween_interval(1.6)
+	tw.tween_property(card, "modulate:a", 0.0, 0.7)
+	tw.tween_callback(card.queue_free)
+	card.gui_input.connect(func(e: InputEvent):
+		if e is InputEventMouseButton and e.pressed and is_instance_valid(card):
+			tw.kill()
+			card.queue_free())
+
+
+## "2026/12/06" -> "2026年12月6日"
+static func _date_ja(date: String) -> String:
+	var p := date.split("/")
+	if p.size() != 3:
+		return date
+	return "%s年%d月%d日" % [p[0], int(p[1]), int(p[2])]

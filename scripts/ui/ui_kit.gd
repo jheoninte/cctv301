@@ -54,8 +54,8 @@ static func story_font() -> Font:
 
 
 ## Label in the story font.
-static func story_label(text: String, size: int = 28, color: Color = TEXT) -> Label:
-	var l := label(text, size, color)
+static func story_label(text: String, size: int = 28, color: Color = TEXT, wrap: bool = true) -> Label:
+	var l := label(text, size, color, wrap)
 	if story_font():
 		l.add_theme_font_override("font", story_font())
 	return l
