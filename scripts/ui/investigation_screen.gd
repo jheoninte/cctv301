@@ -53,7 +53,7 @@ func _ready() -> void:
 		num.add_theme_font_override("font", UiKit.story_font())
 	titles.add_child(num)
 	var title := UiKit.story_label(c.title, 32, ConsoleStyle.TEXT, false)
-	title.clip_text = true
+	UiKit.fit_width(title, 20)
 	titles.add_child(title)
 	header.add_child(titles)
 	var count_box := PanelContainer.new()

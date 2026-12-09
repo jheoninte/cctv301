@@ -1,0 +1,114 @@
+class_name L10n
+extends RefCounted
+## Game language. Japanese is the source; translations come from
+## localization/strings.csv (keys like "ui.start", "case.case01.title").
+## The language follows the OS: ja, ko, en, zh_CN (Simplified), zh_TW
+## (Traditional, also used for Hong Kong / Macau). Anything else is English.
+## `-- --lang=ko` on the command line overrides it (for testing).
+
+const SUPPORTED := ["ja", "ko", "en", "zh_CN", "zh_TW"]
+const FALLBACK := "en"
+
+static var lang := ""
+
+
+## Maps an OS locale ("ko_KR", "zh-Hant-TW", "zh_HK", "fr_FR") to a game language.
+static func pick(os_locale: String) -> String:
+	var l := os_locale.replace("-", "_").to_lower()
+	var base := l.get_slice("_", 0)
+	if base in ["ja", "ko", "en"]:
+		return base
+	if base == "zh":
+		var parts := l.split("_")
+		if parts.has("hans"):
+			return "zh_CN"
+		for p in ["hant", "tw", "hk", "mo"]:
+			if parts.has(p):
+				return "zh_TW"
+		return "zh_CN"
+	return FALLBACK
+
+
+## Chooses the language once at startup (autoload Loc calls this).
+static func setup() -> void:
+	var chosen := pick(OS.get_locale())
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--lang="):
+			chosen = a.trim_prefix("--lang=")
+	set_lang(chosen)
+
+
+static func set_lang(code: String) -> void:
+	lang = code if code in SUPPORTED else FALLBACK
+	TranslationServer.set_locale(lang)
+
+
+static func current() -> String:
+	if lang == "":
+		setup()
+	return lang
+
+
+## Translated text for `key`, or `fallback` (the Japanese source) when there is none.
+static func t(key: String, fallback: String) -> String:
+	if current() == "ja":
+		return fallback
+	var s := String(TranslationServer.translate(StringName(key)))
+	if s == "" or s == key:
+		return fallback
+	return keep_words(s) if lang == "ko" else s
+
+
+## Korean wraps between words, not between syllables: put a WORD JOINER
+## (U+2060) between neighbouring Hangul syllables so the line breaker keeps
+## each word whole (like CSS word-break: keep-all).
+static func keep_words(s: String) -> String:
+	var out := ""
+	var prev_hangul := false
+	for ch in s:
+		var hangul := ch.unicode_at(0) >= 0xAC00 and ch.unicode_at(0) <= 0xD7A3
+		if hangul and prev_hangul:
+			out += "\u2060"
+		out += ch
+		prev_hangul = hangul
+	return out
+
+
+## Replaces the player-facing text of a parsed case.json in place.
+## Keys match tools/l10n_extract.py.
+static func localize_case(d: Dictionary) -> void:
+	if current() == "ja":
+		return
+	var k := "case.%s" % str(d.get("id", ""))
+	d["title"] = t(k + ".title", str(d.get("title", "")))
+	var brief: Array = d.get("briefing", [])
+	for i in brief.size():
+		brief[i] = t("%s.briefing.%d" % [k, i], str(brief[i]))
+	for cam in d.get("cameras", []):
+		cam["name"] = t("%s.camera.%s.name" % [k, cam.get("id", "")], str(cam.get("name", "")))
+	for clip in d.get("clips", []):
+		clip["desc"] = t("%s.clip.%s.desc" % [k, clip.get("id", "")], str(clip.get("desc", "")))
+	for clue in d.get("clues", []):
+		var ck := "%s.clue.%s" % [k, clue.get("id", "")]
+		clue["title"] = t(ck + ".title", str(clue.get("title", "")))
+		clue["text"] = t(ck + ".text", str(clue.get("text", "")))
+	for q in d.get("report", {}).get("questions", []):
+		var qk := "%s.question.%s" % [k, q.get("id", "")]
+		q["prompt"] = t(qk + ".prompt", str(q.get("prompt", "")))
+		for o in q.get("options", []):
+			o["label"] = t("%s.option.%s" % [qk, o.get("id", "")], str(o.get("label", "")))
+	var verdicts: Dictionary = d.get("verdicts", {})
+	for vk in verdicts:
+		var v: Dictionary = verdicts[vk]
+		v["title"] = t("%s.verdict.%s.title" % [k, vk], str(v.get("title", "")))
+		v["text"] = t("%s.verdict.%s.text" % [k, vk], str(v.get("text", "")))
+
+
+## Replaces the titles in data/cases/index.json in place.
+static func localize_index(d: Dictionary) -> void:
+	if current() == "ja":
+		return
+	for p in d.get("products", []):
+		p["title"] = t("index.product.%s.title" % p.get("id", ""), str(p.get("title", "")))
+	for c in d.get("cases", []):
+		c["title"] = t("index.%s.title" % c.get("id", ""), str(c.get("title", "")))

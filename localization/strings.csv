@@ -1,0 +1,304 @@
+keys,ja,ko,en,zh_CN,zh_TW
+ui.app_title,CCTV 301,CCTV 301,CCTV 301,CCTV 301,CCTV 301
+ui.app_subtitle,防犯カメラ映像から、真相を見つけ出せ。,CCTV 영상 속에서 진상을 밝혀내라.,Find the truth in the security footage.,从监控录像中找出真相。,從監視器畫面中找出真相。
+ui.start,調査を始める,조사 시작,Start Investigation,开始调查,開始調查
+ui.briefing_header,依頼,의뢰,Request,委托,委託
+ui.go_footage,映像を確認する,영상 확인,Review Footage,查看录像,查看畫面
+ui.evidence_count,証拠 %d,증거 %d,Evidence %d,证据 %d,證據 %d
+ui.to_report,報告書,보고서,Report,报告书,報告書
+ui.mark,異常をマーク,이상 마크,Mark Anomaly,标记异常,標記異常
+ui.mark_new,証拠を発見：%s,증거 발견: %s,Evidence found: %s,发现证据：%s,發現證據：%s
+ui.mark_already,記録済みの異常です,이미 기록된 이상입니다,Anomaly already logged,该异常已记录,該異常已記錄
+ui.mark_none,異常は見つからなかった,이상을 찾지 못했습니다,No anomaly detected,未发现异常,未發現異常
+ui.play,▶,▶,▶,▶,▶
+ui.pause,❚❚,❚❚,❚❚,❚❚,❚❚
+ui.replay,↺,↺,↺,↺,↺
+ui.board,証拠ボード,증거 보드,Evidence Board,证据板,證據板
+ui.board_empty,まだ証拠がありません。気になる場面で「異常をマーク」を押そう。,아직 증거가 없습니다. 신경 쓰이는 장면에서 '이상 마크'를 누르세요.,"No evidence yet. Press ""Mark Anomaly"" when you spot something suspicious.",暂无证据。在可疑画面点击“标记异常”。,尚無證據。在可疑畫面點擊「標記異常」。
+ui.hint_label,ヒント：★の映像を見直そう,힌트: ★ 표시 영상을 다시 보자,Hint: Rewatch ★ footage,提示：回看标有★的录像,提示：回看標有★的畫面
+ui.report_header,調査報告書,조사 보고서,Case Report,调查报告书,調查報告書
+ui.choose_answer,回答を選択,답변 선택,Select Answer,选择回答,選擇回答
+ui.choose_evidence,根拠となる証拠を選択,근거가 될 증거 선택,Select Supporting Evidence,选择作为依据的证据,選擇作為依據的證據
+ui.evidence_label,根拠,근거,Evidence,依据,依據
+ui.need_evidence,証拠がまだありません。映像に戻って証拠を集めよう。,아직 증거가 없습니다. 영상으로 돌아가 증거를 모으세요.,No evidence collected yet. Return to the footage to gather clues.,尚未收集到证据。请返回录像界面收集证据。,尚未收集到證據。請返回畫面收集證據。
+ui.submit,報告書を提出,보고서 제출,Submit Report,提交报告书,提交報告書
+ui.back,戻る,돌아가기,Back,返回,返回
+ui.attempts,提出 %d 回目,제출 %d회차,Attempt #%d,第 %d 次提交,第 %d 次提交
+ui.reinvestigate,再調査する,재조사하기,Re-investigate,重新调查,重新調查
+ui.case_closed,事件解決,사건 해결,Case Closed,案件解决,案件解決
+ui.rank,評価 %s,평가 %s,Rank %s,评级 %s,評級 %s
+ui.truth,真相,진상,The Truth,真相,真相
+ui.solved_stamp,解決,해결,SOLVED,解决,解決
+ui.tap_skip,タップでスキップ,탭하여 건너뛰기,Tap to Skip,点击跳过,點擊跳過
+ui.to_title,タイトルへ,타이틀로,To Title,返回标题,返回標題
+ui.to_cases,事件ファイルへ,사건 파일로,Case Files,返回案件档案,返回案件檔案
+ui.cases_header,事件ファイル,사건 파일,Case Files,案件档案,案件檔案
+ui.case_solved,解決済み,해결됨,Solved,已解决,已解決
+ui.case_new,未解決,미해결,Unsolved,未解决,未解決
+ui.case_locked,未購入,미구매,Locked,未购买,未購買
+ui.case_coming,準備中,준비 중,Soon,敬请期待,敬請期待
+ui.buy_pack,%s を購入（%s）,%s 구매 (%s),Buy %s (%s),购买 %s（%s）,購買 %s（%s）
+ui.pack_desc,新しい事件3件（CASE 02〜04）が遊べるようになります。,새로운 사건 3건(CASE 02~04)을 플레이할 수 있습니다.,Unlocks 3 new cases (CASE 02–04).,解锁 3 个新案件（CASE 02～04）。,解鎖 3 個新案件（CASE 02～04）。
+ui.restore,購入を復元,구매 복원,Restore Purchases,恢复购买,恢復購買
+ui.store_unavailable,ストアに接続できません。時間をおいて再度お試しください。,스토어에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.,Unable to connect to the store. Please try again later.,无法连接至商店，请稍后再试。,無法連線至商店，請稍後再試。
+ui.purchase_failed,購入できませんでした。,구매에 실패했습니다.,Purchase failed.,购买失败。,購買失敗。
+ui.purchase_done,購入ありがとうございます。新しい事件が追加されました。,구매해 주셔서 감사합니다. 새로운 사건이 추가되었습니다.,Thank you for your purchase. New cases have been added.,感谢您的购买，新案件已添加。,感謝您的購買，新案件已新增。
+ui.placeholder,仮映像,임시 영상,Temp Clip,临时录像,臨時畫面
+ui.hint,ヒント,힌트,Hint,提示,提示
+ui.hint_title,ヒント,힌트,Hint,提示,提示
+ui.hint_offer,広告を見ると、まだ見つけていない証拠の場所を1つ教えます。,광고를 시청하면 아직 찾지 못한 증거 위치 1곳을 알려줍니다.,Watch an ad to reveal the location of 1 unfound piece of evidence.,观看广告即可获取 1 处尚未发现的证据位置。,觀看廣告即可取得 1 處尚未發現的證據位置。
+ui.hint_watch_ad,動画広告を見てヒントを得る,동영상 광고 보고 힌트 받기,Watch Ad for Hint,观看视频广告获取提示,觀看影片廣告取得提示
+ui.hint_no_ad,広告を読み込めませんでした。\nしばらくしてからもう一度お試しください。,광고를 불러오지 못했습니다.\n잠시 후 다시 시도해 주세요.,Failed to load ad.\nPlease try again later.,无法加载广告。\n请稍后再试。,無法載入廣告。\n請稍後再試。
+ui.hint_point,%s %s の %s の映像に、\nまだ見つけていない証拠がある。,%s %s의 %s 영상에\n아직 찾지 못한 증거가 있다.,Check %s %s at %s —\nthere is still unfound evidence.,在 %s %s %s 的录像中，\n还有尚未发现的证据。,在 %s %s %s 的畫面中，\n還有尚未發現的證據。
+ui.hint_none,必要な証拠はすべて見つけている。\n「報告書」で真相を答えよう。,필요한 증거는 모두 찾았다.\n'보고서'에서 진상을 밝히자.,You've found all the evidence.\nSubmit your findings in the Report.,所有必要证据均已找到。\n前往“报告书”回答真相吧。,所有必要證據均已找到。\n前往「報告書」回答真相吧。
+ui.hint_skipped,広告を最後まで見るとヒントがもらえます,광고를 끝까지 보면 힌트가 지급됩니다,Watch the full ad to receive a hint,完整观看广告即可获得提示,完整觀看廣告即可獲得提示
+ui.to_clip,この映像を見る,이 영상 보기,View Footage,查看该录像,查看該畫面
+ui.close,閉じる,닫기,Close,关闭,關閉
+ui.sound_on,サウンド：オン,사운드: 켜짐,Sound: ON,音效：开,音效：開
+ui.sound_off,サウンド：オフ,사운드: 꺼짐,Sound: OFF,音效：关,音效：關
+ui.haptics_on,振動：オン,진동: 켜짐,Vibration: ON,震动：开,震動：開
+ui.haptics_off,振動：オフ,진동: 꺼짐,Vibration: OFF,震动：关,震動：關
+ui.next,次へ,다음,Next,下一步,下一步
+ui.tut_start,調査開始,조사 시작,Begin,开始调查,開始調查
+ui.coach_ok,わかった,알겠다,Got it,明白了,明白了
+ui.coach_watch,まずは映像を見てみよう。\n気になる瞬間を探すのが、あなたの仕事だ。,먼저 영상을 살펴보자.\n수상한 순간을 찾아내는 것이 당신의 임무다.,"First, watch the footage.\nYour job is to spot suspicious moments.",先来看看录像吧。\n找出可疑的瞬间就是你的工作。,先來看看畫面吧。\n找出可疑的瞬間就是你的工作。
+ui.coach_mark,今だ。住人が持っているバッグに注目。\n「異常をマーク」を押して、証拠として記録しよう。,지금이다. 입주민이 든 가방에 주목하자.\n'이상 마크'를 눌러 증거로 기록하자.,"Now—look at the bag the resident is carrying.\nPress ""Mark Anomaly"" to log it as evidence.",就是现在。注意看住户拿着的包。\n点击“标记异常”，将其记录为证据。,就是現在。注意看住戶拿著的包包。\n點擊「標記異常」，將其記錄為證據。
+ui.coach_camera,証拠は写真になって、下の証拠ボードに残る。\n次はカメラを切り替えて、別の場所を調べよう。,증거는 사진으로 찍혀 아래 증거 보드에 남는다.\n다음은 카메라를 전환해 다른 장소를 살펴보자.,"Evidence is saved as a photo on the board below.\nNext, switch cameras to check another area.",证据会拍成照片，留在下方的证据板上。\n接下来切换摄像头，调查其他位置吧。,證據會拍成照片，留在下方的證據板上。\n接下來切換攝影機，調查其他位置吧。
+ui.coach_slot,時間帯も切り替えられる。\n◆は証拠を見つけた映像、★はヒントの映像だ。,"시간대도 전환할 수 있다.\n◆는 증거를 찾은 영상, ★는 힌트 영상이다.",You can switch time slots too.\n◆ marks found evidence; ★ marks a hint clip.,时间段也可以切换。\n◆表示已找到证据的录像，★表示提示录像。,時間段也可以切換。\n◆表示已找到證據的畫面，★表示提示畫面。
+ui.coach_report,証拠がそろったら「報告書」で真相を答えよう。\nあとは、あなたの目が頼りだ。,증거가 모이면 '보고서'에서 진상을 밝히자.\n이제 믿을 건 당신의 눈뿐이다.,"Once you have the evidence, answer in the Report.\nFrom here on, trust your eyes.",集齐证据后，就在“报告书”里回答真相吧。\n接下来，就全靠你的眼睛了。,集齊證據後，就在「報告書」裡回答真相吧。\n接下來，就全靠你的眼睛了。
+ui.tut_1_title,カメラと時間を切り替える,카메라와 시간 전환,Switch Cameras & Times,切换摄像头与时间,切換攝影機與時間
+ui.tut_1_text,3台の防犯カメラに、6つの時間帯の映像が残っている。下のボタンでカメラと時刻を切り替えよう。,CCTV 3대에 6개 시간대의 영상이 남아 있다. 아래 버튼으로 카메라와 시각을 전환하자.,Three security cameras hold footage across six time slots. Use the buttons below to switch cameras and times.,3台监控摄像头留有6个时间段的录像。使用下方按钮切换摄像头与时间吧。,3台監視器留有6個時間段的畫面。使用下方按鈕切換攝影機與時間吧。
+ui.tut_2_title,異常をマークする,이상 마크하기,Mark Anomalies,标记异常,標記異常
+ui.tut_2_text,気になる瞬間で「異常をマーク」。シークバーで巻き戻してもいい。正しい場面なら証拠になる。,신경 쓰이는 순간에 '이상 마크'를 누르자. 탐색 바로 되감아도 된다. 정확한 장면이라면 증거로 등록된다.,"Press ""Mark Anomaly"" when something catches your eye. Feel free to rewind with the seek bar—if it's right, it becomes evidence.",在可疑的瞬间点击“标记异常”，也可以拖动进度条回放。只要找准画面就会记录为证据。,在可疑的瞬間點擊「標記異常」，也可以拖動進度條回放。只要找準畫面就會記錄為證據。
+ui.tut_3_title,報告書で真相を答える,보고서로 진상 밝히기,Report the Truth,在报告书中回答真相,在報告書中回答真相
+ui.skip,スキップ ▶▶,건너뛰기 ▶▶,Skip ▶▶,跳过 ▶▶,跳過 ▶▶
+ui.tap_next,タップして続ける,탭하여 계속하기,Tap to Continue,点击继续,點擊繼續
+ui.prologue,プロローグ,프롤로그,Prologue,序章,序章
+ui.pro_terminal,映像解析端末  ARCHIVE,영상 분석 단말기  ARCHIVE,FOOTAGE TERMINAL  ARCHIVE,录像分析终端  ARCHIVE,畫面分析終端  ARCHIVE
+ui.pro_1,2026年12月6日　深夜,2026년 12월 6일  심야,"December 6, 2026 — Late Night",2026年12月6日  深夜,2026年12月6日  深夜
+ui.pro_2,ある古いマンションの防犯カメラが、\n奇妙な一夜を記録していた。,어느 낡은 맨션의 CCTV가\n기묘한 하룻밤을 기록했다.,Security cameras in an old apartment\ncaptured a strange night.,某栋老旧公寓的监控摄像头，\n记录下了诡异的一夜。,某棟老舊公寓的監視器，\n記錄下了詭異的一夜。
+ui.pro_3,23:40　配達員風の人物が、\n301号室の前に箱を置いた。\n\nノックは、しなかった。,23:40  배달원 차림의 인물이\n301호 앞에 상자를 놓았다.\n\n노크는 하지 않았다.,23:40 — A courier-like person\nleft a box outside Room 301.\n\nThey didn't knock.,23:40  一名看似快递员的人，\n在301室门前放下一个箱子。\n\n他没有敲门。,23:40  一名看似快遞員的人，\n在301室門前放下一個箱子。\n\n他沒有敲門。
+ui.pro_4,03:10　フードの人物が、\n大きなバッグを抱えて出ていく。,03:10  후드를 쓴 인물이\n커다란 가방을 안고 나간다.,03:10 — A hooded figure walks out\ncarrying a large bag.,03:10  一名戴兜帽的人，\n抱着一个大包走了出去。,03:10  一名戴兜帽的人，\n抱著一個大包走了出去。
+ui.pro_5,そして――,그리고――,And then—,然后——,然後——
+ui.pro_6,こちらを、見た。,이쪽을 바라보았다.,They looked right at the lens.,他朝这边看了一眼。,他朝這邊看了一眼。
+ui.pro_7,その夜から、301号室の住人と\n連絡が取れていない。,"그날 밤 이후, 301호 입주민과\n연락이 닿지 않는다.","Since that night, the resident\nof Room 301 has been unreachable.",从那一夜起，便再也联系不上\n301室的住户。,從那一夜起，便再也聯繫不上\n301室的住戶。
+ui.pro_8,残されたのは、\n3台の防犯カメラの映像だけ。,남겨진 것은\nCCTV 3대의 영상뿐.,All that remains is the footage\nfrom three security cameras.,留下的，只有\n3台监控摄像头的录像。,留下的，只有\n3台監視器的畫面。
+ui.pro_9,映像は嘘をつかない。\nだが、すべてを映すわけでもない。,영상은 거짓말을 하지 않는다.\n하지만 모든 것을 비추지도 않는다.,Cameras don't lie.\nYet they don't show everything.,录像不会说谎。\n但也并非映照出一切。,畫面不會說謊。\n但也並非映照出一切。
+ui.pro_10,あなたは、映像解析を請け負う調査員。\n最初の依頼が届いている。,당신은 영상 분석을 맡은 조사원.\n첫 번째 의뢰가 도착했다.,You are an investigator analyzing footage.\nYour first case has arrived.,你是一名承接录像分析的调查员。\n第一份委托已经送达。,你是一名承接畫面分析的調查員。\n第一份委託已經送達。
+ui.pro_start,依頼を受ける,의뢰 수락,Accept Request,接受委托,接受委託
+ui.tut_3_text,証拠がそろったら右上の「報告書」へ。答えと、その根拠になる証拠を選んで提出しよう。,증거가 모이면 오른쪽 위 '보고서'로 이동하자. 답변과 그 근거가 되는 증거를 선택해 제출하면 된다.,"Once you've gathered evidence, open ""Report"" in the top right. Choose your answers and supporting evidence to submit.",集齐证据后，前往右上角的“报告书”。选择答案及作为依据的证据并提交吧。,集齊證據後，前往右上角的「報告書」。選擇答案及作為依據的證據並提交吧。
+fmt.briefing_date,%s年%d月%d日,%s년 %d월 %d일,%s-%02d-%02d,%s年%d月%d日,%s年%d月%d日
+ios.NSCameraUsageDescription,このアプリはカメラを使用しません。,이 앱은 카메라를 사용하지 않습니다.,This app does not use the camera.,本应用不使用相机。,本應用程式不使用相機。
+ios.NSMicrophoneUsageDescription,このアプリはマイクを使用しません。,이 앱은 마이크를 사용하지 않습니다.,This app does not use the microphone.,本应用不使用麦克风。,本應用程式不使用麥克風。
+ios.NSPhotoLibraryUsageDescription,このアプリは写真ライブラリを使用しません。,이 앱은 사진 보관함을 사용하지 않습니다.,This app does not use the photo library.,本应用不使用照片图库。,本應用程式不使用照片圖庫。
+ios.NSUserTrackingUsageDescription,ヒント用の広告をお客様に合った内容で表示するために使用します。許可しなくてもすべての機能を利用できます。,힌트용 광고를 사용자에게 맞춤 제공하기 위해 사용됩니다. 허용하지 않아도 모든 기능을 이용할 수 있습니다.,Used to deliver personalized ads for hints. You can still use all app features even if you do not allow tracking.,用于为您展示更贴合需求的提示广告。即使不允许，您仍可使用本应用的全部功能。,用於為您顯示更符合需求的提示廣告。即使不允許，您仍可使用本應用程式的全部功能。
+ios.CFBundleDisplayName,CCTV 301,CCTV 301,CCTV 301,CCTV 301,CCTV 301
+index.product.casepack1.title,事件ファイル 第1弾,사건 파일 제1탄,Case Files Vol. 1,案件档案 第1弹,案件檔案 第1彈
+index.case01.title,301号室の宅配便,301호의 택배,Delivery at Room 301,301室的快递,301室的快遞
+index.case02.title,消えた自転車,사라진 자전거,The Missing Bicycle,消失的自行车,消失的腳踏車
+index.case03.title,ゴミ置き場の煙,쓰레기장의 연기,Smoke in the Trash Area,垃圾站的烟雾,垃圾站的煙霧
+index.case04.title,301号室、再び,"301호, 다시 한번","Room 301, Again",301室，再次出现,301室，再次出現
+case.case01.title,301号室の宅配便,301호의 택배,Delivery at Room 301,301室的快递,301室的快遞
+case.case01.briefing.0,管理会社からの依頼です。,관리회사의 의뢰입니다.,This is a request from the property management company.,这是来自物业管理公司的委托。,這是來自物業管理公司的委託。
+case.case01.briefing.1,301号室の住人と、3日前から連絡が取れません。,301호 입주민과 3일 전부터 연락이 닿지 않고 있습니다.,We have been unable to reach the resident of Room 301 for three days.,301室的住户从3天前起便失去了联系。,301室的住戶從3天前起便失去了聯繫。
+case.case01.briefing.2,部屋に争った跡はなく、財布とスマートフォンもありませんでした。,"방에 다툰 흔적은 없었으며, 지갑과 스마트폰도 사라진 상태였습니다.","There were no signs of a struggle in the room, and both their wallet and smartphone were missing.",房间里没有打斗的痕迹，钱包和智能手机也都不见了。,房間裡沒有打鬥的痕跡，錢包和智慧型手機也都不見了。
+case.case01.briefing.3,防犯カメラ3台の、あの夜の映像が残っています。,방범 카메라 3대에 그날 밤의 영상이 남아 있습니다.,Footage from that night remains on three security cameras.,3台监控摄像头里还留有那天晚上的录像。,3台監視器裡還留有那天晚上的畫面。
+case.case01.briefing.4,映像を確認し、住人に何が起きたのかを報告してください。,"영상을 확인하시고, 입주민에게 무슨 일이 있었는지 보고해 주십시오.",Please review the footage and report what happened to the resident.,请确认录像内容，并向我们报告住户究竟发生了什么事。,請確認畫面內容，並向我們報告住戶究竟發生了什麼事。
+case.case01.camera.C1.name,1F エントランス,1F 현관 로비,1F Entrance,1F 入口大厅,1F 入口大廳
+case.case01.camera.C2.name,3F 外廊下,3F 복도,3F Corridor,3F 外走廊,3F 外走廊
+case.case01.camera.C3.name,非常階段 3F-2F,비상계단 3F-2F,Stairs 3F-2F,消防楼梯 3F-2F,逃生梯 3F-2F
+case.case01.clip.01.desc,住人が小さなバッグを持って入ってきて、エレベーターへ向かう。,입주민이 작은 가방을 들고 들어와 엘리베이터 쪽으로 향한다.,The resident enters carrying a small bag and heads toward the elevator.,住户拎着一个小包走进来，朝电梯走去。,住戶拎著一個小包走進來，朝電梯走去。
+case.case01.clip.02.desc,住人が廊下の奥から歩いてきて、手前左の301号室に入る。,입주민이 복도 안쪽에서 걸어와 앞쪽 왼쪽의 301호로 들어간다.,The resident walks down the corridor and enters Room 301 on the front left.,住户从走廊深处走来，走进左前方的301室。,住戶從走廊深處走來，走進左前方的301室。
+case.case01.clip.03.desc,誰もいない階段。非常口の誘導灯だけが光っている。,아무도 없는 계단. 비상구 유도등만 빛나고 있다.,An empty stairwell. Only the emergency exit sign is lit.,空无一人的楼梯间，只有安全出口指示灯亮着。,空無一人的樓梯間，只有緊急出口指示燈亮著。
+case.case01.clip.04.desc,配達員風の人物が箱を抱えて入ってくる。顔を伏せてカメラを避けている。,배달원 차림의 인물이 상자를 안고 들어온다. 고개를 숙여 카메라를 피하고 있다.,"A courier-like person enters carrying a box, keeping their head down to avoid the camera.",一名看似快递员的人抱着箱子走进来，低着头躲避摄像头。,一名看似快遞員的人抱著箱子走進來，低著頭躲避監視器。
+case.case01.clip.05.desc,同じ人物が301号室の前に箱を置き、ノックせずに去る。,같은 인물이 301호 앞에 상자를 놓고 노크하지 않은 채 떠난다.,The same person sets the box outside Room 301 and leaves without knocking.,同一人将箱子放在301室门前，没有敲门便离开了。,同一人將箱子放在301室門前，沒有敲門便離開了。
+case.case01.clip.06.desc,同じ人物がエレベーターではなく階段を急いで下りていく。,같은 인물이 엘리베이터 대신 계단을 서둘러 내려간다.,The same person hurries down the stairs instead of taking the elevator.,同一人没有乘电梯，而是匆忙走楼梯下楼。,同一人沒有搭電梯，而是匆忙走樓梯下樓。
+case.case01.clip.07.desc,誰もいないエントランス。センサーライトは消えたまま。,아무도 없는 현관 로비. 센서등은 꺼진 채다.,An empty entrance lobby. The motion sensor lights remain off.,空无一人的入口大厅，感应灯依然熄灭着。,空無一人的入口大廳，感應燈依然熄滅著。
+case.case01.clip.08.desc,301号室の前の箱が消えている。廊下の照明が一度だけ瞬く。,301호 앞의 상자가 사라져 있다. 복도 조명이 한 번 깜빡인다.,The box outside Room 301 is gone. The corridor light flickers once.,301室门前的箱子不见了。走廊的灯光闪烁了一下。,301室門前的箱子不見了。走廊的燈光閃爍了一下。
+case.case01.clip.09.desc,誰もいない階段。電球がかすかに唸り、一瞬暗くなる。,아무도 없는 계단. 전구가 희미하게 윙윙거리며 한순간 어두워진다.,An empty stairwell. A bulb hums faintly and dims for a split second.,空无一人的楼梯间，灯泡发出微弱的嗡嗡声，瞬间暗了一下。,空無一人的樓梯間，燈泡發出微弱的嗡嗡聲，瞬間暗了一下。
+case.case01.clip.10.desc,別の住人がふらつきながら帰宅する。,다른 입주민이 비틀거리며 귀가한다.,Another resident staggers home.,另一名住户摇摇晃晃地回到公寓。,另一名住戶搖搖晃晃地回到公寓。
+case.case01.clip.11.desc,センサーライトが手前から順に点くが、画面には誰も映らない。,센서등이 앞쪽부터 차례로 켜지지만 화면에는 아무도 찍히지 않는다.,"The motion lights turn on one by one from the front, yet no one appears on screen.",感应灯从近处开始依次亮起，但画面中却没有人影。,感應燈從近處開始依序亮起，但畫面中卻沒有人影。
+case.case01.clip.12.desc,フードの人物が大きなバッグを肩に掛け、階段を下りていく。,후드를 쓴 인물이 커다란 가방을 어깨에 메고 계단을 내려간다.,A hooded figure walks down the stairs with a large bag slung over their shoulder.,一名戴兜帽的人肩挎着大包走下楼梯。,一名戴兜帽的人肩背著大包走下樓梯。
+case.case01.clip.13.desc,同じフードの人物が出ていく途中、一度だけカメラを見上げる。,같은 후드를 쓴 인물이 나가던 도중 단 한 번 카메라를 올려다본다.,"On the way out, the same hooded figure looks up at the camera just once.",同一名戴兜帽的人在离开途中，抬头看了一眼摄像头。,同一名戴兜帽的人在離開途中，抬頭看了一眼監視器。
+case.case01.clip.14.desc,暗く誰もいない廊下。,어둡고 아무도 없는 복도.,"A dark, empty corridor.",昏暗且空无一人的走廊。,昏暗且空無一人的走廊。
+case.case01.clip.15.desc,誰もいない階段。少し開いていた防火扉がゆっくり閉まる。,아무도 없는 계단. 살짝 열려 있던 방화문이 천천히 닫힌다.,An empty stairwell. A slightly ajar fire door slowly swings shut.,空无一人的楼梯间，微开的防火门缓缓关上。,空無一人的樓梯間，微開的防火門緩緩關上。
+case.case01.clip.16.desc,配達員風の人物がガラス扉の外から中を覗き込み、去っていく。,배달원 차림의 인물이 유리문 밖에서 안을 들여다보고는 사라진다.,"The courier-like person peers inside through the glass door, then walks away.",看似快递员的人隔着玻璃门朝里张望了一下，随后离去。,看似快遞員的人隔著玻璃門朝裡張望了一下，隨後離去。
+case.case01.clip.17.desc,301号室のドアは閉まったまま。廊下には誰もいない。,301호 문은 닫힌 채다. 복도에는 아무도 없다.,The door to Room 301 remains closed. No one is in the corridor.,301室的房门依然紧闭，走廊里空无一人。,301室的房門依然緊閉，走廊裡空無一人。
+case.case01.clip.18.desc,誰もいない階段。,아무도 없는 계단.,An empty stairwell.,空无一人的楼梯间。,空無一人的樓梯間。
+case.case01.clue.small_bag.title,小さなバッグ,작은 가방,Small Bag,小包,小包
+case.case01.clue.small_bag.text,22:10、住人は小さな黒いショルダーバッグだけを持って帰宅した。,"22:10, 입주민은 작은 검은색 숄더백만 들고 귀가했다.","At 22:10, the resident returned home carrying only a small black shoulder bag.",22:10，住户仅背着一个黑色小斜挎包回到公寓。,22:10，住戶僅背著一個黑色小側背包回到公寓。
+case.case01.clue.courier_hides.title,顔を隠す配達員,얼굴을 가린 배달원,Face-Hiding Courier,遮脸的快递员,遮臉的快遞員
+case.case01.clue.courier_hides.text,23:40、ロゴのない作業服の人物が、顔を伏せてカメラを避けていた。,"23:40, 로고 없는 작업복 차림의 인물이 고개를 숙여 카메라를 피하고 있었다.","At 23:40, a person in an unbranded uniform kept their head down to avoid the camera.",23:40，一名身穿无标志工作服的人低着头躲避摄像头。,23:40，一名身穿無標誌工作服的人低著頭躲避監視器。
+case.case01.clue.no_label_box.title,伝票のない箱,송장 없는 상자,Unlabeled Box,没有快递单的箱子,沒有託運單的箱子
+case.case01.clue.no_label_box.text,箱には伝票がない。宅配ボックスではなく301号室の前に置き、ノックもしなかった。,상자에는 송장이 없다. 택배함이 아닌 301호 앞에 두었고 노크도 하지 않았다.,"The box has no shipping label. It was left outside Room 301 instead of the parcel locker, without a knock.",箱子上没有快递单。对方没有放进快递柜，而是直接放在301室门前，也没敲门。,箱子上沒有託運單。對方沒有放進包裹櫃，而是直接放在301室門前，也沒敲門。
+case.case01.clue.courier_stairs.title,階段で去る配達員,계단으로 떠난 배달원,Courier Took Stairs,走楼梯离开的快递员,走樓梯離開的快遞員
+case.case01.clue.courier_stairs.text,配達員風の人物はエレベーターを使わず、非常階段を急いで下りた。,배달원 차림의 인물은 엘리베이터를 이용하지 않고 비상계단을 서둘러 내려갔다.,"Instead of using the elevator, the courier-like person hurried down the emergency stairs.",看似快递员的人没有乘电梯，而是匆忙走消防楼梯下楼。,看似快遞員的人沒有搭電梯，而是匆忙走逃生梯下樓。
+case.case01.clue.box_gone.title,消えた箱,사라진 상자,Missing Box,消失的箱子,消失的箱子
+case.case01.clue.box_gone.text,01:15には箱がなくなっていた。301号室のドアが開いたのはこの前後だ。,01:15에는 상자가 사라져 있었다. 301호 문이 열린 것은 이 전후다.,"By 01:15, the box was gone. Room 301's door must have opened around this time.",01:15时箱子已经不见了。301室的房门应该就是在这前后打开的。,01:15時箱子已經不見了。301室的房門應該就是在這前後打開的。
+case.case01.clue.drunk_neighbor.title,酔った住人,취한 입주민,Drunk Resident,醉酒的住户,醉酒的住戶
+case.case01.clue.drunk_neighbor.text,02:30、別の住人がふらつきながら帰宅した。301号室とは関係がなさそうだ。,"02:30, 다른 입주민이 비틀거리며 귀가했다. 301호와는 관계가 없어 보인다.","At 02:30, another resident staggered home. Unlikely to be connected to Room 301.",02:30，另一名住户摇摇晃晃地回家，看起来与301室无关。,02:30，另一名住戶搖搖晃晃地回家，看起來與301室無關。
+case.case01.clue.lights_offscreen.title,誰もいないのに点く照明,빈 복도에 켜진 조명,Lights in Empty Hall,无人却亮起的灯光,無人卻亮起的燈光
+case.case01.clue.lights_offscreen.text,02:30、廊下のセンサーライトが順に点いた。カメラの真下を誰かが通ったのかもしれない。,"02:30, 복도 센서등이 차례로 켜졌다. 카메라 바로 아래를 누군가 지나갔을지도 모른다.","At 02:30, the corridor sensor lights turned on in sequence. Someone may have passed right beneath the camera.",02:30，走廊的感应灯依次亮起，或许有人从摄像头正下方经过。,02:30，走廊的感應燈依序亮起，或許有人從監視器正下方經過。
+case.case01.clue.bigger_bag.title,大きくなったバッグ,커진 가방,Larger Bag,变大的包,變大的包包
+case.case01.clue.bigger_bag.text,02:30、フードの人物は大きなダッフルバッグを担いでいた。22:10の住人のバッグより明らかに大きい。,"02:30, 후드를 쓴 인물은 커다란 더플백을 메고 있었다. 22:10에 입주민이 들었던 가방보다 확실히 크다.","At 02:30, the hooded figure carried a large duffel bag—clearly bigger than the resident's bag at 22:10.",02:30，戴兜帽的人背着一个大旅行包，明显比22:10时住户拿的包大得多。,02:30，戴兜帽的人背著一個大旅行袋，明顯比22:10時住戶拿的包包大得多。
+case.case01.clue.white_sneakers.title,白いスニーカー,흰색 스니커즈,White Sneakers,白色运动鞋,白色運動鞋
+case.case01.clue.white_sneakers.text,03:10に出ていったフードの人物は、住人と同じ白いスニーカーを履いていた。,03:10에 나간 후드 차림의 인물은 입주민과 같은 흰색 스니커즈를 신고 있었다.,The hooded figure who left at 03:10 was wearing the same white sneakers as the resident.,03:10离开的戴兜帽之人，穿着与住户相同的白色运动鞋。,03:10離開的戴兜帽之人，穿著與住戶相同的白色運動鞋。
+case.case01.clue.door_closing.title,閉まる防火扉,닫히는 방화문,Closing Fire Door,关上的防火门,關上的防火門
+case.case01.clue.door_closing.text,03:10、防火扉がひとりでに閉まった。直前に誰かが通ったようだ。,"03:10, 방화문이 저절로 닫혔다. 직전에 누군가 지나간 듯하다.","At 03:10, the fire door swung shut on its own. Someone must have passed through just moments before.",03:10，防火门自行关上了，看来刚有人从这里经过。,03:10，防火門自行關上了，看來剛有人從這裡經過。
+case.case01.clue.courier_return.title,戻ってきた配達員,돌아온 배달원,Courier Returned,折返的快递员,折返的快遞員
+case.case01.clue.courier_return.text,04:00、配達員風の人物がガラス越しに中を覗いて去った。本物の配達員なら戻る理由はない。,"04:00, 배달원 차림의 인물이 유리 너머로 안을 들여다보고 떠났다. 진짜 배달원이라면 돌아올 이유가 없다.","At 04:00, the courier-like person peered inside through the glass and left. A real courier would have no reason to return.",04:00，看似快递员的人隔着玻璃朝里张望后离开。若是真正的快递员，没有理由再回来。,04:00，看似快遞員的人隔著玻璃朝裡張望後離開。若是真正的快遞員，沒有理由再回來。
+case.case01.question.what.prompt,301号室の住人に何が起きた？,301호 입주민에게 무슨 일이 일어났는가?,What happened to Room 301's resident?,301室的住户发生了什么事？,301室的住戶發生了什麼事？
+case.case01.question.what.option.abducted,何者かに連れ去られた,누군가에게 납치당했다,Abducted by someone,被某人掳走了,被某人擄走了
+case.case01.question.what.option.left,自分の意思で部屋を出た,자신의 의지로 방을 나갔다,Left the room willingly,出于个人意愿离开了房间,出於個人意願離開了房間
+case.case01.question.courier.prompt,配達員風の人物は誰？,배달원 차림의 인물은 누구인가?,Who is the courier-like person?,看似快递员的人是谁？,看似快遞員的人是誰？
+case.case01.question.courier.option.real_courier,本物の配達員,진짜 배달원,A real courier,真正的快递员,真正的快遞員
+case.case01.question.courier.option.resident,変装した住人本人,변장한 입주민 본인,The resident in disguise,乔装的住户本人,喬裝的住戶本人
+case.case01.question.courier.option.third_party,住人とは別の第三者,입주민과는 다른 제3자,A third party,与住户无关的第三方,與住戶無關的第三方
+case.case01.verdict.correct.title,真相解明,진상 규명,Truth Uncovered,真相大白,真相大白
+case.case01.verdict.correct.text,フードの人物は住人本人だった。住人は自分の意思で部屋を出た。そして、配達員を装って近づいた第三者がいる。この情報は管理会社に伝えられた。,후드를 쓴 인물은 입주민 본인이었다. 입주민은 자신의 의지로 방을 떠났다. 그리고 배달원으로 위장해 접근한 제3자가 있다. 이 정보는 관리회사에 전달되었다.,"The hooded figure was the resident, who left the apartment willingly. Meanwhile, a third party approached disguised as a courier. This report has been shared with property management.",戴兜帽的人正是住户本人，他是出于自身意愿离开房间的。此外，还有一名伪装成快递员接近的第三方。该信息已转达给物业管理公司。,戴兜帽的人正是住戶本人，他是出於自身意願離開房間的。此外，還有一名偽裝成快遞員接近的第三方。該資訊已轉達給物業管理公司。
+case.case01.verdict.partial.title,一部正解,일부 정답,Partial Match,部分正确,部分正確
+case.case01.verdict.partial.text,住人が自分の意思で部屋を出たことは突き止めた。しかし、まだ見落としている人物がいる。,입주민이 자신의 의지로 방을 나갔다는 점은 밝혀냈다. 하지만 아직 놓치고 있는 인물이 있다.,"You deduced that the resident left willingly, yet you're still overlooking someone else involved.",你查明了住户是自行离开房间的，但仍遗漏了一名关键人物。,你查明了住戶是自行離開房間的，但仍遺漏了一名關鍵人物。
+case.case01.verdict.partial_evidence.title,証拠不足,증거 부족,Weak Evidence,证据不足,證據不足
+case.case01.verdict.partial_evidence.text,結論は合っている。だが、選んだ証拠ではそれを裏付けられない。,결론은 맞았다. 하지만 선택한 증거로는 이를 뒷받침할 수 없다.,"Your conclusion is right, but the evidence you selected doesn't back it up.",结论是正确的，但所选证据不足以支撑这一结论。,結論是正確的，但所選證據不足以支撐這一結論。
+case.case01.verdict.wrong.title,結論に誤り,결론 오류,Wrong Conclusion,结论有误,結論有誤
+case.case01.verdict.wrong.text,争った跡はない。連れ去られたのなら、なぜ荷物が増えているのか。映像をもう一度確認しよう。,다툰 흔적은 없다. 납치당한 것이라면 왜 짐이 늘어난 걸까. 영상을 다시 한번 확인하자.,"There are no signs of a struggle. If they were abducted, why did their luggage increase? Review the footage once more.",现场没有打斗痕迹。若是遭到掳走，行李为何反而变多了？再确认一遍录像吧。,現場沒有打鬥痕跡。若是遭到擄走，行李為何反而變多了？再確認一遍畫面吧。
+case.case02.title,消えた自転車,사라진 자전거,The Missing Bicycle,消失的自行车,消失的腳踏車
+case.case02.briefing.0,管理会社からの依頼です。,관리회사의 의뢰입니다.,This is a request from the property management company.,这是来自物业管理公司的委托。,這是來自物業管理公司的委託。
+case.case02.briefing.1,402号室の住人から「買ったばかりの電動自転車を盗まれた」と届け出がありました。,402호 입주민으로부터 '막 산 전기자전거를 도난당했다'는 신고가 접수되었습니다.,The resident of Room 402 reported that their newly bought e-bike was stolen.,402室的住户报案称“刚买的电动自行车被偷了”。,402室的住戶報案稱「剛買的電動腳踏車被偷了」。
+case.case02.briefing.2,自転車には盗難保険が掛けられています。,해당 자전거에는 도난 보험이 들어 있습니다.,The bicycle is covered by theft insurance.,这辆自行车投保了盗窃险。,這輛腳踏車投保了失竊險。
+case.case02.briefing.3,保険会社に提出する前に、駐輪場まわりの防犯カメラを確認してください。,보험사에 서류를 제출하기 전에 자전거 보관소 주변의 방범 카메라를 확인해 주십시오.,"Before filing the claim with the insurer, please check the security cameras around the bike rack.",在向保险公司提交材料前，请先确认车棚周边的监控录像。,在向保險公司提交資料前，請先確認停車場周邊的監視器畫面。
+case.case02.camera.C4.name,駐輪場,자전거 보관소,Bike Rack,自行车棚,腳踏車停車場
+case.case02.camera.C5.name,エレベーター,엘리베이터,Elevator,电梯,電梯
+case.case02.camera.C1.name,1F エントランス,1F 현관 로비,1F Entrance,1F 入口大厅,1F 入口大廳
+case.case02.clip.01.desc,グレーのパーカーの男が白い電動自転車を停め、青いチェーンで施錠する。,회색 후드티를 입은 남자가 흰색 전기자전거를 세우고 파란색 체인으로 잠근다.,A man in a gray hoodie parks a white e-bike and locks it with a blue chain.,一名穿灰色连帽衫的男子停好白色电动自行车，并用蓝色链条锁上。,一名穿灰色連帽衫的男子停好白色電動腳踏車，並用藍色鏈條鎖上。
+case.case02.clip.02.desc,無人のエレベーター。,아무도 타지 않은 엘리베이터.,An empty elevator.,空无一人的电梯。,空無一人的電梯。
+case.case02.clip.03.desc,グレーのパーカーの男がヘルメットを持って帰宅する。,회색 후드티를 입은 남자가 헬멧을 들고 귀가한다.,The man in the gray hoodie returns home carrying a helmet.,穿灰色连帽衫的男子拿着头盔回到公寓。,穿灰色連帽衫的男子拿著安全帽回到公寓。
+case.case02.clip.04.desc,フードをかぶった人物が鍵でチェーンを外し、自転車を押して出ていく。,후드를 뒤집어쓴 인물이 열쇠로 체인을 풀고 자전거를 끌고 나간다.,A hooded figure unlocks the chain with a key and wheels the bike out.,一名戴着兜帽的人用钥匙解开链条，推着自行车走了出去。,一名戴著兜帽的人用鑰匙解開鏈條，推著腳踏車走了出去。
+case.case02.clip.05.desc,グレーのパーカーの男が鍵束を回しながら一人で降りていく。,회색 후드티를 입은 남자가 열쇠 꾸러미를 돌리며 혼자 내려간다.,"The man in the gray hoodie rides down alone, twirling a keyring.",穿灰色连帽衫的男子一边转动着钥匙串，一边独自下楼。,穿灰色連帽衫的男子一邊轉動著鑰匙串，一邊獨自下樓。
+case.case02.clip.06.desc,照明の落ちたエントランス。,조명이 꺼진 현관 로비.,A darkened entrance lobby.,熄了灯的入口大厅。,熄了燈的入口大廳。
+case.case02.clip.07.desc,自転車の消えた駐輪場。切られたチェーンは落ちていない。,자전거가 사라진 보관소. 끊어진 체인은 떨어져 있지 않다.,The bike rack with the bicycle gone. No cut chain lies on the ground.,自行车消失的车棚，地上没有被剪断的链条。,腳踏車消失的停車場，地上沒有被剪斷的鏈條。
+case.case02.clip.08.desc,無人のエレベーター。,아무도 타지 않은 엘리베이터.,An empty elevator.,空无一人的电梯。,空無一人的電梯。
+case.case02.clip.09.desc,ガラス扉の外を女性が白い電動自転車を押して通り過ぎ、パーカーの男が白い封筒をしまって戻ってくる。,"유리문 밖을 여성이 흰색 전기자전거를 끌고 지나가고, 후드티 차림의 남자가 흰 봉투를 주머니에 넣고 돌아온다.","Outside the glass door, a woman pushes the white e-bike past as the man in the hoodie pockets a white envelope and walks back in.",一名女子推着白色电动自行车从玻璃门外经过，穿连帽衫的男子收好白色信封走了回来。,一名女子推著白色電動腳踏車從玻璃門外經過，穿連帽衫的男子收好白色信封走了回來。
+case.case02.clip.10.desc,静かな駐輪場。,조용한 자전거 보관소.,A quiet bike rack.,安静的自行车棚。,安靜的腳踏車停車場。
+case.case02.clip.11.desc,無人のエレベーター。,아무도 타지 않은 엘리베이터.,An empty elevator.,空无一人的电梯。,空無一人的電梯。
+case.case02.clip.12.desc,照明の落ちたエントランス。,조명이 꺼진 현관 로비.,A darkened entrance lobby.,熄了灯的入口大厅。,熄了燈的入口大廳。
+case.case02.clue.blue_chain.title,青いチェーンロック,파란색 체인 자물쇠,Blue Chain Lock,蓝色链条锁,藍色鏈條鎖
+case.case02.clue.blue_chain.text,19:30、402号室の住人は白い電動自転車を太い青のチェーンで施錠した。,"19:30, 402호 입주민은 흰색 전기자전거를 굵은 파란색 체인으로 잠갔다.","At 19:30, the resident of Room 402 locked the white e-bike with a thick blue chain.",19:30，402室的住户用粗蓝色链条锁锁好了白色电动自行车。,19:30，402室的住戶用粗藍色鏈條鎖鎖好了白色電動腳踏車。
+case.case02.clue.gray_hoodie.title,グレーのパーカー,회색 후드티,Gray Hoodie,灰色连帽衫,灰色連帽衫
+case.case02.clue.gray_hoodie.text,19:30、402号室の住人は明るいグレーのパーカー姿で帰宅した。,"19:30, 402호 입주민은 밝은 회색 후드티 차림으로 귀가했다.","At 19:30, the resident of Room 402 came home wearing a light gray hoodie.",19:30，402室的住户身穿浅灰色连帽衫回到公寓。,19:30，402室的住戶身穿淺灰色連帽衫回到公寓。
+case.case02.clue.key_unlock.title,鍵で外されたチェーン,열쇠로 풀린 체인,Unlocked with a Key,用钥匙解开的链条,用鑰匙解開的鏈條
+case.case02.clue.key_unlock.text,23:50、フードの人物はチェーンを切らず、鍵で外して持ち去った。,"23:50, 후드를 쓴 인물은 체인을 끊지 않고 열쇠로 풀어 끌고 갔다.","At 23:50, the hooded figure unlocked the chain with a key instead of cutting it, and took the bike.",23:50，戴兜帽的人没有剪断链条，而是用钥匙打开并推走了自行车。,23:50，戴兜帽的人沒有剪斷鏈條，而是用鑰匙打開並推走了腳踏車。
+case.case02.clue.elevator_keys.title,鍵束を回す男,열쇠를 돌리는 남자,Man Twirling Keys,转动钥匙串的男子,轉動鑰匙串的男子
+case.case02.clue.elevator_keys.text,23:50、同じグレーのパーカーの男が、鍵束を回しながら一人で1階へ降りた。,"23:50, 같은 회색 후드티의 남자가 열쇠 꾸러미를 돌리며 혼자 1층으로 내려갔다.","At 23:50, the same man in the gray hoodie rode down to the 1st floor alone, twirling a keyring.",23:50，同一名穿灰色连帽衫的男子一边转动钥匙串，一边独自乘电梯下到1楼。,23:50，同一名穿灰色連帽衫的男子一邊轉動鑰匙串，一邊獨自搭電梯下到1樓。
+case.case02.clue.no_cut_chain.title,残っていないチェーン,남아 있지 않은 체인,No Cut Chain Left,未留下的链条,未留下的鏈條
+case.case02.clue.no_cut_chain.text,00:05、駐輪場には切断されたチェーンも壊れた部品も残っていない。,"00:05, 자전거 보관소에는 절단된 체인도 부서진 부품도 남아 있지 않다.","At 00:05, neither a cut chain nor broken parts remain at the bike rack.",00:05，自行车棚里既没有被剪断的链条，也没有破损的零件。,00:05，腳踏車停車場裡既沒有被剪斷的鏈條，也沒有破損的零件。
+case.case02.clue.envelope.title,白い封筒,흰 봉투,White Envelope,白色信封,白色信封
+case.case02.clue.envelope.text,00:05、女性が白い電動自転車を押して去り、パーカーの男は白い封筒をポケットにしまった。,"00:05, 여성이 흰색 전기자전거를 끌고 떠났고, 후드티의 남자는 흰 봉투를 주머니에 넣었다.","At 00:05, a woman wheeled away the white e-bike while the man in the hoodie slipped a white envelope into his pocket.",00:05，一名女子推着白色电动自行车离开，穿连帽衫的男子则把白色信封揣进了口袋。,00:05，一名女子推著白色電動腳踏車離開，穿連帽衫的男子則把白色信封揣進了口袋。
+case.case02.question.what.prompt,電動自転車を持ち出したのは誰？,전기자전거를 가져간 것은 누구인가?,Who took the electric bicycle?,把电动自行车推走的是谁？,把電動腳踏車推走的是誰？
+case.case02.question.what.option.outsider,外部の自転車泥棒,외부의 자전거 도둑,An outside bike thief,外来的偷车贼,外來的偷車賊
+case.case02.question.what.option.other_resident,別の住人,다른 입주민,Another resident,其他住户,其他住戶
+case.case02.question.what.option.owner,持ち主本人,주인 본인,The owner themselves,车主本人,車主本人
+case.case02.question.why.prompt,自転車はどうなった？,자전거는 어떻게 되었는가?,What happened to the bicycle?,自行车后来怎么样了？,腳踏車後來怎麼樣了？
+case.case02.question.why.option.sold,売られた（盗難保険も請求）,팔렸다 (도난 보험도 청구),Sold (plus insurance claim),被卖掉了（还申请了盗窃险）,被賣掉了（還申請了失竊險）
+case.case02.question.why.option.borrowed,知人に貸しただけ,지인에게 빌려주었을 뿐,Merely lent to an acquaintance,只是借给了熟人,只是借給了熟人
+case.case02.question.why.option.repair,修理に出された,수리를 맡겼다,Sent out for repair,送去维修了,送去維修了
+case.case02.verdict.correct.title,真相解明,진상 규명,Truth Uncovered,真相大白,真相大白
+case.case02.verdict.correct.text,自転車を持ち出したのは402号室の住人本人だった。深夜、自分の鍵でチェーンを外し、外で待っていた女性に自転車を売り渡した。そのうえで盗難保険を請求しようとしていた。報告書は保険会社に送られた。,자전거를 가져간 것은 402호 입주민 본인이었다. 심야에 자신의 열쇠로 체인을 풀고 밖에서 기다리던 여성에게 자전거를 팔아넘겼다. 그러고는 도난 보험금까지 청구하려 한 것이다. 보고서는 보험사로 전달되었다.,"The person who took the bicycle was the resident of Room 402 himself. Late at night, he unlocked the chain with his own key, sold the bike to a woman waiting outside, and tried to claim theft insurance on top of it. The report was sent to the insurer.",把自行车推走的正是402室的住户本人。深夜他用自己的钥匙解开链条，将车卖给了在外面等候的女子，随后还企图骗取盗窃险理赔。报告书已发送给保险公司。,把腳踏車推走的正是402室的住戶本人。深夜他用自己的鑰匙解開鏈條，將車賣給了在外面等候的女子，隨後還企圖詐領失竊險理賠。報告書已發送給保險公司。
+case.case02.verdict.partial.title,一部正解,일부 정답,Partial Match,部分正确,部分正確
+case.case02.verdict.partial.text,持ち主本人が持ち出したことは突き止めた。しかし、自転車がその後どうなったのかを見落としている。,주인 본인이 가져갔다는 점은 밝혀냈다. 하지만 그 후 자전거가 어떻게 되었는지를 놓치고 있다.,"You figured out that the owner took the bike, yet you're missing what happened to it afterward.",你查明了是车主本人推走了车，但仍遗漏了自行车之后的去向。,你查明了是車主本人推走了車，但仍遺漏了腳踏車之後的去向。
+case.case02.verdict.partial_evidence.title,証拠不足,증거 부족,Weak Evidence,证据不足,證據不足
+case.case02.verdict.partial_evidence.text,結論は合っている。だが、選んだ証拠ではそれを裏付けられない。,결론은 맞았다. 하지만 선택한 증거로는 이를 뒷받침할 수 없다.,"Your conclusion is right, but the evidence you selected doesn't back it up.",结论是正确的，但所选证据不足以支撑这一结论。,結論是正確的，但所選證據不足以支撐這一結論。
+case.case02.verdict.wrong.title,結論に誤り,결론 오류,Wrong Conclusion,结论有误,結論有誤
+case.case02.verdict.wrong.text,チェーンは切られていない。泥棒が鍵を持っているだろうか。映像をもう一度確認しよう。,체인은 끊어지지 않았다. 도둑이 열쇠를 가지고 있었을까. 영상을 다시 한번 확인하자.,The chain wasn't cut. Would a thief have the key? Review the footage once more.,链条并没有被剪断，小偷怎么会有钥匙呢？再确认一遍录像吧。,鏈條並沒有被剪斷，小偷怎麼會有鑰匙呢？再確認一遍畫面吧。
+case.case03.title,ゴミ置き場の煙,쓰레기장의 연기,Smoke in the Trash Area,垃圾站的烟雾,垃圾站的煙霧
+case.case03.briefing.0,管理会社からの依頼です。,관리회사의 의뢰입니다.,This is a request from the property management company.,这是来自物业管理公司的委托。,這是來自物業管理公司的委託。
+case.case03.briefing.1,明け方、ゴミ置き場のゴミ袋から煙が上がり、住人が消し止めました。,새벽녘 쓰레기장의 쓰레기봉투에서 연기가 피어올라 입주민이 진화했습니다.,"At dawn, smoke rose from a trash bag in the disposal area before a resident put it out.",凌晨时分，垃圾站的垃圾袋冒出浓烟，所幸被住户及时扑灭。,凌晨時分，垃圾站的垃圾袋冒出濃煙，所幸被住戶及時撲滅。
+case.case03.briefing.2,205号室の住人がよく外でタバコを吸っているため、住人の間で疑いがかかっています。,205호 입주민이 평소 밖에서 담배를 자주 피우기 때문에 입주민들 사이에서 의심을 받고 있습니다.,"Because the resident of Room 205 often smokes outside, suspicion has fallen on him among the neighbors.",由于205室的住户经常在外面抽烟，住户们纷纷怀疑是他干的。,由於205室的住戶經常在外面抽菸，住戶們紛紛懷疑是他幹的。
+case.case03.briefing.3,火元と、その袋を出した人物を防犯カメラで確かめてください。,발화 원인과 그 봉투를 내놓은 인물을 방범 카메라로 확인해 주십시오.,Please check the security footage to identify the fire source and who put that bag out.,请通过监控录像查明起火原因以及丢弃该垃圾袋的人。,請透過監視器畫面查明起火原因以及丟棄該垃圾袋的人。
+case.case03.camera.C6.name,ゴミ置き場,쓰레기장,Trash Area,垃圾站,垃圾站
+case.case03.camera.C7.name,2F 外廊下,2F 복도,2F Corridor,2F 外走廊,2F 外走廊
+case.case03.camera.C1.name,1F エントランス,1F 현관 로비,1F Entrance,1F 入口大厅,1F 入口大廳
+case.case03.clip.01.desc,ベージュのカーディガンの女性が、半透明のゴミ袋を手前左の山に置いていく。,베이지색 카디건을 입은 여성이 반투명 쓰레기봉투를 앞쪽 왼쪽 더미에 놓고 간다.,A woman in a beige cardigan places a translucent trash bag on the front-left pile.,一名穿米色开衫的女子将半透明垃圾袋放在左前方的垃圾堆上。,一名穿米色開襟衫的女子將半透明垃圾袋放在左前方的垃圾堆上。
+case.case03.clip.02.desc,203号室から出てきた女性が、膨らんだモバイルバッテリーを振ってからゴミ袋に入れる。,203호에서 나온 여성이 부풀어 오른 보조배터리를 흔들어 본 뒤 쓰레기봉투에 넣는다.,A woman exiting Room 203 shakes a swollen power bank before dropping it into a trash bag.,从203室走出的女子摇了摇鼓包的充电宝，随后将其扔进垃圾袋。,從203室走出的女子搖了搖膨脹的行動電源，隨後將其扔進垃圾袋。
+case.case03.clip.03.desc,無人のエントランス。,아무도 없는 현관 로비.,An empty entrance lobby.,空无一人的入口大厅。,空無一人的入口大廳。
+case.case03.clip.04.desc,静かなゴミ置き場。,조용한 쓰레기장.,A quiet trash area.,安静的垃圾站。,安靜的垃圾站。
+case.case03.clip.05.desc,無人の外廊下。,아무도 없는 복도.,An empty corridor.,空无一人的外走廊。,空無一人的外走廊。
+case.case03.clip.06.desc,紺色のジャンパーの男がタバコを消し、吸い殻を携帯灰皿に入れてエレベーターへ向かう。,남색 점퍼를 입은 남자가 담배를 끄고 꽁초를 휴대용 재떨이에 넣은 뒤 엘리베이터로 향한다.,"A man in a navy jacket puts out his cigarette, stores the butt in a portable ashtray, and heads to the elevator.",一名穿深蓝色夹克的男子熄灭香烟，将烟头收进便携烟灰缸后朝电梯走去。,一名穿深藍色夾克的男子熄滅香菸，將菸蒂收進隨身菸灰缸後朝電梯走去。
+case.case03.clip.07.desc,暗いゴミ置き場。誰も近づかない。,어두운 쓰레기장. 아무도 가까이 오지 않는다.,A dark trash area. No one approaches.,昏暗的垃圾站，无人靠近。,昏暗的垃圾站，無人靠近。
+case.case03.clip.08.desc,無人の外廊下。,아무도 없는 복도.,An empty corridor.,空无一人的外走廊。,空無一人的外走廊。
+case.case03.clip.09.desc,照明の落ちたエントランス。,조명이 꺼진 현관 로비.,A darkened entrance lobby.,熄了灯的入口大厅。,熄了燈的入口大廳。
+case.case03.clip.10.desc,手前左のゴミ袋の一つから白い煙が上がり、中で小さな火がちらつく。,앞쪽 왼쪽 쓰레기봉투 중 하나에서 흰 연기가 피어오르고 안에서 작은 불꽃이 어른거린다.,"White smoke rises from one of the front-left trash bags, with a small flame flickering inside.",左前方的一个垃圾袋冒出白烟，里面有小火苗闪烁。,左前方的一個垃圾袋冒出白煙，裡面有小火苗閃爍。
+case.case03.clip.11.desc,無人の外廊下。,아무도 없는 복도.,An empty corridor.,空无一人的外走廊。,空無一人的外走廊。
+case.case03.clip.12.desc,照明の落ちたエントランス。,조명이 꺼진 현관 로비.,A darkened entrance lobby.,熄了灯的入口大厅。,熄了燈的入口大廳。
+case.case03.clue.swollen_battery.title,膨らんだバッテリー,부풀어 오른 배터리,Swollen Battery,鼓包的充电宝,膨脹的行動電源
+case.case03.clue.swollen_battery.text,21:00、203号室の女性は膨らんだモバイルバッテリーを燃えるゴミの袋に入れた。,"21:00, 203호 여성은 부풀어 오른 보조배터리를 일반 쓰레기봉투에 넣었다.","At 21:00, the woman from Room 203 put a swollen power bank into a burnable-trash bag.",21:00，203室的女子将鼓包的充电宝扔进了可燃垃圾袋。,21:00，203室的女子將膨脹的行動電源扔進了可燃垃圾袋。
+case.case03.clue.bag_position.title,置かれた袋の位置,봉투를 놓은 위치,Bag Placement,垃圾袋摆放位置,垃圾袋擺放位置
+case.case03.clue.bag_position.text,21:00、同じ女性がその袋をゴミ置き場の手前左の山に置いた。,"21:00, 같은 여성이 그 봉투를 쓰레기장의 앞쪽 왼쪽 더미에 놓았다.","At 21:00, the same woman placed that bag on the front-left pile in the trash area.",21:00，同一名女子将该垃圾袋放在了垃圾站左前方的垃圾堆上。,21:00，同一名女子將該垃圾袋放在了垃圾站左前方的垃圾堆上。
+case.case03.clue.pocket_ashtray.title,携帯灰皿,휴대용 재떨이,Portable Ashtray,便携烟灰缸,隨身菸灰缸
+case.case03.clue.pocket_ashtray.text,23:30、205号室の男はタバコを消し、吸い殻を携帯灰皿にしまった。,"23:30, 205호 남자는 담배를 끄고 꽁초를 휴대용 재떨이에 넣었다.","At 23:30, the man from Room 205 stubbed out his cigarette and put the butt in a portable ashtray.",23:30，205室的男子熄灭香烟，将烟头放进了便携烟灰缸。,23:30，205室的男子熄滅香菸，將菸蒂放進了隨身菸灰缸。
+case.case03.clue.nobody_came.title,誰も来ない深夜,아무도 오지 않은 심야,Empty Late Night,无人靠近的深夜,無人靠近的深夜
+case.case03.clue.nobody_came.text,02:00、ゴミ置き場に近づいた人物はいない。,"02:00, 쓰레기장에 가까이 다가간 인물은 없다.","At 02:00, no one came near the trash disposal area.",02:00，没有任何人靠近垃圾站。,02:00，沒有任何人靠近垃圾站。
+case.case03.clue.fire_spot.title,煙の出た袋,연기가 난 봉투,Smoking Trash Bag,冒烟的垃圾袋,冒煙的垃圾袋
+case.case03.clue.fire_spot.text,03:40、煙は手前左の山の袋の中から上がった。中で小さな火がちらついている。,"03:40, 연기는 앞쪽 왼쪽 더미의 봉투 속에서 피어올랐다. 안에서 작은 불꽃이 어른거린다.","At 03:40, smoke rose from a bag in the front-left pile, with a small flame flickering inside.",03:40，白烟从左前方垃圾堆的袋子里冒出，里面有小火苗在闪烁。,03:40，白煙從左前方垃圾堆的袋子裡冒出，裡面有小火苗在閃爍。
+case.case03.question.what.prompt,煙の原因は？,연기의 원인은 무엇인가?,What caused the smoke?,冒烟的原因是什么？,冒煙的原因是什麼？
+case.case03.question.what.option.cigarette,タバコの吸い殻,담배꽁초,A cigarette butt,未熄灭的烟头,未熄滅的菸蒂
+case.case03.question.what.option.battery,捨てられたモバイルバッテリー,버려진 보조배터리,A discarded power bank,被丢弃的充电宝,被丟棄的行動電源
+case.case03.question.what.option.arson,外部の人間による放火,외부인의 방화,Arson by an outsider,外来人员纵火,外來人員縱火
+case.case03.question.who.prompt,火元の袋を出したのは？,발화 원인이 든 봉투를 버린 사람은?,Who put out the burning bag?,丢弃起火垃圾袋的是谁？,丟棄起火垃圾袋的是誰？
+case.case03.question.who.option.r205,205号室の男性,205호 남성,Man from Room 205,205室的男性,205室的男性
+case.case03.question.who.option.r203,203号室の女性,203호 여성,Woman from Room 203,203室的女性,203室的女性
+case.case03.question.who.option.outsider,マンションの外の人物,맨션 외부 인물,Someone outside the building,公寓外的人员,公寓外的人員
+case.case03.verdict.correct.title,真相解明,진상 규명,Truth Uncovered,真相大白,真相大白
+case.case03.verdict.correct.text,火元は203号室の住人が燃えるゴミに混ぜた、膨らんだモバイルバッテリーだった。悪意はなく、捨て方を知らなかっただけだ。205号室の住人への疑いは晴れ、管理会社は電池の正しい捨て方を掲示した。,"발화 원인은 203호 입주민이 일반 쓰레기에 섞어 버린 부풀어 오른 보조배터리였다. 악의는 없었고 올바른 폐기 방법을 몰랐을 뿐이다. 205호 입주민에 대한 의심은 풀렸고, 관리회사는 배터리 분리배출 안내문을 게시했다.","The fire started from a swollen power bank that the resident of Room 203 threw in with regular trash. There was no malice—she simply didn't know how to dispose of it properly. Suspicion on Room 205 was cleared, and management posted battery disposal guidelines.",起火原因正是203室住户混入可燃垃圾中的鼓包充电宝。她并无恶意，只是不知道正确的丢弃方式。205室住户的嫌疑得以洗清，管理公司也张贴了电池正确回收方式的告示。,起火原因正是203室住戶混入一般垃圾中的膨脹行動電源。她並無惡意，只是不知道正確的丟棄方式。205室住戶的嫌疑得以洗清，管理公司也張貼了電池正確回收方式的公告。
+case.case03.verdict.partial.title,一部正解,일부 정답,Partial Match,部分正确,部分正確
+case.case03.verdict.partial.text,火元がバッテリーだったことは突き止めた。だが、その袋を誰が出したのかがまだはっきりしない。,발화 원인이 배터리였다는 점은 밝혀냈다. 하지만 그 봉투를 누가 내놓았는지가 아직 명확하지 않다.,"You identified the battery as the ignition source, yet who put that bag out remains unclear.",你查明了起火原因是充电宝，但究竟是谁丢出那袋垃圾仍未查清。,你查明了起火原因是行動電源，但究竟是誰丟出那袋垃圾仍未查清。
+case.case03.verdict.partial_evidence.title,証拠不足,증거 부족,Weak Evidence,证据不足,證據不足
+case.case03.verdict.partial_evidence.text,結論は合っている。だが、選んだ証拠ではそれを裏付けられない。,결론은 맞았다. 하지만 선택한 증거로는 이를 뒷받침할 수 없다.,"Your conclusion is right, but the evidence you selected doesn't back it up.",结论是正确的，但所选证据不足以支撑这一结论。,結論是正確的，但所選證據不足以支撐這一結論。
+case.case03.verdict.wrong.title,結論に誤り,결론 오류,Wrong Conclusion,结论有误,結論有誤
+case.case03.verdict.wrong.text,205号室の住人は吸い殻を持ち帰っている。思い込みで人を疑う前に、映像をもう一度確認しよう。,205호 입주민은 담배꽁초를 챙겨 들어갔다. 선입견으로 사람을 의심하기 전에 영상을 다시 한번 확인하자.,"The resident of Room 205 took his cigarette butt with him. Before jumping to conclusions, check the footage again.",205室的住户把烟头随身带走了。凭先入为主的印象怀疑别人之前，再确认一遍录像吧。,205室的住戶把菸蒂隨身帶走了。憑先入為主的印象懷疑別人之前，再確認一遍畫面吧。
+case.case04.title,301号室、再び,"301호, 다시 한번","Room 301, Again",301室，再次出现,301室，再次出現
+case.case04.briefing.0,管理会社からの依頼です。,관리회사의 의뢰입니다.,This is a request from the property management company.,这是来自物业管理公司的委托。,這是來自物業管理公司的委託。
+case.case04.briefing.1,301号室の住人は無事に連絡が取れ、近く部屋に戻る予定です。,301호 입주민은 무사히 연락이 닿아 조만간 방으로 돌아올 예정입니다.,"We have safely reached the resident of Room 301, who plans to return home soon.",301室的住户已平安取得联系，近期便会搬回房间。,301室的住戶已平安取得聯繫，近期便會搬回房間。
+case.case04.briefing.2,ところが最近、あの配達員風の人物をまた見かけたという声があります。,그런데 최근 그 배달원 차림의 인물을 다시 목격했다는 이야기가 들려옵니다.,"However, residents report recently spotting that same courier-like person again.",然而最近却有住户反映，又看到了那名看似快递员的人。,然而最近卻有住戶反映，又看到了那名看似快遞員的人。
+case.case04.briefing.3,住人が戻る前に、その人物が何をしているのかを確かめてください。,입주민이 돌아오기 전에 그 인물이 무엇을 하고 있는지 확인해 주십시오.,"Before the resident returns, please find out what that person is up to.",请在住户回来之前，查明那个人究竟在做什么。,請在住戶回來之前，查明那個人究竟在做什麼。
+case.case04.camera.C1.name,1F エントランス,1F 현관 로비,1F Entrance,1F 入口大厅,1F 入口大廳
+case.case04.camera.C2.name,3F 外廊下,3F 복도,3F Corridor,3F 外走廊,3F 外走廊
+case.case04.camera.C3.name,非常階段 3F-2F,비상계단 3F-2F,Stairs 3F-2F,消防楼梯 3F-2F,逃生梯 3F-2F
+case.case04.clip.01.desc,配達員風の人物が手ぶらで入ってきて、顔を伏せたままエレベーターへ向かう。,배달원 차림의 인물이 빈손으로 들어와 고개를 숙인 채 엘리베이터로 향한다.,The courier-like person enters empty-handed and heads for the elevator with their head down.,看似快递员的人空手走进来，低着头朝电梯走去。,看似快遞員的人空手走進來，低著頭朝電梯走去。
+case.case04.clip.02.desc,無人の3階外廊下。,아무도 없는 3층 복도.,An empty 3rd-floor corridor.,空无一人的3楼外走廊。,空無一人的3樓外走廊。
+case.case04.clip.03.desc,無人の非常階段。,아무도 없는 비상계단.,An empty emergency stairwell.,空无一人的消防楼梯。,空無一人的逃生梯。
+case.case04.clip.04.desc,照明の落ちたエントランス。,조명이 꺼진 현관 로비.,A darkened entrance lobby.,熄了灯的入口大厅。,熄了燈的入口大廳。
+case.case04.clip.05.desc,同じ人物が301号室のドアノブを回し、しゃがんで鍵穴をのぞき込む。,같은 인물이 301호 문손잡이를 돌려 보고 쪼그려 앉아 열쇠 구멍을 들여다본다.,"The same person tries the doorknob of Room 301, then crouches to peer into the keyhole.",同一人拧了拧301室的门把手，随后蹲下身往钥匙孔里窥探。,同一人轉了轉301室的門把，隨後蹲下身往鑰匙孔裡窺探。
+case.case04.clip.06.desc,同じ人物が階段に座り、小さな手帳に何かを書き込む。,같은 인물이 계단에 앉아 작은 수첩에 무언가를 적는다.,The same person sits on the stairs and jots something down in a small notebook.,同一人坐在楼梯上，在小笔记本上写着什么。,同一人坐在樓梯上，在小筆記本上寫著什麼。
+case.case04.clip.07.desc,朝の明るいエントランス。,아침의 밝은 현관 로비.,A bright morning entrance lobby.,清晨明亮的入口大厅。,清晨明亮的入口大廳。
+case.case04.clip.08.desc,管理人が301号室の鍵を新しいものに交換している。,관리인이 301호의 열쇠를 새것으로 교체하고 있다.,The building caretaker is replacing the lock on Room 301 with a new one.,管理员正在为301室更换新门锁。,管理員正在為301室更換新門鎖。
+case.case04.clip.09.desc,朝の非常階段。,아침의 비상계단.,A morning emergency stairwell.,清晨的消防楼梯。,清晨的逃生梯。
+case.case04.clip.10.desc,配達員風の人物が鍵を取り出してパネルに差し込むが、回らずに立ち去る。,배달원 차림의 인물이 열쇠를 꺼내 패널에 꽂지만 돌아가지 않자 자리를 뜬다.,"The courier-like person takes out a key and inserts it into the lock, but leaves when it won't turn.",看似快递员的人掏出钥匙插进锁孔，却拧不动，随即转身离开。,看似快遞員的人掏出鑰匙插進鎖孔，卻轉不動，隨即轉身離開。
+case.case04.clip.11.desc,301号室のドアが閉まった無人の外廊下。,301호 문이 닫혀 있는 아무도 없는 복도.,An empty corridor with Room 301's door closed.,301室房门紧闭、空无一人的外走廊。,301室房門緊閉、空無一人的外走廊。
+case.case04.clip.12.desc,無人の非常階段。照明がちらつく。,아무도 없는 비상계단. 조명이 깜빡인다.,An empty emergency stairwell. The light flickers.,空无一人的消防楼梯，灯光闪烁着。,空無一人的逃生梯，燈光閃爍著。
+case.case04.clue.empty_hands.title,手ぶらの配達員,빈손의 배달원,Empty-Handed Courier,空手的快递员,空手的快遞員
+case.case04.clue.empty_hands.text,22:00、配達員風の人物は荷物を持たずに入ってきて、カメラから顔を隠した。,"22:00, 배달원 차림의 인물은 짐을 들지 않고 들어와 카메라에서 얼굴을 가렸다.","At 22:00, the courier-like person entered with no packages and hid their face from the camera.",22:00，看似快递员的人空手走进公寓，刻意遮挡面部躲避摄像头。,22:00，看似快遞員的人空手走進公寓，刻意遮擋面部躲避監視器。
+case.case04.clue.keyhole.title,鍵穴をのぞく,열쇠 구멍을 들여다봄,Peering in Keyhole,窥探钥匙孔,窺探鑰匙孔
+case.case04.clue.keyhole.text,23:30、その人物は301号室のドアノブを試し、しゃがみ込んで鍵穴を調べた。,"23:30, 그 인물은 301호 문손잡이를 돌려 보고 쪼그려 앉아 열쇠 구멍을 살폈다.","At 23:30, the person tried Room 301's doorknob and crouched down to examine the keyhole.",23:30，那个人试着拧了拧301室的门把手，并蹲下查看了钥匙孔。,23:30，那個人試著轉了轉301室的門把，並蹲下查看了鑰匙孔。
+case.case04.clue.notebook.title,手帳のメモ,수첩 메모,Notebook Notes,笔记本记录,筆記本記錄
+case.case04.clue.notebook.text,23:30、その人物は非常階段に座り、手帳に何かを書き留めていた。,"23:30, 그 인물은 비상계단에 앉아 수첩에 무언가를 받아 적고 있었다.","At 23:30, the person sat on the emergency stairs, jotting something down in a notebook.",23:30，那个人坐在消防楼梯上，正在笔记本里记录着什么。,23:30，那個人坐在逃生梯上，正在筆記本裡記錄著什麼。
+case.case04.clue.lock_changed.title,交換された鍵,교체된 열쇠,Replaced Lock,更换后的门锁,更換後的門鎖
+case.case04.clue.lock_changed.text,翌10:00、管理人が301号室の鍵を新しいものに交換した。,"다음 날 10:00, 관리인이 301호의 열쇠를 새것으로 교체했다.","At 10:00 the next day, the caretaker replaced Room 301's lock with a new one.",次日10:00，管理员将301室的门锁更换成了新锁。,隔天10:00，管理員將301室的門鎖更換成了新鎖。
+case.case04.clue.wrong_key.title,合わない鍵,맞지 않는 열쇠,Key Wouldn't Fit,打不开的钥匙,打不開的鑰匙
+case.case04.clue.wrong_key.text,翌23:50、配達員風の人物が自分の鍵を差し込んだが回らず、立ち去った。,"다음 날 23:50, 배달원 차림의 인물이 자신의 열쇠를 꽂았으나 돌아가지 않자 자리를 떴다.","At 23:50 the next night, the courier-like person inserted a key, but left when it wouldn't turn.",次日23:50，看似快递员的人插入自己的钥匙却拧不动，随后离开。,隔天23:50，看似快遞員的人插入自己的鑰匙卻轉不動，隨即離開。
+case.case04.question.who.prompt,配達員風の人物は何者？,배달원 차림의 인물은 정체가 무엇인가?,Who is the courier-like person?,看似快递员的人究竟是谁？,看似快遞員的人究竟是誰？
+case.case04.question.who.option.real_courier,本物の配達員,진짜 배달원,A real courier,真正的快递员,真正的快遞員
+case.case04.question.who.option.resident,301号室の住人本人,301호 입주민 본인,The resident of Room 301,301室的住户本人,301室的住戶本人
+case.case04.question.who.option.stalker,住人に付きまとう人物,입주민을 스토킹하는 인물,Someone stalking the resident,纠缠跟踪住户的人,糾纏跟蹤住戶的人
+case.case04.question.plan.prompt,その人物は何をしようとしていた？,그 인물은 무엇을 하려 했는가?,What was that person trying to do?,那个人企图做什么？,那個人企圖做什麼？
+case.case04.question.plan.option.deliver,荷物を届けに来た,짐을 배달하러 왔다,Deliver a package,来送快递包裹,來送快遞包裹
+case.case04.question.plan.option.copy_key,合鍵で部屋に入ろうとした,복제 열쇠로 방에 들어가려 했다,Enter with a duplicate key,企图用配好的钥匙潜入房间,企圖用配好的鑰匙潛入房間
+case.case04.question.plan.option.wrong_room,部屋を間違えていた,방을 잘못 찾았다,Went to the wrong room,找错了房间,找錯了房間
+case.case04.verdict.correct.title,真相解明,진상 규명,Truth Uncovered,真相大白,真相大白
+case.case04.verdict.correct.text,配達員を装っていたのは、301号室の住人に付きまとう人物だった。鍵穴を調べて合鍵を作ったが、管理人が鍵を交換していたため部屋には入れなかった。映像は警察に提出され、住人は安心して部屋に戻った。,"배달원으로 위장한 자는 301호 입주민을 스토킹하던 인물이었다. 열쇠 구멍을 살펴 복제 열쇠를 만들었지만, 관리인이 열쇠를 교체한 덕분에 방에는 들어가지 못했다. 영상은 경찰에 제출되었고 입주민은 안심하고 방으로 돌아왔다.","The person posing as a courier was stalking the resident of Room 301. They examined the keyhole to make a duplicate key, but couldn't get in because the caretaker had changed the lock. The footage was handed over to the police, and the resident safely returned home.",伪装成快递员的正是跟踪纠缠301室住户的人。他通过窥探钥匙孔配制了钥匙，但因管理员提前更换了门锁而未能进入房间。录像已移交警方，住户也安心回到了家中。,偽裝成快遞員的正是跟蹤糾纏301室住戶的人。他透過窺探鑰匙孔配製了鑰匙，但因管理員提前更換了門鎖而未能進入房間。畫面已移交警方，住戶也安心回到了家中。
+case.case04.verdict.partial.title,一部正解,일부 정답,Partial Match,部分正确,部分正確
+case.case04.verdict.partial.text,人物の正体には迫った。だが、その人物が何をしようとしていたのかを見落としている。,인물의 정체에는 다가섰다. 하지만 그 인물이 무엇을 하려 했는지를 놓치고 있다.,"You uncovered who the person is, yet you're missing what they were trying to do.",你查明了那人的身份，但仍遗漏了他企图实施的行为。,你查明了那人的身分，但仍遺漏了他企圖實施的行為。
+case.case04.verdict.partial_evidence.title,証拠不足,증거 부족,Weak Evidence,证据不足,證據不足
+case.case04.verdict.partial_evidence.text,結論は合っている。だが、選んだ証拠ではそれを裏付けられない。,결론은 맞았다. 하지만 선택한 증거로는 이를 뒷받침할 수 없다.,"Your conclusion is right, but the evidence you selected doesn't back it up.",结论是正确的，但所选证据不足以支撑这一结论。,結論是正確的，但所選證據不足以支撐這一結論。
+case.case04.verdict.wrong.title,結論に誤り,결론 오류,Wrong Conclusion,结论有误,結論有誤
+case.case04.verdict.wrong.text,荷物を持たない配達員がいるだろうか。映像をもう一度確認しよう。,짐을 들지 않은 배달원이 있을까. 영상을 다시 한번 확인하자.,Would a courier arrive with no packages? Review the footage once more.,哪有不带包裹的快递员呢？再确认一遍录像吧。,哪有不帶包裹的快遞員呢？再確認一遍畫面吧。

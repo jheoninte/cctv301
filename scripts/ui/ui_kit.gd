@@ -19,13 +19,33 @@ static var _mono_font: Font
 static var _story_font: Font
 
 
-## Bundled Japanese UI font (Noto Sans JP, OFL). Null if the file is missing.
+## Korean / Chinese fonts (tools/subset_l10n_fonts.py), used first when the
+## game runs in that language; Japanese fonts stay as the fallback.
+const LANG_UI := {
+	"ko": "res://assets/fonts/NotoSansKR-Subset.ttf",
+	"zh_CN": "res://assets/fonts/NotoSansSC-Subset.ttf",
+	"zh_TW": "res://assets/fonts/NotoSansTC-Subset.ttf",
+}
+const LANG_STORY := {
+	"ko": "res://assets/fonts/NotoSerifKR-Subset.ttf",
+	"zh_CN": "res://assets/fonts/NotoSerifSC-Subset.ttf",
+	"zh_TW": "res://assets/fonts/NotoSerifTC-Subset.ttf",
+}
+
+
+## Bundled UI font: Noto Sans JP (OFL), or Noto Sans KR/SC/TC first for those
+## languages with Noto Sans JP behind it. Null if the file is missing.
 static func ui_font() -> Font:
 	if _ui_font == null and ResourceLoader.exists(FONT_PATH):
 		var v := FontVariation.new()
 		v.base_font = load(FONT_PATH)
 		v.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 500}
 		_ui_font = v
+		var lang_path: String = LANG_UI.get(L10n.current(), "")
+		if lang_path != "" and ResourceLoader.exists(lang_path):
+			var f: FontFile = load(lang_path).duplicate()
+			f.fallbacks = [v]
+			_ui_font = f
 	return _ui_font
 
 
@@ -41,16 +61,33 @@ static func mono_font() -> Font:
 	return _mono_font
 
 
-## Mincho font for story text (prologue, briefing, verdicts), falling back to
+## Mincho font for story text (prologue, briefing, verdicts; Noto Serif for
+## Korean / Chinese), falling back to
 ## the UI font for any character missing from the subset.
 static func story_font() -> Font:
-	if _story_font == null and ResourceLoader.exists(STORY_PATH):
-		var f: FontFile = load(STORY_PATH).duplicate()
+	var path: String = LANG_STORY.get(L10n.current(), STORY_PATH)
+	if _story_font == null and ResourceLoader.exists(path):
+		var f: FontFile = load(path).duplicate()
 		var ui := ui_font()
 		if ui:
 			f.fallbacks = [ui]
 		_story_font = f
 	return _story_font
+
+
+## Shrinks a single-line label's font (down to min_size) whenever its text is
+## wider than the label, e.g. a long English case title in a narrow header.
+static func fit_width(l: Label, min_size: int = 20) -> void:
+	var base := l.get_theme_font_size("font_size")
+	l.clip_text = true
+	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	var fit := func():
+		var font := l.get_theme_font("font")
+		var size := base
+		while size > min_size and font.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > l.size.x:
+			size -= 1
+		l.add_theme_font_size_override("font_size", size)
+	l.resized.connect(fit)
 
 
 ## Label in the story font.

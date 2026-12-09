@@ -66,9 +66,9 @@ func _title_card(c: CaseData) -> void:
 			card.queue_free())
 
 
-## "2026/12/06" -> "2026年12月6日"
+## "2026/12/06" -> "2026年12月6日" (format from fmt.briefing_date)
 static func _date_ja(date: String) -> String:
 	var p := date.split("/")
 	if p.size() != 3:
 		return date
-	return "%s年%d月%d日" % [p[0], int(p[1]), int(p[2])]
+	return L10n.t("fmt.briefing_date", "%s年%d月%d日") % [p[0], int(p[1]), int(p[2])]

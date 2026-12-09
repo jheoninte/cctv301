@@ -27,6 +27,7 @@ static func load_from_file(path: String) -> CaseData:
 	if typeof(parsed) != TYPE_DICTIONARY:
 		data.load_errors.append("case file is not a JSON object: %s" % path)
 		return data
+	L10n.localize_case(parsed)
 	data._apply(parsed)
 	data.load_errors.append_array(data.validate())
 	return data
