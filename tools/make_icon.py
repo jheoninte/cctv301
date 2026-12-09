@@ -72,7 +72,13 @@ def icon(size=1024):
 def main():
     out = ROOT / "assets" / "icon"
     out.mkdir(parents=True, exist_ok=True)
-    big = icon(1024)
+    # Use the designed artwork when present (art/icon_source.png),
+    # otherwise draw the placeholder icon.
+    src = ROOT / "art" / "icon_source.png"
+    if src.exists():
+        big = Image.open(src).convert("RGB").resize((1024, 1024), Image.LANCZOS)
+    else:
+        big = icon(1024)
     big.save(out / "icon_1024.png")
     big.resize((192, 192), Image.LANCZOS).save(ROOT / "icon.png")
     # splash: icon centered on the game background, portrait
