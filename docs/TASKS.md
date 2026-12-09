@@ -10,7 +10,7 @@
 
 - [x] T01 일본어 폰트 번들 — 완료 (Claude). Noto Sans JP 서브셋(`tools/subset_font.py`) + 타임스탬프용 JetBrains Mono
   Noto Sans JP(OFL)를 `assets/fonts/`에 넣고 `UiKit.make_theme()`에서 기본 폰트로 지정. 지금은 OS 폰트 폴백에 의존해 기기마다 글꼴이 다르다. 숫자/영문 고정폭 폰트(예: JetBrains Mono, OFL)를 타임스탬프 오버레이에 쓰면 CCTV 느낌이 산다. 라이선스 파일도 같이 넣는다.
-- [ ] T02 Android 내보내기 — 진행 중. 절차는 [ANDROID.md](ANDROID.md), 실기기 확인은 jun
+- [x] T02 Android 내보내기 — 완료. 절차는 [ANDROID.md](ANDROID.md). 2026-12-09 jun 실기기에서 설치·영상 재생·일본어 표시 확인
   `export_presets.cfg`는 기기별 경로가 들어가서 git 제외 중. 대신 설정 절차를 `docs/ANDROID.md`에 정리하고, 실기기에서 .ogv 재생과 시크(seek)가 되는지 확인.
 - [x] T03 마크 피드백 — 완료 (Claude). 플래시 테두리 + 토스트 색. 효과음은 T08
   "異常をマーク"를 누르면 영상 위에 짧은 플래시/테두리 + 효과음. 발견 시와 실패 시 다르게. `investigation_screen.gd`의 `_on_mark()`.
