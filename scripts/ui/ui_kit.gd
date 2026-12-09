@@ -7,7 +7,7 @@ const PANEL := Color("171c1f")
 const PANEL_LIGHT := Color("222a2e")
 const TEXT := Color("e6ece8")
 const TEXT_DIM := Color("8a9a94")
-const ACCENT := Color("6fd39a")  # CCTV green
+const ACCENT := Color("5fd8e6")  # monitor cyan (was CCTV green)
 const ALERT := Color("e0453a")  # REC red
 const HINT := Color("f0c24b")
 const FONT_PATH := "res://assets/fonts/NotoSansJP-Subset.ttf"
@@ -67,17 +67,23 @@ static func make_theme() -> Theme:
 	if ui_font():
 		th.default_font = ui_font()
 	th.set_color("font_color", "Label", TEXT)
-	th.set_color("font_color", "Button", TEXT)
-	th.set_stylebox("normal", "Button", box(PANEL_LIGHT, 10, 14))
-	th.set_stylebox("hover", "Button", box(PANEL_LIGHT.lightened(0.08), 10, 14))
-	th.set_stylebox("pressed", "Button", box(ACCENT.darkened(0.55), 10, 14))
-	th.set_stylebox("disabled", "Button", box(PANEL, 10, 14))
-	th.set_stylebox("focus", "Button", StyleBoxEmpty.new())
-	th.set_stylebox("normal", "OptionButton", box(PANEL_LIGHT, 10, 14))
-	th.set_stylebox("hover", "OptionButton", box(PANEL_LIGHT.lightened(0.08), 10, 14))
-	th.set_stylebox("pressed", "OptionButton", box(PANEL_LIGHT, 10, 14))
-	th.set_stylebox("focus", "OptionButton", StyleBoxEmpty.new())
-	th.set_stylebox("panel", "PanelContainer", box(PANEL, 12, 16))
+	th.set_color("font_color", "Button", ConsoleStyle.TEXT)
+	th.set_color("font_hover_color", "Button", ConsoleStyle.TEXT)
+	th.set_color("font_pressed_color", "Button", ConsoleStyle.TEXT)
+	th.set_color("font_disabled_color", "Button", Color(ConsoleStyle.TEXT_DIM, 0.6))
+	var normal := ConsoleStyle.panel(ConsoleStyle.EDGE, 0.0, ConsoleStyle.PANEL_HI, 6, 14)
+	var hover := ConsoleStyle.panel(ConsoleStyle.CYAN_DIM, 0.0, ConsoleStyle.PANEL_HI.lightened(0.06), 6, 14)
+	var down := ConsoleStyle.panel(ConsoleStyle.CYAN, 0.4, Color(0.07, 0.24, 0.27, 0.95), 6, 14)
+	var dis := ConsoleStyle.panel(Color(ConsoleStyle.EDGE, 0.4), 0.0, Color(ConsoleStyle.PANEL, 0.5), 6, 14)
+	for t in ["Button", "OptionButton"]:
+		th.set_stylebox("normal", t, normal)
+		th.set_stylebox("hover", t, hover)
+		th.set_stylebox("pressed", t, down if t == "Button" else normal)
+		th.set_stylebox("hover_pressed", t, down if t == "Button" else hover)
+		th.set_stylebox("disabled", t, dis)
+		th.set_stylebox("focus", t, StyleBoxEmpty.new())
+	th.set_color("font_color", "OptionButton", ConsoleStyle.TEXT)
+	th.set_stylebox("panel", "PanelContainer", ConsoleStyle.panel(ConsoleStyle.EDGE, 0.0, ConsoleStyle.PANEL, 8, 16))
 	return th
 
 

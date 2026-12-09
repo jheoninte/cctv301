@@ -62,6 +62,7 @@ func _ready() -> void:
 	back.pressed.connect(func(): navigate.emit("investigation"))
 	row.add_child(back)
 	_submit = UiKit.button(UiText.t("submit"))
+	ConsoleStyle.primary(_submit, "report")
 	_submit.name = "SubmitButton"
 	_submit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_submit.pressed.connect(_on_submit)

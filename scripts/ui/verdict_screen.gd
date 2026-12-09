@@ -42,9 +42,11 @@ func _ready() -> void:
 		var closed := UiKit.story_label("%s　%s" % [UiText.t("case_closed"), UiText.t("rank") % rank], 32, UiKit.ACCENT)
 		v.add_child(closed)
 		next_button = UiKit.button(UiText.t("to_cases"), 100)
+		ConsoleStyle.primary(next_button, "folder")
 		next_button.pressed.connect(func(): navigate.emit("cases"))
 	else:
 		next_button = UiKit.button(UiText.t("reinvestigate"), 100)
+		ConsoleStyle.primary(next_button, "search")
 		next_button.pressed.connect(func(): navigate.emit("investigation"))
 	next_button.name = "NextButton"
 	v.add_child(next_button)

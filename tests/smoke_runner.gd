@@ -29,6 +29,9 @@ func _frames(n: int = 2) -> void:
 func _shot(shot_name: String) -> void:
 	if shots_dir == "" or DisplayServer.get_name() == "headless":
 		return
+	# Let the screen-change veil clear so the shot shows the screen itself.
+	while main._dark != null and main._dark.modulate.a > 0.02:
+		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	DirAccess.make_dir_recursive_absolute(shots_dir)
 	get_viewport().get_texture().get_image().save_png(shots_dir.path_join(shot_name + ".png"))

@@ -47,6 +47,7 @@ func _ready() -> void:
 	v.add_child(s)
 	v.add_child(UiKit.spacer())
 	var start := UiKit.button(UiText.t("start"), 100)
+	ConsoleStyle.primary(start, "search")
 	start.name = "StartButton"
 	start.pressed.connect(_on_start)
 	v.add_child(start)

@@ -16,6 +16,7 @@ func _ready() -> void:
 	v.add_child(panel)
 	v.add_child(UiKit.spacer())
 	var go_btn := UiKit.button(UiText.t("go_footage"), 100)
+	ConsoleStyle.primary(go_btn, "camera")
 	go_btn.name = "GoButton"
 	go_btn.pressed.connect(func(): navigate.emit("investigation"))
 	v.add_child(go_btn)
