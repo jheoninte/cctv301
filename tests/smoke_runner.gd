@@ -112,6 +112,12 @@ func _run() -> void:
 	await get_tree().create_timer(0.5).timeout
 	if inv.player.get_time() <= 0.0:
 		return _fail("placeholder clip does not play")
+	# Pausing, then switching clip, must not leave the new clip frozen.
+	inv.player.pause()
+	inv.select("C2", 1)
+	await get_tree().create_timer(0.6).timeout
+	if inv.player.get_time() <= 0.05:
+		return _fail("clip frozen after pause + switch")
 
 	# Guided tutorial: watch -> pauses on the clue -> mark -> camera -> slot -> report.
 	inv.select("C1", 0)

@@ -113,6 +113,7 @@ func set_clip(clip: Dictionary, camera: Dictionary, slot_time: String, date: Str
 	_use_video = false
 	_video.stop()
 	_video.stream = null
+	_video.paused = false  # play() does not clear a pause left over from the previous clip
 	if video_path != "":
 		var stream: VideoStream = load(video_path)
 		if stream:
