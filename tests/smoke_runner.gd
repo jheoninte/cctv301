@@ -41,8 +41,29 @@ func _run() -> void:
 		return _fail("does not start on title")
 	main.current._on_start()
 	await _frames()
+	if main.current_name != "cases":
+		return _fail("start did not open the case list")
+	await _shot("1b_cases")
+	# Case pack: locked until bought; debug builds unlock without a store.
+	Store.debug_reset()
+	await _frames()
+	if Store.is_owned("casepack1"):
+		return _fail("case pack owned after reset")
+	if main.current.find_child("Buy_casepack1", true, false) == null:
+		return _fail("no buy button for the case pack")
+	var locked: Button = main.current.find_child("Case_case02", true, false)
+	if locked == null or not locked.disabled:
+		return _fail("pack case not locked")
+	main.current.buy("casepack1")
+	await _frames(3)
+	if not Store.is_owned("casepack1") or main.current.find_child("Buy_casepack1", true, false) != null:
+		return _fail("debug purchase did not unlock the pack")
+	Store.debug_reset()
+	await _frames()
+	main.current.open_case("case01")
+	await _frames()
 	if main.current_name != "briefing":
-		return _fail("start did not open briefing")
+		return _fail("case01 did not open briefing")
 	await _shot("2_briefing")
 	main.go("investigation")
 	await _frames(3)

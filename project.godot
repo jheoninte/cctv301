@@ -19,6 +19,7 @@ boot_splash/fullsize=false
 GameState="*res://scripts/autoload/game_state.gd"
 Settings="*res://scripts/autoload/settings.gd"
 Sfx="*res://scripts/autoload/sfx.gd"
+Store="*res://scripts/autoload/store.gd"
 
 [display]
 

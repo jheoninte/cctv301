@@ -28,5 +28,4 @@ func _ready() -> void:
 
 
 func _on_start() -> void:
-	if GameState.start_case():
-		navigate.emit("briefing")
+	navigate.emit("cases")

@@ -8,6 +8,7 @@ signal hints_changed
 const DEFAULT_CASE := "res://data/cases/case01/case.json"
 
 var case_data: CaseData
+var case_id := ""
 var found_clues: Array[String] = []
 var found_at: Dictionary = {}  # clue id -> seconds into its clip where it was marked
 var viewed_clips: Dictionary = {}  # clip id -> true
@@ -21,6 +22,7 @@ var debug_captions := false
 
 func start_case(path: String = DEFAULT_CASE) -> bool:
 	case_data = CaseData.load_from_file(path)
+	case_id = case_data.id
 	found_clues.clear()
 	found_at.clear()
 	viewed_clips.clear()
