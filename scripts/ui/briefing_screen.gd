@@ -4,7 +4,7 @@ extends ScreenBase
 func _ready() -> void:
 	var c := GameState.case_data
 	var v := UiKit.vbox(20)
-	add_child(UiKit.margin(v, 40))
+	add_child(UiKit.screen_margin(v, 40))
 	v.add_child(UiKit.label(str(c.raw.get("subtitle", "")), 24, UiKit.ACCENT))
 	v.add_child(UiKit.story_label(c.title, 48))
 	v.add_child(UiKit.label(UiText.t("briefing_header"), 24, UiKit.TEXT_DIM))

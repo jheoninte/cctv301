@@ -40,7 +40,7 @@ func _ready() -> void:
 	Bgm.play("investigation")
 	var c := GameState.case_data
 	var root := UiKit.vbox(14)
-	add_child(UiKit.margin(root, 20))
+	add_child(UiKit.screen_margin(root, 20))
 
 	# Header: case number + title, evidence count, report
 	var header := HBoxContainer.new()

@@ -191,6 +191,41 @@ static func click(from: Node) -> void:
 		haptics.play("tap")
 
 
+## Insets (in viewport units) that keep content clear of the notch / Dynamic
+## Island and the home indicator. `-- --safe-top=N --safe-bottom=N` fakes them
+## on desktop for screenshots.
+static func safe_insets() -> Vector2:
+	var top := 0.0
+	var bottom := 0.0
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--safe-top="):
+			top = float(a.trim_prefix("--safe-top="))
+		elif a.begins_with("--safe-bottom="):
+			bottom = float(a.trim_prefix("--safe-bottom="))
+	if top > 0.0 or bottom > 0.0:
+		return Vector2(top, bottom)
+	if not OS.has_feature("mobile"):
+		return Vector2.ZERO
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null:
+		return Vector2.ZERO
+	var win := Vector2(DisplayServer.window_get_size())
+	var safe := DisplayServer.get_display_safe_area()
+	if win.y <= 0.0 or safe.size.y <= 0:
+		return Vector2.ZERO
+	var k := tree.root.get_visible_rect().size.y / win.y
+	return Vector2(maxf(safe.position.y, 0.0) * k, maxf(win.y - safe.end.y, 0.0) * k)
+
+
+## Full-screen root margin for a screen: `pad` on every side plus the safe-area insets.
+static func screen_margin(child: Control, pad: int = 28) -> MarginContainer:
+	var m := margin(child, pad)
+	var ins := safe_insets()
+	m.add_theme_constant_override("margin_top", pad + int(ins.x))
+	m.add_theme_constant_override("margin_bottom", pad + int(ins.y))
+	return m
+
+
 static func margin(child: Control, pad: int = 28) -> MarginContainer:
 	var m := MarginContainer.new()
 	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

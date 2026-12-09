@@ -34,7 +34,7 @@ func _ready() -> void:
 	_header = UiKit.label(UiText.t("pro_terminal"), 20, UiKit.ACCENT.darkened(0.2), false)
 	if UiKit.mono_font():
 		_header.add_theme_font_override("font", UiKit.mono_font())
-	_header.position = Vector2(28, 96)
+	_header.position = Vector2(28, maxf(96.0, UiKit.safe_insets().x + 16.0))
 	_header.modulate.a = 0.0
 	add_child(_header)
 
@@ -70,7 +70,7 @@ func _ready() -> void:
 	skip_button.name = "SkipButton"
 	skip_button.add_theme_font_size_override("font_size", 22)
 	skip_button.add_theme_color_override("font_color", UiKit.TEXT_DIM)
-	skip_button.position = Vector2(500, 24)
+	skip_button.position = Vector2(500, 24 + UiKit.safe_insets().x)
 	skip_button.size = Vector2(196, 60)
 	skip_button.pressed.connect(skip)
 	add_child(skip_button)

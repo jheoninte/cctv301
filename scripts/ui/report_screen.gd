@@ -10,7 +10,7 @@ func _ready() -> void:
 	Bgm.play("report")
 	var c := GameState.case_data
 	var outer := UiKit.vbox(18)
-	add_child(UiKit.margin(outer, 32))
+	add_child(UiKit.screen_margin(outer, 32))
 	outer.add_child(UiKit.story_label(UiText.t("report_header"), 40, UiKit.ACCENT))
 
 	var scroll := ScrollContainer.new()

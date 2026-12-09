@@ -25,7 +25,7 @@ func _ready() -> void:
 	Haptics.play("correct" if solved else "wrong")
 
 	var v := UiKit.vbox(24)
-	add_child(UiKit.margin(v, 44))
+	add_child(UiKit.screen_margin(v, 44))
 	v.add_child(UiKit.label(UiText.t("attempts") % GameState.attempts, 24, UiKit.TEXT_DIM))
 	v.add_child(UiKit.story_label(str(r.get("title", "")), 56, UiKit.ACCENT if solved else UiKit.HINT))
 	var panel := PanelContainer.new()
@@ -82,14 +82,15 @@ func _play_recap() -> void:
 	add_child(_recap)
 
 	var head := UiKit.story_label(UiText.t("truth"), 44, UiKit.ACCENT, false)
-	head.position = Vector2(48, 90)
+	var top := maxf(0.0, UiKit.safe_insets().x - 50.0)
+	head.position = Vector2(48, 90 + top)
 	_recap.add_child(head)
 	var hint := UiKit.label(UiText.t("tap_skip"), 20, UiKit.TEXT_DIM, false)
 	hint.position = Vector2(48, 1210)
 	_recap.add_child(hint)
 
 	var ids := recap_clues()
-	var y := 180.0
+	var y := 180.0 + top
 	for i in ids.size():
 		if _recap_done:
 			return
