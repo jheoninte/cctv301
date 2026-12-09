@@ -1,8 +1,9 @@
 extends Control
 ## Root scene: owns the theme and swaps full-screen pages.
-## Flow: title -> cases -> briefing -> investigation <-> report -> verdict -> (investigation | title)
+## Flow: (first launch: prologue -> briefing) title -> cases -> briefing -> investigation <-> report -> verdict -> (investigation | title)
 
 const SCREENS := {
+	"prologue": preload("res://scripts/ui/prologue_screen.gd"),
 	"title": preload("res://scripts/ui/title_screen.gd"),
 	"cases": preload("res://scripts/ui/case_select_screen.gd"),
 	"briefing": preload("res://scripts/ui/briefing_screen.gd"),
@@ -21,7 +22,7 @@ func _ready() -> void:
 	bg.color = UiKit.BG
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
-	go("title")
+	go("title" if Settings.prologue_seen else "prologue")
 	if "--smoke" in OS.get_cmdline_user_args():
 		add_child(preload("res://tests/smoke_runner.gd").new())
 

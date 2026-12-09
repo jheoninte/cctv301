@@ -130,6 +130,11 @@ func set_clip(clip: Dictionary, camera: Dictionary, slot_time: String, date: Str
 	_update_overlay()
 
 
+## Silence the footage's own sound (title screen loops under music).
+func set_muted(muted: bool) -> void:
+	_video.volume_db = -80.0 if muted else 0.0
+
+
 func play() -> void:
 	if _position >= _length - 0.01:
 		seek(0.0)

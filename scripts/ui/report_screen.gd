@@ -7,6 +7,7 @@ var _submit: Button
 
 
 func _ready() -> void:
+	Bgm.play("report")
 	var c := GameState.case_data
 	var outer := UiKit.vbox(18)
 	add_child(UiKit.margin(outer, 32))

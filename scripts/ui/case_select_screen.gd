@@ -6,6 +6,7 @@ var _status: Label
 
 
 func _ready() -> void:
+	Bgm.play("title")
 	var v := UiKit.vbox(18)
 	add_child(UiKit.margin(v, 36))
 	var top := HBoxContainer.new()

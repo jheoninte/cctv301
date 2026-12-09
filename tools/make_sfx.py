@@ -71,6 +71,19 @@ def main():
     # Report submitted / verdict
     save("verdict_correct", tone(523, 0.12, 0.45) + tone(659, 0.12, 0.45) + tone(784, 0.12, 0.45) + tone(1047, 0.45, 0.5, release=0.35))
     save("verdict_wrong", tone(392, 0.18, 0.45, "tri") + silence(0.03) + tone(311, 0.45, 0.45, "tri", release=0.3))
+    # Prologue: monitor turning on / signal lost (crackly static that fades)
+    st = tone(0, 0.7, 0.45, "noise", 0.003, 0.4)
+    crackle = [x * (1.0 if random.random() < 0.08 else 0.25) for x in st]
+    save("static", mix(crackle, tone(60, 0.7, 0.18, "square", 0.003, 0.4)))
+    # Typewriter-like tick for text appearing
+    save("type", mix(tone(2600, 0.018, 0.22, "tri", 0.0005, 0.015), tone(0, 0.012, 0.08, "noise", 0.0005, 0.01)))
+    # Stinger when the figure looks at the camera: low hit + dissonant high cluster
+    hit = mix(tone(55, 1.6, 0.6, "sine", 0.002, 1.4), tone(0, 0.25, 0.3, "noise", 0.001, 0.2))
+    cluster = mix(tone(1480, 1.6, 0.10, "sine", 0.05, 1.2), tone(1568, 1.6, 0.10, "sine", 0.05, 1.2), tone(2217, 1.6, 0.06, "tri", 0.05, 1.2))
+    save("stinger", mix(hit, cluster))
+    # Heartbeat-like low thump (two beats)
+    beat = tone(48, 0.16, 0.7, "sine", 0.002, 0.12)
+    save("thump", beat + silence(0.12) + [x * 0.7 for x in beat])
     print("wrote", sorted(p.name for p in OUT.glob("*.wav")))
 
 

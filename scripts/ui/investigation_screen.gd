@@ -27,6 +27,7 @@ const SCRUB_INTERVAL_MS := 90  # seek at most ~11 times/s while dragging
 
 
 func _ready() -> void:
+	Bgm.play("investigation")
 	var c := GameState.case_data
 	var root := UiKit.vbox(14)
 	add_child(UiKit.margin(root, 20))

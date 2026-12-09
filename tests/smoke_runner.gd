@@ -36,9 +36,36 @@ func _shot(shot_name: String) -> void:
 
 func _run() -> void:
 	await _frames()
+	var first: String = main.current_name
+	if first != ("title" if Settings.prologue_seen else "prologue"):
+		return _fail("wrong first screen: " + first)
+	# Prologue: plays on its own, can be skipped, and opens Case 1.
+	main.go("prologue")
+	await _frames()
+	var pro = main.current
+	if pro.find_child("SkipButton", true, false) == null:
+		return _fail("prologue has no skip button")
+	if shots_dir != "" and DisplayServer.get_name() != "headless":
+		await get_tree().create_timer(9.0).timeout
+		await _shot("0a_prologue_courier")
+		await get_tree().create_timer(7.9).timeout
+		await _shot("0b_prologue_look")
+	pro.skip()
+	await _frames()
+	if not pro.start_button.visible or not Settings.prologue_seen:
+		return _fail("skip did not reach the final card")
+	await get_tree().create_timer(2.5).timeout
+	await _shot("0c_prologue_end")
+	pro._on_start_case()
+	await _frames()
+	if main.current_name != "briefing" or GameState.case_id != "case01":
+		return _fail("prologue did not open case01 briefing")
+	main.go("title")
+	await _frames(3)
+	await get_tree().create_timer(0.6).timeout
 	await _shot("1_title")
 	if main.current_name != "title":
-		return _fail("does not start on title")
+		return _fail("title did not open")
 	main.current._on_start()
 	await _frames()
 	if main.current_name != "cases":
