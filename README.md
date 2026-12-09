@@ -2,14 +2,14 @@
 
 고정 CCTV 영상을 돌려 보며 이상 징후를 찾고, 증거를 붙여 보고서를 제출하는 세로형 모바일 수사 게임. 첫 시장은 일본이라 게임 UI와 케이스 텍스트는 일본어다. 개발 문서는 한국어로 쓴다.
 
-- 엔진: Godot 4.4 이상 (4.4.1에서 테스트)
+- 엔진: Godot 4.7 이상 (4.7.2에서 테스트). 4.4는 Theora 영상 시크가 안 돼서 쓰지 않는다
 - 화면: 720×1280 세로, `canvas_items` 스트레치
 - 영상: Google Veo로 생성 → `tools/cctv_filter.py`로 CCTV 필터 + Ogg Theora(.ogv) 변환
 - 기획서: [CCTV 301호 게임 기획서 v0.1](https://claude.ai/artifact/LakmQahur8iQVhgVzYtH47), [Case 1 샷 리스트와 프롬프트](https://claude.ai/artifact/EJEM6kakCYNWxZrYyWheAZ)
 
 ## 바로 실행
 
-1. Godot 4.4+로 이 폴더의 `project.godot`를 연다.
+1. Godot 4.7+로 이 폴더의 `project.godot`를 연다.
 2. F5. 영상이 없으면 각 클립 자리에 "仮映像" 플레이스홀더(장면 설명 + 8초 타이머)가 나온다.
 
 실제 영상 재생 경로를 미리 보려면 (ffmpeg 필요):
