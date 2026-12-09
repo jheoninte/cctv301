@@ -59,6 +59,9 @@ func _run() -> void:
 		for s in c.slots.size():
 			inv.select(str(cam["id"]), s)
 			await _frames(1)
+			var anomalies: Array = inv.current_clip().get("anomalies", [])
+			if not anomalies.is_empty():
+				inv.player.seek(float(anomalies[0].get("start", 0.0)) + 0.1)
 			inv._on_mark()
 	var expected := c.clues.size()
 	if GameState.found_clues.size() != expected:
