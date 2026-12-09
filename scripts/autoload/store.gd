@@ -95,6 +95,7 @@ func buy(id: String) -> void:
 
 
 func restore() -> void:
+	Analytics.log_event("purchase_restore")
 	if _iap:
 		_iap.restore_purchases()
 
@@ -140,6 +141,7 @@ func _handle_event(e: Dictionary) -> void:
 				return  # purchasing / deferred (Ask to Buy): wait for the final event
 			if result == "ok" and id != "":
 				_grant(id)
+				Analytics.log_event("purchase_success", {"product": id})
 				purchase_finished.emit(id, true, "")
 			else:
 				purchase_finished.emit(id, false, str(e.get("error", result)))

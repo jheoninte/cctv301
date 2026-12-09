@@ -28,3 +28,6 @@ __pycache__/
 addons/admob/ios/bin/
 addons/admob/android/bin/
 addons/admob/downloads/
+
+# Firebase config (from the Firebase console; keep out of the public repo)
+GoogleService-Info.plist

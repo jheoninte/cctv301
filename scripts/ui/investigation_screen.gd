@@ -684,6 +684,7 @@ func _on_hint_go() -> void:
 	var clue_id := GameState.next_hint_clue()
 	if clue_id == "":
 		return
+	Analytics.log_event("hint_requested", {"case_id": GameState.case_id})
 	player.pause()
 	_refresh_play_button()
 	Ads.show_rewarded(_on_hint_ad.bind(clue_id))
@@ -692,6 +693,9 @@ func _on_hint_go() -> void:
 func _on_hint_ad(result: String, clue_id: String) -> void:
 	if not is_inside_tree():
 		return
+	Analytics.log_event("hint_" + ("rewarded" if result == "rewarded" else
+		"ad_skipped" if result == "skipped" else "ad_unavailable"),
+		{"case_id": GameState.case_id, "clue_id": clue_id})
 	if result == "rewarded":
 		give_hint(clue_id)
 	elif result == "skipped":

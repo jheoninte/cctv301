@@ -18,6 +18,7 @@ var _red: ColorRect
 var _header: Label
 var _tap_hint: Label
 var _done := false
+var _skipped := false
 var _typing := 0.0  # characters per second while typing; 0 = idle
 var _type_acc := 0.0
 var _last_tick := 0
@@ -210,6 +211,8 @@ func skip() -> void:
 	if _done:
 		return
 	Sfx.play("click")
+	Analytics.log_event("prologue_skip")
+	_skipped = true
 	_finish()
 
 
@@ -225,6 +228,8 @@ func _finish() -> void:
 	start_button.visible = true
 	start_button.modulate.a = 0.0
 	create_tween().tween_property(start_button, "modulate:a", 1.0, 0.8).set_delay(1.2)
+	if not _skipped:
+		Analytics.log_event("prologue_complete")
 	Settings.set_prologue_seen()
 
 

@@ -18,6 +18,8 @@ func _ready() -> void:
 	if solved:
 		rank = Rank.compute(GameState.attempts, GameState.wrong_marks)
 		Settings.set_solved(GameState.case_id, rank)
+		Analytics.log_event("case_solved", {"case_id": GameState.case_id, "rank": rank,
+			"attempts": GameState.attempts, "hints": GameState.hinted_clues.size()})
 		Bgm.play("solved", 2.5)
 	Sfx.play("verdict_correct" if solved else "verdict_wrong")
 	Haptics.play("correct" if solved else "wrong")

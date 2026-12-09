@@ -104,6 +104,7 @@ func _pack_card(product: String) -> Control:
 
 func buy(product: String) -> void:
 	_status.text = ""
+	Analytics.log_event("purchase_start", {"product": product})
 	if Store.has_store():
 		Store.buy(product)
 	elif OS.is_debug_build():

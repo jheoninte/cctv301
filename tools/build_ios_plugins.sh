@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds the iOS plugins in ios/plugins/ (StoreKit "InAppStore" and "ATT") for Godot 4.7.2.
+# Builds the iOS plugins in ios/plugins/ (StoreKit "InAppStore", "ATT", "Firebase") for Godot 4.7.2.
 # Needs Xcode and scons (brew install scons). Run from the repo root:
 #   bash tools/build_ios_plugins.sh [work_dir]
 # The AdMob plugin is not built here: its iOS binaries come from the poing-studios
@@ -20,10 +20,13 @@ if [ ! -f godot/core/version_generated.gen.h ]; then
 fi
 # Godot 4.7 targets iOS 14+, AdMob needs 15+.
 sed -i '' 's/version-min=12.0/version-min=15.0/g' SConstruct
-grep -q "'att'" SConstruct || sed -i '' "s/'inappstore', 'photo_picker'\]/'inappstore', 'photo_picker', 'att']/" SConstruct
-rm -rf plugins/att && cp -R "$REPO/tools/ios_plugins/att" plugins/att
+# Add our own plugins (tools/ios_plugins/*) to the plugin list and sources.
+for own in att firebase; do
+  grep -q "'$own'" SConstruct || sed -i '' "s/'photo_picker'/'photo_picker', '$own'/" SConstruct
+  rm -rf plugins/$own && cp -R "$REPO/tools/ios_plugins/$own" plugins/$own
+done
 
-for plugin in inappstore att; do
+for plugin in inappstore att firebase; do
   for target in release_debug release; do
     rm -f plugins/$plugin/*.o; rm -rf bin/$plugin.$target.xcframework
     ./scripts/generate_xcframework.sh $plugin $target 4.0
