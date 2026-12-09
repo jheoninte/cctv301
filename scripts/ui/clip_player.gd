@@ -163,8 +163,12 @@ func get_length() -> float:
 
 func seek(t: float) -> void:
 	_position = clampf(t, 0.0, _length)
-	if _use_video and _video.is_playing():
+	if _use_video:
+		# The stream must be open to seek (it closes after the clip ends).
 		# Theora seeking needs Godot 4.5+ (4.4 ignores it with a warning).
+		if not _video.is_playing():
+			_video.play()
+		_video.paused = not _playing
 		_video.stream_position = _position
 	_update_overlay()
 
