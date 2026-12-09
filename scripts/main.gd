@@ -1,8 +1,9 @@
 extends Control
 ## Root scene: owns the theme and swaps full-screen pages.
-## Flow: title -> cases -> briefing -> investigation <-> report -> verdict -> (investigation | title)
+## Flow: (first launch: prologue -> briefing) title -> cases -> briefing -> investigation <-> report -> verdict -> (investigation | title)
 
 const SCREENS := {
+	"prologue": preload("res://scripts/ui/prologue_screen.gd"),
 	"title": preload("res://scripts/ui/title_screen.gd"),
 	"cases": preload("res://scripts/ui/case_select_screen.gd"),
 	"briefing": preload("res://scripts/ui/briefing_screen.gd"),
@@ -13,6 +14,8 @@ const SCREENS := {
 
 var current: ScreenBase
 var current_name := ""
+var _veil: ColorRect
+var _dark: ColorRect
 
 
 func _ready() -> void:
@@ -21,7 +24,8 @@ func _ready() -> void:
 	bg.color = UiKit.BG
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
-	go("title")
+	var show_prologue := not Settings.prologue_seen or "--prologue" in OS.get_cmdline_user_args()
+	go("prologue" if show_prologue else "title")
 	if "--smoke" in OS.get_cmdline_user_args():
 		add_child(preload("res://tests/smoke_runner.gd").new())
 
@@ -36,3 +40,23 @@ func go(screen_name: String) -> void:
 	current_name = screen_name
 	current.navigate.connect(go)
 	add_child(current)
+	_transition()
+
+
+## Brief "channel change" between screens: a dark veil with faint static that clears.
+func _transition() -> void:
+	if _veil == null:
+		_veil = Crt.static_noise()
+		_veil.z_index = 100
+		add_child(_veil)
+		_dark = ColorRect.new()
+		_dark.color = Color.BLACK
+		_dark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_dark.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_dark.z_index = 99
+		add_child(_dark)
+	var mat := _veil.material as ShaderMaterial
+	_dark.modulate.a = 0.85
+	var tw := create_tween()
+	tw.tween_method(func(a: float): mat.set_shader_parameter("amount", a), 0.25, 0.0, 0.28)
+	tw.parallel().tween_property(_dark, "modulate:a", 0.0, 0.3).set_ease(Tween.EASE_OUT)

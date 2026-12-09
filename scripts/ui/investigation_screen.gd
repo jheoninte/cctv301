@@ -27,13 +27,14 @@ const SCRUB_INTERVAL_MS := 90  # seek at most ~11 times/s while dragging
 
 
 func _ready() -> void:
+	Bgm.play("investigation")
 	var c := GameState.case_data
 	var root := UiKit.vbox(14)
 	add_child(UiKit.margin(root, 20))
 
 	# Header
 	var header := HBoxContainer.new()
-	var title := UiKit.label(c.title, 28, UiKit.TEXT, false)
+	var title := UiKit.story_label(c.title, 28, UiKit.TEXT, false)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.clip_text = true
 	header.add_child(title)
@@ -195,6 +196,8 @@ func _on_seek_scrub(value: float) -> void:
 	if _seeking and now - _last_scrub_ms < SCRUB_INTERVAL_MS:
 		return
 	_last_scrub_ms = now
+	if _seeking and int(value) != int(player.get_time()):
+		Haptics.play("tick")
 	player.seek(value)
 
 
@@ -204,21 +207,72 @@ func _on_seek_end(_changed: bool) -> void:
 
 
 func _on_mark() -> void:
+	var snap := player.snapshot()
 	var r := GameState.mark(current_clip(), player.get_time())
 	match r["status"]:
 		"new":
+			Sfx.play("shutter")
 			Sfx.play("mark_found")
+			Haptics.play("shutter")
+			if snap:
+				GameState.clue_photos[r["clue"]] = snap
+			_refresh_board()
+			_photo_fly(GameState.clue_photo(r["clue"]), str(GameState.case_data.clue(r["clue"]).get("title", "")))
 			player.flash(UiKit.ACCENT, true)
 			_show_toast(UiText.t("mark_new") % GameState.case_data.clue(r["clue"]).get("title", ""), UiKit.ACCENT)
 			_refresh_slots()
 		"already":
 			Sfx.play("mark_already")
+			Haptics.play("already")
 			player.flash(UiKit.TEXT_DIM, false)
 			_show_toast(UiText.t("mark_already"), UiKit.TEXT_DIM)
 		_:
+			Haptics.play("miss")
 			Sfx.play("mark_none")
 			player.flash(UiKit.ALERT, false)
 			_show_toast(UiText.t("mark_none"), UiKit.HINT)
+
+
+## Shutter: the frame turns into a photo, tilts, and drops onto the evidence board.
+func _photo_fly(photo: Texture2D, caption: String) -> void:
+	if photo == null:
+		return
+	var frame := PanelContainer.new()
+	frame.add_theme_stylebox_override("panel", UiKit.box(Color("efeae0"), 4, 10))
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var v := UiKit.vbox(6)
+	frame.add_child(v)
+	var pic := TextureRect.new()
+	pic.texture = photo
+	pic.custom_minimum_size = Vector2(320, 180)
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	v.add_child(pic)
+	var cap := UiKit.story_label(caption, 22, Color("2a2a2a"), false)
+	cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(cap)
+	add_child(frame)
+	var pr := player.get_global_rect()
+	frame.reset_size()
+	frame.pivot_offset = frame.size / 2.0
+	frame.position = pr.get_center() - frame.size / 2.0
+	frame.scale = Vector2(pr.size.x / frame.size.x, pr.size.x / frame.size.x)
+	var white := ColorRect.new()
+	white.color = Color(1, 1, 1, 0.85)
+	white.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	white.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_child(white)
+	var target := _board.get_global_rect()
+	var dest := Vector2(target.position.x + 40, target.position.y) - frame.size / 2.0 + Vector2(frame.size.x * 0.25, 0)
+	var tw := create_tween()
+	tw.tween_property(white, "color:a", 0.0, 0.25)
+	tw.parallel().tween_property(frame, "scale", Vector2(0.95, 0.95), 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(frame, "rotation", deg_to_rad(randf_range(-6.0, 6.0)), 0.35)
+	tw.tween_interval(0.7)
+	tw.tween_property(frame, "position", dest, 0.45).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(frame, "scale", Vector2(0.3, 0.3), 0.45).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(frame, "modulate:a", 0.0, 0.45).set_delay(0.2)
+	tw.tween_callback(frame.queue_free)
 
 
 func _show_toast(text: String, color: Color = UiKit.HINT) -> void:
@@ -258,7 +312,13 @@ func _refresh_board() -> void:
 		card.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		card.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		card.add_theme_font_size_override("font_size", 22)
-		card.text = "◆ %s\n%s" % [clue.get("title", ""), clue.get("text", "")]
+		card.text = "%s\n%s" % [clue.get("title", ""), clue.get("text", "")]
+		card.icon = GameState.clue_photo(str(clue_id))
+		card.expand_icon = false
+		card.add_theme_constant_override("icon_max_width", 150)
+		card.add_theme_constant_override("h_separation", 14)
+		if UiKit.story_font():
+			card.add_theme_font_override("font", UiKit.story_font())
 		var clip := c.clip_by_id(str(clue.get("clip", "")))
 		var cid := str(clue_id)
 		card.pressed.connect(func(): show_clue_detail(cid))
@@ -292,10 +352,10 @@ func show_clue_detail(clue_id: String) -> void:
 	var clip := c.clip_by_id(str(clue.get("clip", "")))
 	var cam := c.camera(str(clip.get("camera", "")))
 	var box := UiKit.vbox(18)
-	box.add_child(UiKit.label("◆ " + str(clue.get("title", "")), 32, UiKit.ACCENT))
+	box.add_child(UiKit.story_label("◆ " + str(clue.get("title", "")), 32, UiKit.ACCENT))
 	box.add_child(UiKit.label("%s %s  %s" % [cam.get("label", ""), cam.get("name", ""),
 		c.slot_time(int(clip.get("slot", 0)))], 22, UiKit.TEXT_DIM))
-	box.add_child(UiKit.label(str(clue.get("text", "")), 26))
+	box.add_child(UiKit.story_label(str(clue.get("text", "")), 26))
 	var go := UiKit.button(UiText.t("to_clip"), 80)
 	go.name = "ToClipButton"
 	go.pressed.connect(func():
@@ -322,8 +382,8 @@ func _show_tutorial(page: int = 0) -> void:
 	var pages := ["tut_1", "tut_2", "tut_3"]
 	var box := UiKit.vbox(18)
 	box.add_child(UiKit.label("%d / %d" % [page + 1, pages.size()], 22, UiKit.TEXT_DIM))
-	box.add_child(UiKit.label(UiText.t(pages[page] + "_title"), 32, UiKit.ACCENT))
-	box.add_child(UiKit.label(UiText.t(pages[page] + "_text"), 26))
+	box.add_child(UiKit.story_label(UiText.t(pages[page] + "_title"), 32, UiKit.ACCENT))
+	box.add_child(UiKit.story_label(UiText.t(pages[page] + "_text"), 26))
 	var last := page == pages.size() - 1
 	var b := UiKit.button(UiText.t("tut_start" if last else "next"), 80)
 	b.pressed.connect(func():

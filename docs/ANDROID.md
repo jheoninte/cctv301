@@ -45,3 +45,7 @@
 - [ ] 일본어 폰트가 깨지지 않는다
 - [ ] 마크 → 보고서 → 판정까지 끝까지 플레이된다
 - [ ] 세로 화면 비율이 맞는다 (노치·내비게이션 바에 UI가 가리지 않음)
+
+## 진동 (햅틱)
+
+게임은 `Input.vibrate_handheld()`로 진동을 쓴다. Android 내보내기 프리셋의 **Permissions**에서 `Vibrate`를 켜야 한다 (`export_presets.cfg`는 git에 없으니 각 PC에서 한 번 설정). iOS는 권한 없이 동작한다.

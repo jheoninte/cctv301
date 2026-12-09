@@ -36,9 +36,36 @@ func _shot(shot_name: String) -> void:
 
 func _run() -> void:
 	await _frames()
+	var first: String = main.current_name
+	if first != ("title" if Settings.prologue_seen else "prologue"):
+		return _fail("wrong first screen: " + first)
+	# Prologue: plays on its own, can be skipped, and opens Case 1.
+	main.go("prologue")
+	await _frames()
+	var pro = main.current
+	if pro.find_child("SkipButton", true, false) == null:
+		return _fail("prologue has no skip button")
+	if shots_dir != "" and DisplayServer.get_name() != "headless":
+		await get_tree().create_timer(9.0).timeout
+		await _shot("0a_prologue_courier")
+		await get_tree().create_timer(7.9).timeout
+		await _shot("0b_prologue_look")
+	pro.skip()
+	await _frames()
+	if not pro.start_button.visible or not Settings.prologue_seen:
+		return _fail("skip did not reach the final card")
+	await get_tree().create_timer(2.5).timeout
+	await _shot("0c_prologue_end")
+	pro._on_start_case()
+	await _frames()
+	if main.current_name != "briefing" or GameState.case_id != "case01":
+		return _fail("prologue did not open case01 briefing")
+	main.go("title")
+	await _frames(3)
+	await get_tree().create_timer(0.6).timeout
 	await _shot("1_title")
 	if main.current_name != "title":
-		return _fail("does not start on title")
+		return _fail("title did not open")
 	main.current._on_start()
 	await _frames()
 	if main.current_name != "cases":
@@ -83,7 +110,12 @@ func _run() -> void:
 			var anomalies: Array = inv.current_clip().get("anomalies", [])
 			if not anomalies.is_empty():
 				inv.player.seek(float(anomalies[0].get("start", 0.0)) + 0.1)
+			var before := GameState.found_clues.size()
 			inv._on_mark()
+			if before == 0 and GameState.found_clues.size() == 1 and shots_dir != "":
+				await get_tree().create_timer(0.4).timeout
+				await _shot("3a_photo")
+				await get_tree().create_timer(1.4).timeout
 	var expected := c.clues.size()
 	if GameState.found_clues.size() != expected:
 		return _fail("found %d clues, expected %d" % [GameState.found_clues.size(), expected])
@@ -136,6 +168,16 @@ func _run() -> void:
 	await _frames()
 	if GameState.last_verdict.get("result") != "correct":
 		return _fail("correct report judged %s" % GameState.last_verdict.get("result"))
+	var verdict = main.current
+	if verdict.recap_clues().is_empty():
+		return _fail("solved recap has no evidence cards")
+	if not Settings.ranks.has("case01"):
+		return _fail("rank not saved")
+	if shots_dir != "" and DisplayServer.get_name() != "headless":
+		await get_tree().create_timer(verdict.recap_clues().size() * 1.1 + 1.0).timeout
+		await _shot("6a_recap_stamp")
+	verdict.skip_recap()
+	await get_tree().create_timer(0.7).timeout
 	await _shot("6_verdict_correct")
 	print("SMOKE OK (%d clues, %d attempts)" % [GameState.found_clues.size(), GameState.attempts])
 	# Let the verdict jingle finish so its stream is released before quitting.

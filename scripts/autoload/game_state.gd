@@ -11,6 +11,7 @@ var case_data: CaseData
 var case_id := ""
 var found_clues: Array[String] = []
 var found_at: Dictionary = {}  # clue id -> seconds into its clip where it was marked
+var clue_photos: Dictionary = {}  # clue id -> Texture2D snapshot of the frame where it was found
 var viewed_clips: Dictionary = {}  # clip id -> true
 var hint_clips: Array[String] = []
 var wrong_marks := 0
@@ -25,6 +26,7 @@ func start_case(path: String = DEFAULT_CASE) -> bool:
 	case_id = case_data.id
 	found_clues.clear()
 	found_at.clear()
+	clue_photos.clear()
 	viewed_clips.clear()
 	hint_clips.clear()
 	wrong_marks = 0
@@ -34,6 +36,15 @@ func start_case(path: String = DEFAULT_CASE) -> bool:
 		push_error("Case failed to load: %s" % "\n".join(case_data.load_errors))
 		return false
 	return true
+
+
+## Snapshot for an evidence card: the captured frame, else the camera keyframe.
+func clue_photo(clue_id: String) -> Texture2D:
+	if clue_photos.has(clue_id):
+		return clue_photos[clue_id]
+	var clip := case_data.clip_by_id(str(case_data.clue(clue_id).get("clip", "")))
+	var kf := case_data.keyframe_path(str(clip.get("camera", "")))
+	return load(kf) if kf != "" else null
 
 
 func mark_viewed(clip: Dictionary) -> void:

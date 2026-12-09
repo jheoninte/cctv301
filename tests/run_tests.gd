@@ -12,6 +12,8 @@ func _initialize() -> void:
 	_test_verdicts()
 	_test_timestamp()
 	_test_case_index()
+	_test_haptics()
+	_test_rank()
 	print("%d checks, %d failed" % [_count, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -84,3 +86,22 @@ func _test_case_index() -> void:
 			check(c.is_valid(), "case %s is valid" % e.get("id"))
 			check(c.id == str(e.get("id")), "case %s id matches index" % e.get("id"))
 	check(free >= 1, "at least one free case")
+
+
+func _test_haptics() -> void:
+	var patterns: Dictionary = load("res://scripts/autoload/haptics.gd").PATTERNS
+	var ok := true
+	for k in patterns:
+		for p in patterns[k]:
+			if p.size() != 3 or int(p[1]) <= 0 or int(p[1]) > 200 or float(p[2]) < 0.0 or float(p[2]) > 1.0:
+				ok = false
+	check(ok, "haptic pulses are [start, 1..200 ms, 0..1]")
+	for k in ["tap", "shutter", "miss", "heartbeat", "stinger", "stamp", "correct", "wrong"]:
+		check(patterns.has(k), "haptic pattern %s exists" % k)
+
+
+func _test_rank() -> void:
+	check(Rank.compute(1, 0) == "S", "first try, clean marks = S")
+	check(Rank.compute(1, 5) == "A", "first try, many wrong marks = A")
+	check(Rank.compute(3, 0) == "B", "third report = B")
+	check(Rank.best("A", "S") == "S" and Rank.best("B", "") == "B", "best rank keeps the higher one")

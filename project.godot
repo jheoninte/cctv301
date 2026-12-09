@@ -20,6 +20,8 @@ GameState="*res://scripts/autoload/game_state.gd"
 Settings="*res://scripts/autoload/settings.gd"
 Sfx="*res://scripts/autoload/sfx.gd"
 Store="*res://scripts/autoload/store.gd"
+Bgm="*res://scripts/autoload/bgm.gd"
+Haptics="*res://scripts/autoload/haptics.gd"
 
 [display]
 

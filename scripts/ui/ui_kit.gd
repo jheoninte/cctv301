@@ -12,9 +12,11 @@ const ALERT := Color("e0453a")  # REC red
 const HINT := Color("f0c24b")
 const FONT_PATH := "res://assets/fonts/NotoSansJP-Subset.ttf"
 const MONO_PATH := "res://assets/fonts/JetBrainsMono-Medium.ttf"
+const STORY_PATH := "res://assets/fonts/ShipporiMinchoB1-Subset.ttf"
 
 static var _ui_font: Font
 static var _mono_font: Font
+static var _story_font: Font
 
 
 ## Bundled Japanese UI font (Noto Sans JP, OFL). Null if the file is missing.
@@ -37,6 +39,26 @@ static func mono_font() -> Font:
 			f.fallbacks = [ui]
 		_mono_font = f
 	return _mono_font
+
+
+## Mincho font for story text (prologue, briefing, verdicts), falling back to
+## the UI font for any character missing from the subset.
+static func story_font() -> Font:
+	if _story_font == null and ResourceLoader.exists(STORY_PATH):
+		var f: FontFile = load(STORY_PATH).duplicate()
+		var ui := ui_font()
+		if ui:
+			f.fallbacks = [ui]
+		_story_font = f
+	return _story_font
+
+
+## Label in the story font.
+static func story_label(text: String, size: int = 28, color: Color = TEXT, wrap: bool = true) -> Label:
+	var l := label(text, size, color, wrap)
+	if story_font():
+		l.add_theme_font_override("font", story_font())
+	return l
 
 
 static func make_theme() -> Theme:
@@ -90,6 +112,9 @@ static func click(from: Node) -> void:
 	var sfx := from.get_node_or_null("/root/Sfx")
 	if sfx:
 		sfx.play("click")
+	var haptics := from.get_node_or_null("/root/Haptics")
+	if haptics:
+		haptics.play("tap")
 
 
 static func margin(child: Control, pad: int = 28) -> MarginContainer:

@@ -4,7 +4,7 @@ extends Node
 
 const DIR := "res://assets/audio/sfx/%s.wav"
 const NAMES := ["click", "mark_found", "mark_already", "mark_none", "switch",
-	"verdict_correct", "verdict_wrong"]
+	"verdict_correct", "verdict_wrong", "static", "type", "stinger", "thump", "shutter", "stamp", "card"]
 const VOICES := 4
 
 var _streams := {}
