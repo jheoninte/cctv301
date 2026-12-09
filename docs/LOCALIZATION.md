@@ -30,5 +30,5 @@
 
 ## iOS
 - 카메라·마이크·사진 권한 문구는 `tools/export_presets.ios.cfg` 의 `*_localized` 로 언어별 지정.
-- ATT 팝업 문구(`ios/plugins/att/att.gdip`)는 아직 일본어만. 번역(`ios.NSUserTrackingUsageDescription`)은 시트에 있음.
+- ATT 팝업 문구: 기본값은 `ios/plugins/att/att.gdip`(일본어). 내보낸 뒤 `tools/ios_localize_infoplist.py`가 시트의 `ios.NSUserTrackingUsageDescription`을 언어별 InfoPlist.strings에 넣고, zh_CN/zh_TW 폴더를 zh-Hans/zh-Hant로 바꾼다.
 - App Store 스토어 페이지(설명·키워드·스크린샷)와 IAP 표시 이름은 App Store Connect에서 언어별로 따로 입력.

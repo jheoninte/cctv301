@@ -26,6 +26,7 @@ Xcode 프로젝트를 내보내고 Archive → App Store Connect(TestFlight) 업
 godot --headless --path . --import
 godot --headless --path . --export-release "iOS" build/ios/CCTV301.xcodeproj
 python3 tools/ios_add_firebase_spm.py build/ios      # Firebase SDK를 Swift 패키지로 추가
+python3 tools/ios_localize_infoplist.py build/ios    # 언어별 ATT 문구, zh-Hans/zh-Hant, CFBundleLocalizations
 cd build/ios
 xcodebuild -project CCTV301.xcodeproj -scheme CCTV301 -configuration Release \
   -destination 'generic/platform=iOS' -archivePath $PWD/CCTV301.xcarchive \
