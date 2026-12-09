@@ -11,9 +11,9 @@ func _ready() -> void:
 	var v := UiKit.vbox(24)
 	add_child(UiKit.margin(v, 44))
 	v.add_child(UiKit.label(UiText.t("attempts") % GameState.attempts, 24, UiKit.TEXT_DIM))
-	v.add_child(UiKit.label(str(r.get("title", "")), 52, UiKit.ACCENT if solved else UiKit.HINT))
+	v.add_child(UiKit.story_label(str(r.get("title", "")), 56, UiKit.ACCENT if solved else UiKit.HINT))
 	var panel := PanelContainer.new()
-	panel.add_child(UiKit.label(str(r.get("text", "")), 28))
+	panel.add_child(UiKit.story_label(str(r.get("text", "")), 28))
 	v.add_child(panel)
 	if not solved and not GameState.hint_clips.is_empty():
 		v.add_child(UiKit.label(UiText.t("hint_label"), 26, UiKit.HINT))

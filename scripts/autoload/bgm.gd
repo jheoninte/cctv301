@@ -7,11 +7,13 @@ const DIR := "res://assets/audio/bgm/%s.ogg"
 ## Per-track loudness so quiet ambience and louder themes sit at a similar level.
 const VOLUME_DB := {
 	"title": -8.0,
-	"prologue": -6.0,
-	"investigation": -16.0,  # sits under the footage's own sound
+	"prologue": -4.0,
+	"investigation": -15.0,  # sits under the footage's own sound
 	"report": -12.0,
 	"solved": -8.0,
 }
+## Tracks that play once instead of looping.
+const ONE_SHOT := ["prologue"]
 const SILENT_DB := -60.0
 
 var current := ""
@@ -42,7 +44,7 @@ func play(track: String, fade: float = 1.5) -> void:
 	current = track
 	var stream: AudioStream = load(DIR % track)
 	if stream is AudioStreamOggVorbis:
-		(stream as AudioStreamOggVorbis).loop = true
+		(stream as AudioStreamOggVorbis).loop = not (track in ONE_SHOT)
 	_fade_out(_active, fade)
 	_active = 1 - _active
 	var p := _players[_active]

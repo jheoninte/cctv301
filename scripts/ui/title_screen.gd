@@ -42,7 +42,7 @@ func _ready() -> void:
 		t.add_theme_font_override("font", UiKit.mono_font())
 	t.add_theme_constant_override("outline_size", 0)
 	v.add_child(t)
-	var s := UiKit.label(UiText.t("app_subtitle"), 26, UiKit.TEXT_DIM)
+	var s := UiKit.story_label(UiText.t("app_subtitle"), 28, UiKit.TEXT_DIM)
 	s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(s)
 	v.add_child(UiKit.spacer())

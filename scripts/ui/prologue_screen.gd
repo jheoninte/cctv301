@@ -51,7 +51,7 @@ func _ready() -> void:
 	_static = Crt.static_noise()
 	monitor.add_child(_static)
 
-	text = UiKit.label("", 34, UiKit.TEXT)
+	text = UiKit.story_label("", 36, UiKit.TEXT)
 	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	text.position = Vector2(40, MONITOR_TOP + MONITOR_H + 40)
