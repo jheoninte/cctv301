@@ -1,0 +1,72 @@
+{
+  "id": "case03",
+  "title": "ゴミ置き場の煙",
+  "subtitle": "CASE 03",
+  "date": "2026/12/20",
+  "briefing": [
+    "管理会社からの依頼です。",
+    "明け方、ゴミ置き場のゴミ袋から煙が上がり、住人が消し止めました。",
+    "205号室の住人がよく外でタバコを吸っているため、住人の間で疑いがかかっています。",
+    "火元と、その袋を出した人物を防犯カメラで確かめてください。"
+  ],
+  "cameras": [
+    {"id": "C6", "label": "CAM-06", "name": "ゴミ置き場"},
+    {"id": "C7", "label": "CAM-07", "name": "2F 外廊下"},
+    {"id": "C1", "label": "CAM-01", "name": "1F エントランス"}
+  ],
+  "slots": ["21:00", "23:30", "02:00", "03:40"],
+  "clips": [
+    {"id": "01", "camera": "C6", "slot": 0, "duration": 8.0, "desc": "ベージュのカーディガンの女性が、半透明のゴミ袋を手前左の山に置いていく。", "anomalies": [{"clue": "bag_position", "start": 2.0, "end": 6.5}]},
+    {"id": "02", "camera": "C7", "slot": 0, "duration": 8.0, "desc": "203号室から出てきた女性が、膨らんだモバイルバッテリーを振ってからゴミ袋に入れる。", "anomalies": [{"clue": "swollen_battery", "start": 1.0, "end": 6.0}]},
+    {"id": "03", "camera": "C1", "slot": 0, "duration": 8.0, "desc": "無人のエントランス。", "anomalies": [], "source": "keyframe", "effect": "steady"},
+    {"id": "04", "camera": "C6", "slot": 1, "duration": 8.0, "desc": "静かなゴミ置き場。", "anomalies": [], "source": "keyframe", "effect": "steady"},
+    {"id": "05", "camera": "C7", "slot": 1, "duration": 8.0, "desc": "無人の外廊下。", "anomalies": [], "source": "keyframe", "effect": "dim_flicker"},
+    {"id": "06", "camera": "C1", "slot": 1, "duration": 8.0, "desc": "紺色のジャンパーの男がタバコを消し、吸い殻を携帯灰皿に入れてエレベーターへ向かう。", "anomalies": [{"clue": "pocket_ashtray", "start": 2.0, "end": 7.0}]},
+    {"id": "07", "camera": "C6", "slot": 2, "duration": 8.0, "desc": "暗いゴミ置き場。誰も近づかない。", "anomalies": [{"clue": "nobody_came", "start": 0.5, "end": 7.5}], "source": "keyframe", "effect": "dark"},
+    {"id": "08", "camera": "C7", "slot": 2, "duration": 8.0, "desc": "無人の外廊下。", "anomalies": [], "source": "keyframe", "effect": "steady"},
+    {"id": "09", "camera": "C1", "slot": 2, "duration": 8.0, "desc": "照明の落ちたエントランス。", "anomalies": [], "source": "keyframe", "effect": "dark"},
+    {"id": "10", "camera": "C6", "slot": 3, "duration": 8.0, "desc": "手前左のゴミ袋の一つから白い煙が上がり、中で小さな火がちらつく。", "anomalies": [{"clue": "fire_spot", "start": 1.5, "end": 8.0}]},
+    {"id": "11", "camera": "C7", "slot": 3, "duration": 8.0, "desc": "無人の外廊下。", "anomalies": [], "source": "keyframe", "effect": "steady"},
+    {"id": "12", "camera": "C1", "slot": 3, "duration": 8.0, "desc": "照明の落ちたエントランス。", "anomalies": [], "source": "keyframe", "effect": "dark"}
+  ],
+  "clues": [
+    {"id": "swollen_battery", "title": "膨らんだバッテリー", "text": "21:00、203号室の女性は膨らんだモバイルバッテリーを燃えるゴミの袋に入れた。", "clip": "02"},
+    {"id": "bag_position", "title": "置かれた袋の位置", "text": "21:00、同じ女性がその袋をゴミ置き場の手前左の山に置いた。", "clip": "01"},
+    {"id": "pocket_ashtray", "title": "携帯灰皿", "text": "23:30、205号室の男はタバコを消し、吸い殻を携帯灰皿にしまった。", "clip": "06"},
+    {"id": "nobody_came", "title": "誰も来ない深夜", "text": "02:00、ゴミ置き場に近づいた人物はいない。", "clip": "07"},
+    {"id": "fire_spot", "title": "煙の出た袋", "text": "03:40、煙は手前左の山の袋の中から上がった。中で小さな火がちらついている。", "clip": "10"}
+  ],
+  "report": {
+    "questions": [
+      {"id": "what", "prompt": "煙の原因は？", "options": [
+        {"id": "cigarette", "label": "タバコの吸い殻"},
+        {"id": "battery", "label": "捨てられたモバイルバッテリー"},
+        {"id": "arson", "label": "外部の人間による放火"}
+      ]},
+      {"id": "who", "prompt": "火元の袋を出したのは？", "options": [
+        {"id": "r205", "label": "205号室の男性"},
+        {"id": "r203", "label": "203号室の女性"},
+        {"id": "outsider", "label": "マンションの外の人物"}
+      ]}
+    ]
+  },
+  "solution": {
+    "answers": {"what": "battery", "who": "r203"},
+    "evidence": {
+      "what": ["swollen_battery", "fire_spot", "pocket_ashtray", "nobody_came"],
+      "who": ["bag_position", "swollen_battery"]
+    },
+    "wrong_if": {"what": "cigarette"}
+  },
+  "verdicts": {
+    "correct": {"title": "真相解明", "text": "火元は203号室の住人が燃えるゴミに混ぜた、膨らんだモバイルバッテリーだった。悪意はなく、捨て方を知らなかっただけだ。205号室の住人への疑いは晴れ、管理会社は電池の正しい捨て方を掲示した。"},
+    "partial": {"title": "一部正解", "text": "火元がバッテリーだったことは突き止めた。だが、その袋を誰が出したのかがまだはっきりしない。"},
+    "partial_evidence": {"title": "証拠不足", "text": "結論は合っている。だが、選んだ証拠ではそれを裏付けられない。"},
+    "wrong": {"title": "結論に誤り", "text": "205号室の住人は吸い殻を持ち帰っている。思い込みで人を疑う前に、映像をもう一度確認しよう。"}
+  },
+  "hints": {
+    "wrong": ["06", "10"],
+    "partial": ["01", "02"],
+    "partial_evidence": ["02", "10"]
+  }
+}
