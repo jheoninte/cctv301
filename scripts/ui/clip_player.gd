@@ -25,6 +25,8 @@ var _time_label: Label
 var _rec: Label
 var _placeholder_tag: Label
 var _noise_t := 0.0
+var _flash: Panel
+var _flash_tween: Tween
 
 
 func _init() -> void:
@@ -72,11 +74,20 @@ func _init() -> void:
 	_rec.add_theme_color_override("font_color", UiKit.ALERT)
 	_rec.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
+	# Border + tint shown briefly after a mark (see flash()).
+	_flash = Panel.new()
+	_flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_flash.modulate.a = 0.0
+	add_child(_flash)
+
 
 func _overlay_label(preset: int) -> Label:
 	var l := UiKit.label("", 20, Color(0.92, 0.96, 0.92, 0.95), false)
 	l.add_theme_color_override("font_outline_color", Color.BLACK)
 	l.add_theme_constant_override("outline_size", 6)
+	if UiKit.mono_font():
+		l.add_theme_font_override("font", UiKit.mono_font())
 	l.set_anchors_and_offsets_preset(preset, Control.PRESET_MODE_MINSIZE, 12)
 	if preset in [Control.PRESET_TOP_RIGHT, Control.PRESET_BOTTOM_RIGHT]:
 		l.grow_horizontal = Control.GROW_DIRECTION_BEGIN
@@ -201,3 +212,20 @@ static func _compute_base_unix(date: String, slot_time: String) -> int:
 	if int(hm[0]) < 12:
 		unix += 86400
 	return int(unix)
+
+
+## Brief colored border + tint over the footage, used as mark feedback.
+func flash(color: Color, strong: bool = true) -> void:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(color, 0.22 if strong else 0.10)
+	sb.border_color = color
+	sb.set_border_width_all(8 if strong else 4)
+	_flash.add_theme_stylebox_override("panel", sb)
+	if _flash_tween:
+		_flash_tween.kill()
+	_flash.modulate.a = 1.0
+	_flash_tween = create_tween()
+	if strong:
+		_flash_tween.tween_property(_flash, "modulate:a", 0.35, 0.12)
+		_flash_tween.tween_property(_flash, "modulate:a", 1.0, 0.12)
+	_flash_tween.tween_property(_flash, "modulate:a", 0.0, 0.6)

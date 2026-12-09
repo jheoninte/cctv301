@@ -126,8 +126,11 @@ func select(camera_id: String, slot: int) -> void:
 	current_camera = camera_id
 	current_slot = slot
 	var clip := c.clip_at(camera_id, slot)
+	var video := c.video_path(clip)
+	# Placeholder clips have nothing to see, so they always show the description.
+	var caption := GameState.debug_captions or video == "" or video.contains("/_placeholder/")
 	player.set_clip(clip, c.camera(camera_id), c.slot_time(slot), str(c.raw.get("date", "")),
-		c.video_path(clip), c.keyframe_path(camera_id), GameState.debug_captions)
+		video, c.keyframe_path(camera_id), caption)
 	GameState.mark_viewed(clip)
 	player.play()
 	_seek.max_value = player.get_length()
@@ -176,16 +179,20 @@ func _on_mark() -> void:
 	var r := GameState.mark(current_clip(), player.get_time())
 	match r["status"]:
 		"new":
-			_show_toast(UiText.t("mark_new") % GameState.case_data.clue(r["clue"]).get("title", ""))
+			player.flash(UiKit.ACCENT, true)
+			_show_toast(UiText.t("mark_new") % GameState.case_data.clue(r["clue"]).get("title", ""), UiKit.ACCENT)
 			_refresh_slots()
 		"already":
-			_show_toast(UiText.t("mark_already"))
+			player.flash(UiKit.TEXT_DIM, false)
+			_show_toast(UiText.t("mark_already"), UiKit.TEXT_DIM)
 		_:
-			_show_toast(UiText.t("mark_none"))
+			player.flash(UiKit.ALERT, false)
+			_show_toast(UiText.t("mark_none"), UiKit.HINT)
 
 
-func _show_toast(text: String) -> void:
+func _show_toast(text: String, color: Color = UiKit.HINT) -> void:
 	_toast.text = text
+	_toast.add_theme_color_override("font_color", color)
 	_toast_left = 2.5
 
 

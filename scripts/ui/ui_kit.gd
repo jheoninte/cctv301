@@ -10,11 +10,40 @@ const TEXT_DIM := Color("8a9a94")
 const ACCENT := Color("6fd39a")  # CCTV green
 const ALERT := Color("e0453a")  # REC red
 const HINT := Color("f0c24b")
+const FONT_PATH := "res://assets/fonts/NotoSansJP-Subset.ttf"
+const MONO_PATH := "res://assets/fonts/JetBrainsMono-Medium.ttf"
+
+static var _ui_font: Font
+static var _mono_font: Font
+
+
+## Bundled Japanese UI font (Noto Sans JP, OFL). Null if the file is missing.
+static func ui_font() -> Font:
+	if _ui_font == null and ResourceLoader.exists(FONT_PATH):
+		var v := FontVariation.new()
+		v.base_font = load(FONT_PATH)
+		v.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 500}
+		_ui_font = v
+	return _ui_font
+
+
+## Monospace font for the CCTV overlay (JetBrains Mono, OFL), falling back to
+## the UI font for Japanese camera names.
+static func mono_font() -> Font:
+	if _mono_font == null and ResourceLoader.exists(MONO_PATH):
+		var f: FontFile = load(MONO_PATH).duplicate()
+		var ui := ui_font()
+		if ui:
+			f.fallbacks = [ui]
+		_mono_font = f
+	return _mono_font
 
 
 static func make_theme() -> Theme:
 	var th := Theme.new()
 	th.default_font_size = 26
+	if ui_font():
+		th.default_font = ui_font()
 	th.set_color("font_color", "Label", TEXT)
 	th.set_color("font_color", "Button", TEXT)
 	th.set_stylebox("normal", "Button", box(PANEL_LIGHT, 10, 14))
