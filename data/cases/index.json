@@ -1,0 +1,11 @@
+{
+  "products": [
+    { "id": "casepack1", "store_id": "jp.interest.cctv301.casepack1", "title": "事件ファイル 第1弾", "fallback_price": "¥500" }
+  ],
+  "cases": [
+    { "id": "case01", "path": "res://data/cases/case01/case.json", "number": "CASE 01", "title": "301号室の宅配便", "product": "" },
+    { "id": "case02", "path": "res://data/cases/case02/case.json", "number": "CASE 02", "title": "消えた自転車", "product": "casepack1" },
+    { "id": "case03", "path": "res://data/cases/case03/case.json", "number": "CASE 03", "title": "ゴミ置き場の煙", "product": "casepack1" },
+    { "id": "case04", "path": "res://data/cases/case04/case.json", "number": "CASE 04", "title": "301号室、再び", "product": "casepack1" }
+  ]
+}

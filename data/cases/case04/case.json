@@ -1,0 +1,72 @@
+{
+  "id": "case04",
+  "title": "301号室、再び",
+  "subtitle": "CASE 04",
+  "date": "2026/12/27",
+  "briefing": [
+    "管理会社からの依頼です。",
+    "301号室の住人は無事に連絡が取れ、近く部屋に戻る予定です。",
+    "ところが最近、あの配達員風の人物をまた見かけたという声があります。",
+    "住人が戻る前に、その人物が何をしているのかを確かめてください。"
+  ],
+  "cameras": [
+    {"id": "C1", "label": "CAM-01", "name": "1F エントランス"},
+    {"id": "C2", "label": "CAM-02", "name": "3F 外廊下"},
+    {"id": "C3", "label": "CAM-03", "name": "非常階段 3F-2F"}
+  ],
+  "slots": ["22:00", "23:30", "翌10:00", "翌23:50"],
+  "clips": [
+    {"id": "01", "camera": "C1", "slot": 0, "duration": 8.0, "desc": "配達員風の人物が手ぶらで入ってきて、顔を伏せたままエレベーターへ向かう。", "anomalies": [{"clue": "empty_hands", "start": 1.0, "end": 6.5}]},
+    {"id": "02", "camera": "C2", "slot": 0, "duration": 8.0, "desc": "無人の3階外廊下。", "anomalies": [], "source": "keyframe", "effect": "steady"},
+    {"id": "03", "camera": "C3", "slot": 0, "duration": 8.0, "desc": "無人の非常階段。", "anomalies": [], "source": "keyframe", "effect": "steady"},
+    {"id": "04", "camera": "C1", "slot": 1, "duration": 8.0, "desc": "照明の落ちたエントランス。", "anomalies": [], "source": "keyframe", "effect": "dark"},
+    {"id": "05", "camera": "C2", "slot": 1, "duration": 8.0, "desc": "同じ人物が301号室のドアノブを回し、しゃがんで鍵穴をのぞき込む。", "anomalies": [{"clue": "keyhole", "start": 2.0, "end": 7.5}]},
+    {"id": "06", "camera": "C3", "slot": 1, "duration": 8.0, "desc": "同じ人物が階段に座り、小さな手帳に何かを書き込む。", "anomalies": [{"clue": "notebook", "start": 0.3, "end": 5.0}]},
+    {"id": "07", "camera": "C1", "slot": 2, "duration": 8.0, "desc": "朝の明るいエントランス。", "anomalies": [], "source": "keyframe", "effect": "day"},
+    {"id": "08", "camera": "C2", "slot": 2, "duration": 8.0, "desc": "管理人が301号室の鍵を新しいものに交換している。", "anomalies": [{"clue": "lock_changed", "start": 1.0, "end": 7.5}]},
+    {"id": "09", "camera": "C3", "slot": 2, "duration": 8.0, "desc": "朝の非常階段。", "anomalies": [], "source": "keyframe", "effect": "day"},
+    {"id": "10", "camera": "C1", "slot": 3, "duration": 8.0, "desc": "配達員風の人物が鍵を取り出してパネルに差し込むが、回らずに立ち去る。", "anomalies": [{"clue": "wrong_key", "start": 2.0, "end": 7.5}]},
+    {"id": "11", "camera": "C2", "slot": 3, "duration": 8.0, "desc": "301号室のドアが閉まった無人の外廊下。", "anomalies": [], "source": "keyframe", "effect": "steady"},
+    {"id": "12", "camera": "C3", "slot": 3, "duration": 8.0, "desc": "無人の非常階段。照明がちらつく。", "anomalies": [], "source": "keyframe", "effect": "dim_flicker"}
+  ],
+  "clues": [
+    {"id": "empty_hands", "title": "手ぶらの配達員", "text": "22:00、配達員風の人物は荷物を持たずに入ってきて、カメラから顔を隠した。", "clip": "01"},
+    {"id": "keyhole", "title": "鍵穴をのぞく", "text": "23:30、その人物は301号室のドアノブを試し、しゃがみ込んで鍵穴を調べた。", "clip": "05"},
+    {"id": "notebook", "title": "手帳のメモ", "text": "23:30、その人物は非常階段に座り、手帳に何かを書き留めていた。", "clip": "06"},
+    {"id": "lock_changed", "title": "交換された鍵", "text": "翌10:00、管理人が301号室の鍵を新しいものに交換した。", "clip": "08"},
+    {"id": "wrong_key", "title": "合わない鍵", "text": "翌23:50、配達員風の人物が自分の鍵を差し込んだが回らず、立ち去った。", "clip": "10"}
+  ],
+  "report": {
+    "questions": [
+      {"id": "who", "prompt": "配達員風の人物は何者？", "options": [
+        {"id": "real_courier", "label": "本物の配達員"},
+        {"id": "resident", "label": "301号室の住人本人"},
+        {"id": "stalker", "label": "住人に付きまとう人物"}
+      ]},
+      {"id": "plan", "prompt": "その人物は何をしようとしていた？", "options": [
+        {"id": "deliver", "label": "荷物を届けに来た"},
+        {"id": "copy_key", "label": "合鍵で部屋に入ろうとした"},
+        {"id": "wrong_room", "label": "部屋を間違えていた"}
+      ]}
+    ]
+  },
+  "solution": {
+    "answers": {"who": "stalker", "plan": "copy_key"},
+    "evidence": {
+      "who": ["empty_hands", "keyhole", "notebook"],
+      "plan": ["keyhole", "wrong_key", "lock_changed"]
+    },
+    "wrong_if": {"who": "real_courier"}
+  },
+  "verdicts": {
+    "correct": {"title": "真相解明", "text": "配達員を装っていたのは、301号室の住人に付きまとう人物だった。鍵穴を調べて合鍵を作ったが、管理人が鍵を交換していたため部屋には入れなかった。映像は警察に提出され、住人は安心して部屋に戻った。"},
+    "partial": {"title": "一部正解", "text": "人物の正体には迫った。だが、その人物が何をしようとしていたのかを見落としている。"},
+    "partial_evidence": {"title": "証拠不足", "text": "結論は合っている。だが、選んだ証拠ではそれを裏付けられない。"},
+    "wrong": {"title": "結論に誤り", "text": "荷物を持たない配達員がいるだろうか。映像をもう一度確認しよう。"}
+  },
+  "hints": {
+    "wrong": ["01", "05"],
+    "partial": ["08", "10"],
+    "partial_evidence": ["05", "10"]
+  }
+}

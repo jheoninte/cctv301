@@ -41,8 +41,29 @@ func _run() -> void:
 		return _fail("does not start on title")
 	main.current._on_start()
 	await _frames()
+	if main.current_name != "cases":
+		return _fail("start did not open the case list")
+	await _shot("1b_cases")
+	# Case pack: locked until bought; debug builds unlock without a store.
+	Store.debug_reset()
+	await _frames()
+	if Store.is_owned("casepack1"):
+		return _fail("case pack owned after reset")
+	if main.current.find_child("Buy_casepack1", true, false) == null:
+		return _fail("no buy button for the case pack")
+	var locked: Button = main.current.find_child("Case_case02", true, false)
+	if locked == null or not locked.disabled:
+		return _fail("pack case not locked")
+	main.current.buy("casepack1")
+	await _frames(3)
+	if not Store.is_owned("casepack1") or main.current.find_child("Buy_casepack1", true, false) != null:
+		return _fail("debug purchase did not unlock the pack")
+	Store.debug_reset()
+	await _frames()
+	main.current.open_case("case01")
+	await _frames()
 	if main.current_name != "briefing":
-		return _fail("start did not open briefing")
+		return _fail("case01 did not open briefing")
 	await _shot("2_briefing")
 	main.go("investigation")
 	await _frames(3)
@@ -72,6 +93,26 @@ func _run() -> void:
 	await get_tree().create_timer(1.2).timeout
 	await _shot("3_investigation")
 
+	# Evidence card detail jumps to its clip at the marked time.
+	inv.show_clue_detail("courier_stairs")
+	await _frames()
+	await _shot("3b_clue_detail")
+	var to_clip: Button = inv.find_child("ToClipButton", true, false)
+	if to_clip == null:
+		return _fail("clue detail has no jump button")
+	to_clip.pressed.emit()
+	await _frames()
+	if inv.current_clip().get("id") != "06":
+		return _fail("jump went to clip %s, expected 06" % inv.current_clip().get("id"))
+	if absf(inv.player.get_time() - float(GameState.found_at["courier_stairs"])) > 0.5:
+		return _fail("jump did not seek to the marked time")
+
+	# First-run tutorial pages through and is remembered.
+	inv._show_tutorial()
+	await _frames()
+	await _shot("3c_tutorial")
+	inv._tutorial.queue_free()
+
 	# Wrong report -> hints -> back to investigation.
 	main.go("report")
 	await _frames()
@@ -97,4 +138,6 @@ func _run() -> void:
 		return _fail("correct report judged %s" % GameState.last_verdict.get("result"))
 	await _shot("6_verdict_correct")
 	print("SMOKE OK (%d clues, %d attempts)" % [GameState.found_clues.size(), GameState.attempts])
+	# Let the verdict jingle finish so its stream is released before quitting.
+	await get_tree().create_timer(1.2).timeout
 	get_tree().quit(0)

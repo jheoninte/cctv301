@@ -1,9 +1,10 @@
 extends Control
 ## Root scene: owns the theme and swaps full-screen pages.
-## Flow: title -> briefing -> investigation <-> report -> verdict -> (investigation | title)
+## Flow: title -> cases -> briefing -> investigation <-> report -> verdict -> (investigation | title)
 
 const SCREENS := {
 	"title": preload("res://scripts/ui/title_screen.gd"),
+	"cases": preload("res://scripts/ui/case_select_screen.gd"),
 	"briefing": preload("res://scripts/ui/briefing_screen.gd"),
 	"investigation": preload("res://scripts/ui/investigation_screen.gd"),
 	"report": preload("res://scripts/ui/report_screen.gd"),

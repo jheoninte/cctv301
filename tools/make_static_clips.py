@@ -10,6 +10,7 @@ Effects ("effect" in case.json):
   dark          lights off: darker frame
   dim_flicker   bulb dims once around the middle
   lights_sweep  lights switch on for a few seconds, then off (someone passing off-screen)
+  day           daytime: brighter, flatter, cooler frame
 
 Usage (repo root):  python tools/make_static_clips.py [case01]
 """
@@ -30,6 +31,7 @@ EFFECTS = {
     "dim_flicker": "eq=eval=frame:brightness='if(between(t,3.6,4.4),-0.2,0)'",
     # starts dark, lit from 1.5s to 5.5s
     "lights_sweep": "eq=eval=frame:brightness='if(between(t,1.5,5.5),0,-0.2)'",
+    "day": "eq=brightness=0.10:contrast=0.85:gamma=1.35:saturation=0.8",
 }
 
 
@@ -56,7 +58,7 @@ def main() -> int:
                 "ffmpeg", "-y", "-loglevel", "error",
                 "-loop", "1", "-framerate", "24", "-i", str(keyframe(case_id, clip["camera"])),
                 "-f", "lavfi", "-i", f"anoisesrc=d={dur}:c=brown:a=0.015",
-                "-t", str(dur), "-vf", effect + ",format=yuv420p",
+                "-t", str(dur), "-vf", effect + ",scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p",
                 "-c:v", "libx264", "-c:a", "aac", "-shortest", str(raw),
             ], check=True)
             cctv_filter.convert(raw, out_dir / f"clip_{clip['id']}.ogv", dur, 6)

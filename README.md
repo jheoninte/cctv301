@@ -43,7 +43,8 @@ scripts/
   ui/ui_kit.gd, ui_text.gd       공통 스타일, UI 문자열(일본어)
   ui/clip_player.gd              영상 패널 (ClipPlayer): .ogv 또는 플레이스홀더 + 카메라명/타임스탬프/REC 오버레이
   ui/*_screen.gd                 화면 5개, UI는 코드로 생성
-data/cases/case01/case.json      Case 1 전체 내용 (카메라, 시간대, 클립, 단서, 보고서 질문, 정답, 판정 문구, 힌트)
+data/cases/index.json            케이스 목록과 유료 상품
+data/cases/caseNN/case.json      케이스별 전체 내용 (카메라, 시간대, 클립, 단서, 보고서 질문, 정답, 판정 문구, 힌트)
 assets/video/<case>/clip_XX.ogv  최종 영상 (Veo → 필터 → 여기)
 assets/keyframes/<case>/C1.png   카메라별 기준 키프레임 (영상 없을 때 플레이스홀더 배경)
 assets/fonts/                    일본어 폰트 (TASKS 참고)
@@ -58,4 +59,4 @@ docs/                            MVP 계획, 작업 목록, 케이스 포맷
 - 타임스탬프와 카메라 이름은 영상에 굽지 않고 게임이 그린다. AI 영상 속 숫자는 프레임마다 흔들리기 때문이다.
 - 영상 파일명은 `clip_<id>.ogv` (`id`는 case.json의 클립 id, 예: `clip_05.ogv`).
 
-작업 목록은 [docs/TASKS.md](docs/TASKS.md), 3일 계획은 [docs/MVP_PLAN.md](docs/MVP_PLAN.md). Codex 등 코딩 에이전트는 [AGENTS.md](AGENTS.md)를 먼저 읽는다.
+새 컴퓨터에서 이어서 작업하려면 [docs/HANDOFF.md](docs/HANDOFF.md)부터 읽는다. 작업 목록은 [docs/TASKS.md](docs/TASKS.md), 3일 계획은 [docs/MVP_PLAN.md](docs/MVP_PLAN.md). Codex 등 코딩 에이전트는 [AGENTS.md](AGENTS.md)를 먼저 읽는다.

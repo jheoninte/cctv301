@@ -1,0 +1,73 @@
+{
+  "id": "case02",
+  "title": "消えた自転車",
+  "subtitle": "CASE 02",
+  "date": "2026/12/13",
+  "briefing": [
+    "管理会社からの依頼です。",
+    "402号室の住人から「買ったばかりの電動自転車を盗まれた」と届け出がありました。",
+    "自転車には盗難保険が掛けられています。",
+    "保険会社に提出する前に、駐輪場まわりの防犯カメラを確認してください。"
+  ],
+  "cameras": [
+    {"id": "C4", "label": "CAM-04", "name": "駐輪場"},
+    {"id": "C5", "label": "CAM-05", "name": "エレベーター"},
+    {"id": "C1", "label": "CAM-01", "name": "1F エントランス"}
+  ],
+  "slots": ["19:30", "23:50", "00:05", "00:10"],
+  "clips": [
+    {"id": "01", "camera": "C4", "slot": 0, "duration": 8.0, "desc": "グレーのパーカーの男が白い電動自転車を停め、青いチェーンで施錠する。", "anomalies": [{"clue": "blue_chain", "start": 3.5, "end": 7.5}]},
+    {"id": "02", "camera": "C5", "slot": 0, "duration": 8.0, "desc": "無人のエレベーター。", "anomalies": [], "source": "keyframe", "effect": "steady"},
+    {"id": "03", "camera": "C1", "slot": 0, "duration": 3.9, "desc": "グレーのパーカーの男がヘルメットを持って帰宅する。", "anomalies": [{"clue": "gray_hoodie", "start": 0.5, "end": 3.9}]},
+    {"id": "04", "camera": "C4", "slot": 1, "duration": 8.0, "desc": "フードをかぶった人物が鍵でチェーンを外し、自転車を押して出ていく。", "anomalies": [{"clue": "key_unlock", "start": 2.0, "end": 7.0}]},
+    {"id": "05", "camera": "C5", "slot": 1, "duration": 8.0, "desc": "グレーのパーカーの男が鍵束を回しながら一人で降りていく。", "anomalies": [{"clue": "elevator_keys", "start": 0.5, "end": 7.0}]},
+    {"id": "06", "camera": "C1", "slot": 1, "duration": 8.0, "desc": "照明の落ちたエントランス。", "anomalies": [], "source": "keyframe", "effect": "dark"},
+    {"id": "07", "camera": "C4", "slot": 2, "duration": 8.0, "desc": "自転車の消えた駐輪場。切られたチェーンは落ちていない。", "anomalies": [{"clue": "no_cut_chain", "start": 0.5, "end": 7.5}], "source": "keyframe", "effect": "steady"},
+    {"id": "08", "camera": "C5", "slot": 2, "duration": 8.0, "desc": "無人のエレベーター。", "anomalies": [], "source": "keyframe", "effect": "dim_flicker"},
+    {"id": "09", "camera": "C1", "slot": 2, "duration": 8.0, "desc": "ガラス扉の外を女性が白い電動自転車を押して通り過ぎ、パーカーの男が白い封筒をしまって戻ってくる。", "anomalies": [{"clue": "envelope", "start": 2.5, "end": 8.0}]},
+    {"id": "10", "camera": "C4", "slot": 3, "duration": 8.0, "desc": "静かな駐輪場。", "anomalies": [], "source": "keyframe", "effect": "steady"},
+    {"id": "11", "camera": "C5", "slot": 3, "duration": 8.0, "desc": "無人のエレベーター。", "anomalies": [], "source": "keyframe", "effect": "steady"},
+    {"id": "12", "camera": "C1", "slot": 3, "duration": 8.0, "desc": "照明の落ちたエントランス。", "anomalies": [], "source": "keyframe", "effect": "dark"}
+  ],
+  "clues": [
+    {"id": "blue_chain", "title": "青いチェーンロック", "text": "19:30、402号室の住人は白い電動自転車を太い青のチェーンで施錠した。", "clip": "01"},
+    {"id": "gray_hoodie", "title": "グレーのパーカー", "text": "19:30、402号室の住人は明るいグレーのパーカー姿で帰宅した。", "clip": "03"},
+    {"id": "key_unlock", "title": "鍵で外されたチェーン", "text": "23:50、フードの人物はチェーンを切らず、鍵で外して持ち去った。", "clip": "04"},
+    {"id": "elevator_keys", "title": "鍵束を回す男", "text": "23:50、同じグレーのパーカーの男が、鍵束を回しながら一人で1階へ降りた。", "clip": "05"},
+    {"id": "no_cut_chain", "title": "残っていないチェーン", "text": "00:05、駐輪場には切断されたチェーンも壊れた部品も残っていない。", "clip": "07"},
+    {"id": "envelope", "title": "白い封筒", "text": "00:05、女性が白い電動自転車を押して去り、パーカーの男は白い封筒をポケットにしまった。", "clip": "09"}
+  ],
+  "report": {
+    "questions": [
+      {"id": "what", "prompt": "電動自転車を持ち出したのは誰？", "options": [
+        {"id": "outsider", "label": "外部の自転車泥棒"},
+        {"id": "other_resident", "label": "別の住人"},
+        {"id": "owner", "label": "持ち主本人"}
+      ]},
+      {"id": "why", "prompt": "自転車はどうなった？", "options": [
+        {"id": "sold", "label": "売られた（盗難保険も請求）"},
+        {"id": "borrowed", "label": "知人に貸しただけ"},
+        {"id": "repair", "label": "修理に出された"}
+      ]}
+    ]
+  },
+  "solution": {
+    "answers": {"what": "owner", "why": "sold"},
+    "evidence": {
+      "what": ["key_unlock", "elevator_keys", "no_cut_chain", "gray_hoodie"],
+      "why": ["envelope"]
+    },
+    "wrong_if": {"what": "outsider"}
+  },
+  "verdicts": {
+    "correct": {"title": "真相解明", "text": "自転車を持ち出したのは402号室の住人本人だった。深夜、自分の鍵でチェーンを外し、外で待っていた女性に自転車を売り渡した。そのうえで盗難保険を請求しようとしていた。報告書は保険会社に送られた。"},
+    "partial": {"title": "一部正解", "text": "持ち主本人が持ち出したことは突き止めた。しかし、自転車がその後どうなったのかを見落としている。"},
+    "partial_evidence": {"title": "証拠不足", "text": "結論は合っている。だが、選んだ証拠ではそれを裏付けられない。"},
+    "wrong": {"title": "結論に誤り", "text": "チェーンは切られていない。泥棒が鍵を持っているだろうか。映像をもう一度確認しよう。"}
+  },
+  "hints": {
+    "wrong": ["04", "07"],
+    "partial": ["09"],
+    "partial_evidence": ["04", "05"]
+  }
+}

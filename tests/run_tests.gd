@@ -11,6 +11,7 @@ func _initialize() -> void:
 	_test_case_loads()
 	_test_verdicts()
 	_test_timestamp()
+	_test_case_index()
 	print("%d checks, %d failed" % [_count, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -61,3 +62,25 @@ func _test_timestamp() -> void:
 	u = ClipPlayer._compute_base_unix("2026/12/06", "22:10")
 	dt = Time.get_datetime_dict_from_unix_time(u)
 	check(dt.day == 6 and dt.hour == 22, "evening slot is case date")
+
+
+func _test_case_index() -> void:
+	var d = JSON.parse_string(FileAccess.get_file_as_string("res://data/cases/index.json"))
+	check(typeof(d) == TYPE_DICTIONARY, "index.json parses")
+	var products := {}
+	for p in d.get("products", []):
+		products[str(p.get("id", ""))] = true
+		check(str(p.get("store_id", "")).begins_with("jp.interest.cctv301."), "store id has bundle prefix")
+	var free := 0
+	for e in d.get("cases", []):
+		var prod := str(e.get("product", ""))
+		if prod == "":
+			free += 1
+			check(FileAccess.file_exists(str(e.get("path", ""))), "free case file exists: %s" % e.get("id"))
+		else:
+			check(products.has(prod), "case %s uses a known product" % e.get("id"))
+		if FileAccess.file_exists(str(e.get("path", ""))):
+			var c := CaseData.load_from_file(str(e["path"]))
+			check(c.is_valid(), "case %s is valid" % e.get("id"))
+			check(c.id == str(e.get("id")), "case %s id matches index" % e.get("id"))
+	check(free >= 1, "at least one free case")
