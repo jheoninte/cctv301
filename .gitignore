@@ -20,3 +20,6 @@ Thumbs.db
 
 # Exported builds (APK/AAB)
 builds/
+
+# Python
+__pycache__/
