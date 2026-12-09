@@ -10,6 +10,7 @@ Effects ("effect" in case.json):
   dark          lights off: darker frame
   dim_flicker   bulb dims once around the middle
   lights_sweep  lights switch on for a few seconds, then off (someone passing off-screen)
+  day           daytime: brighter, flatter, cooler frame
 
 Usage (repo root):  python tools/make_static_clips.py [case01]
 """
@@ -30,6 +31,7 @@ EFFECTS = {
     "dim_flicker": "eq=eval=frame:brightness='if(between(t,3.6,4.4),-0.2,0)'",
     # starts dark, lit from 1.5s to 5.5s
     "lights_sweep": "eq=eval=frame:brightness='if(between(t,1.5,5.5),0,-0.2)'",
+    "day": "eq=brightness=0.10:contrast=0.85:gamma=1.35:saturation=0.8",
 }
 
 
