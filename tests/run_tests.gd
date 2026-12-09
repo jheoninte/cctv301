@@ -15,6 +15,7 @@ func _initialize() -> void:
 	_test_haptics()
 	_test_rank()
 	_test_hint()
+	_test_ui_bits()
 	print("%d checks, %d failed" % [_count, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -156,4 +157,20 @@ func _test_hint() -> void:
 	var ads_node: Node = ads.new()
 	ads_node._ready()
 	check(ads_node.consent_done, "consent is done at once without the iOS plugin")
+	check(ads_node.is_debug_stand_in() == OS.is_debug_build(), "debug stand-in only in debug builds")
+	var got := []
+	ads_node.show_rewarded(func(r: String) -> void: got.append(r))
+	check(got == ["rewarded"], "debug stand-in rewards once (got %s)" % [got])
 	ads_node.free()
+
+
+func _test_ui_bits() -> void:
+	var icon := UiKit.ad_icon(30)
+	check(icon != null and icon.get_height() == 30 and icon.get_width() == 42, "ad icon size")
+	var img := icon.get_image()
+	check(img.get_pixel(5, 15).a > 0.9, "ad icon body is filled")
+	check(img.get_pixel(21, 15).a < 0.1, "ad icon play triangle is cut out")
+	check(img.get_pixel(0, 0).a < 0.1, "ad icon corners are rounded")
+	# Japanese line breaking (no 。 at a line start) needs ICU data in exports.
+	check(ProjectSettings.get_setting("internationalization/locale/include_text_server_data", false),
+		"exports include text server (ICU) data")

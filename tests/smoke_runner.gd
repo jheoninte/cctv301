@@ -132,7 +132,7 @@ func _run() -> void:
 	inv.end_guide()
 	await _frames()
 
-	# Hint button: no ad plugin here, so the hint is free. It stars the clue's
+	# Hint button: no ad plugin here, so the debug stand-in rewards at once. It stars the clue's
 	# camera and time slot and can jump straight to that clip.
 	var hint_clue := GameState.next_hint_clue()
 	if hint_clue == "":
@@ -214,6 +214,16 @@ func _run() -> void:
 	# Wrong report -> hints -> back to investigation.
 	main.go("report")
 	await _frames()
+	var rep = main.current
+	rep.fill({"what": "abducted"}, {"what": "bigger_bag"})
+	await _frames()
+	var ans_color: Color = rep._answer_pickers["what"].get_theme_color("font_color")
+	var empty_color: Color = rep._answer_pickers["courier"].get_theme_color("font_color")
+	if ans_color != UiKit.ACCENT or empty_color != UiKit.TEXT_DIM:
+		return _fail("chosen and empty report fields look the same")
+	if shots_dir != "":
+		await get_tree().create_timer(0.6).timeout
+	await _shot("4a_report_partial")
 	main.current.fill({"what": "abducted", "courier": "third_party"}, {"what": "bigger_bag", "courier": "courier_return"})
 	await _shot("4_report")
 	if main.current._submit.disabled:

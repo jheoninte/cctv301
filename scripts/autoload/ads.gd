@@ -12,8 +12,10 @@ extends Node
 ## show_rewarded(done) always calls done(result) exactly once:
 ##   "rewarded"    the player watched to the end
 ##   "skipped"     the ad was closed before the reward
-##   "unavailable" no ad (no plugin, not loaded, failed to show)
-## The hint is free on "unavailable": the player is never blocked by ads.
+##   "unavailable" no ad (not loaded, failed to show); a new one starts loading
+## The hint needs "rewarded". Debug builds without the native plugin (editor,
+## desktop, smoke tests) stand in for the ad and reward at once; release builds
+## without ads give no reward.
 
 signal ready_changed
 signal consent_finished
@@ -50,11 +52,24 @@ func unit_id() -> String:
 	return TEST_REWARDED_UNIT if OS.is_debug_build() else REWARDED_UNIT
 
 
+## Debug stand-in for the ad where there is no native plugin.
+func is_debug_stand_in() -> bool:
+	return not has_native() and OS.is_debug_build()
+
+
 func is_ready() -> bool:
-	return _ad != null
+	return _ad != null or is_debug_stand_in()
+
+
+## Start loading an ad now if none is loaded or loading (e.g. after a failure).
+func preload_ad() -> void:
+	_load()
 
 
 func show_rewarded(done: Callable) -> void:
+	if is_debug_stand_in():
+		done.call("rewarded")
+		return
 	if _ad == null:
 		done.call("unavailable")
 		_load()
@@ -158,5 +173,6 @@ func _load() -> void:
 		ready_changed.emit()
 	callback.on_ad_failed_to_load = func(_error: LoadAdError) -> void:
 		_loading = false
+		ready_changed.emit()
 		get_tree().create_timer(RETRY_SEC).timeout.connect(_load)
 	_loader.load(unit_id(), AdRequest.new(), callback)

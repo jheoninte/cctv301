@@ -75,11 +75,33 @@ func _selected(picker: OptionButton) -> String:
 
 
 func _refresh() -> void:
+	for qid in _answer_pickers:
+		_style_picker(_answer_pickers[qid])
+		_style_picker(_evidence_pickers[qid])
 	var ready := true
 	for qid in _answer_pickers:
 		if _selected(_answer_pickers[qid]) == "" or _selected(_evidence_pickers[qid]) == "":
 			ready = false
 	_submit.disabled = not ready
+
+
+## Placeholder ("…を選択") stays dim; a chosen answer is shown in the accent
+## colour with an accent bar on the left so filled fields stand out.
+func _style_picker(picker: OptionButton) -> void:
+	var chosen := _selected(picker) != ""
+	var color := UiKit.ACCENT if chosen else UiKit.TEXT_DIM
+	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		picker.add_theme_color_override(state, color)
+	var sb := UiKit.box(UiKit.ACCENT.darkened(0.78) if chosen else UiKit.PANEL_LIGHT, 10, 14)
+	if chosen:
+		sb.border_width_left = 6
+		sb.border_color = UiKit.ACCENT
+	for state in ["normal", "hover", "pressed"]:
+		picker.add_theme_stylebox_override(state, sb)
+
+
+func is_picker_chosen(qid: String, evidence: bool = false) -> bool:
+	return _selected((_evidence_pickers if evidence else _answer_pickers)[qid]) != ""
 
 
 ## Also used by the smoke test.
