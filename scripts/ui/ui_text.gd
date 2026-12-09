@@ -1,7 +1,8 @@
 class_name UiText
 extends RefCounted
-## All fixed UI strings (Japanese). Case-specific text lives in case.json.
-## Later: move to Godot translation CSV if we add more languages.
+## All fixed UI strings. Japanese source here; other languages come from
+## localization/strings.csv under the key "ui.<key>" (see scripts/core/l10n.gd).
+## Case-specific text lives in case.json.
 
 const JA := {
 	"app_title": "CCTV 301",
@@ -96,4 +97,4 @@ const JA := {
 
 
 static func t(key: String) -> String:
-	return str(JA.get(key, key))
+	return L10n.t("ui." + key, str(JA.get(key, key)))

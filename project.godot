@@ -26,6 +26,7 @@ config/icon="res://icon.png"
 
 [autoload]
 
+Loc="*res://scripts/autoload/loc.gd"
 GameState="*res://scripts/autoload/game_state.gd"
 Settings="*res://scripts/autoload/settings.gd"
 Sfx="*res://scripts/autoload/sfx.gd"
@@ -54,6 +55,7 @@ pointing/emulate_touch_from_mouse=true
 
 [internationalization]
 
+locale/translations=PackedStringArray("res://localization/strings.ja.translation", "res://localization/strings.ko.translation", "res://localization/strings.en.translation", "res://localization/strings.zh_CN.translation", "res://localization/strings.zh_TW.translation")
 locale/include_text_server_data=true
 
 [rendering]

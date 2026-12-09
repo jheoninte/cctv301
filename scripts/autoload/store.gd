@@ -48,6 +48,7 @@ func _load_index() -> void:
 	if typeof(d) != TYPE_DICTIONARY:
 		push_error("Bad %s" % INDEX_PATH)
 		return
+	L10n.localize_index(d)
 	products = d.get("products", [])
 	cases = d.get("cases", [])
 

@@ -150,7 +150,9 @@ func _stamp() -> void:
 	seal.add_theme_stylebox_override("panel", sb)
 	var box := UiKit.vbox(0)
 	seal.add_child(box)
-	var word := UiKit.story_label(UiText.t("solved_stamp"), 96, UiKit.ALERT, false)
+	var stamp_text := UiText.t("solved_stamp")
+	# 2 kanji / hangul fill the seal at 96 px; longer Latin words ("SOLVED") get smaller.
+	var word := UiKit.story_label(stamp_text, 96 if stamp_text.length() <= 2 else 64, UiKit.ALERT, false)
 	word.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(word)
 	var rk := UiKit.story_label(UiText.t("rank") % rank, 30, UiKit.ALERT, false)

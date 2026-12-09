@@ -8,6 +8,7 @@ var _count := 0
 
 
 func _initialize() -> void:
+	L10n.set_lang("ja")  # tests check the Japanese source text
 	_test_case_loads()
 	_test_verdicts()
 	_test_timestamp()
@@ -16,6 +17,7 @@ func _initialize() -> void:
 	_test_rank()
 	_test_hint()
 	_test_ui_bits()
+	_test_l10n()
 	print("%d checks, %d failed" % [_count, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -174,3 +176,28 @@ func _test_ui_bits() -> void:
 	# Japanese line breaking (no 。 at a line start) needs ICU data in exports.
 	check(ProjectSettings.get_setting("internationalization/locale/include_text_server_data", false),
 		"exports include text server (ICU) data")
+
+
+func _test_l10n() -> void:
+	var picks := {"ja_JP": "ja", "ko_KR": "ko", "en_US": "en", "en_GB": "en", "zh_CN": "zh_CN",
+		"zh_Hans_CN": "zh_CN", "zh-Hans-HK": "zh_CN", "zh_TW": "zh_TW", "zh_Hant_TW": "zh_TW",
+		"zh_HK": "zh_TW", "zh-Hant-MO": "zh_TW", "zh": "zh_CN", "fr_FR": "en", "de": "en", "": "en"}
+	for loc in picks:
+		check(L10n.pick(loc) == picks[loc], "locale %s -> %s (got %s)" % [loc, picks[loc], L10n.pick(loc)])
+	var ja_start := UiText.t("start")
+	var ja_case := CaseData.load_from_file("res://data/cases/case01/case.json")
+	for lang in ["ko", "en", "zh_CN", "zh_TW"]:
+		L10n.set_lang(lang)
+		check(UiText.t("start") != ja_start, "%s: UI text translated" % lang)
+		check(UiText.t("hint_point").count("%s") == 3, "%s: hint keeps its 3 placeholders" % lang)
+		for entry in ["case01", "case02", "case03", "case04"]:
+			var c := CaseData.load_from_file("res://data/cases/%s/case.json" % entry)
+			check(c.is_valid(), "%s %s still valid after translation" % [lang, entry])
+			if entry == "case01":
+				check(c.title != ja_case.title, "%s: case title translated" % lang)
+				check(str(c.clue("small_bag").get("title")) != str(ja_case.clue("small_bag").get("title")),
+					"%s: clue translated" % lang)
+				check(str(c.raw["verdicts"]["correct"]["text"]) != str(ja_case.raw["verdicts"]["correct"]["text"]),
+					"%s: verdict translated" % lang)
+	L10n.set_lang("ja")
+	check(UiText.t("start") == ja_start, "back to Japanese")
