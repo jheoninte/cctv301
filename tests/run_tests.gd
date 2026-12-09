@@ -16,6 +16,7 @@ func _initialize() -> void:
 	_test_rank()
 	_test_hint()
 	_test_ui_bits()
+	_test_analytics()
 	print("%d checks, %d failed" % [_count, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -174,3 +175,21 @@ func _test_ui_bits() -> void:
 	# Japanese line breaking (no 。 at a line start) needs ICU data in exports.
 	check(ProjectSettings.get_setting("internationalization/locale/include_text_server_data", false),
 		"exports include text server (ICU) data")
+
+
+func _test_analytics() -> void:
+	var script = load("res://scripts/autoload/analytics.gd")
+	check(script.valid_name("case_solved") and not script.valid_name("1bad") and not script.valid_name("has space")
+		and not script.valid_name("x".repeat(41)), "analytics event name rules")
+	var a: Node = script.new()
+	a._ready()
+	check(not a.enabled(), "analytics is off without the iOS plugin")
+	a.log_event("case_start", {"case_id": "case01", "ok": true, "n": 2, "long": "x".repeat(150)})
+	a.log_event("bad name")
+	if OS.is_debug_build():
+		var e: Dictionary = a.last("case_start")
+		check(e.get("params", {}).get("case_id") == "case01", "event kept for tests in debug")
+		check(e["params"]["ok"] == 1 and e["params"]["n"] == 2, "bools become 0/1, numbers stay")
+		check(str(e["params"]["long"]).length() == 100, "long values are cut to 100 chars")
+		check(a.last("bad name").is_empty(), "invalid names are dropped")
+	a.free()

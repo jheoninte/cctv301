@@ -37,6 +37,7 @@ func start_case(path: String = DEFAULT_CASE) -> bool:
 	if not case_data.is_valid():
 		push_error("Case failed to load: %s" % "\n".join(case_data.load_errors))
 		return false
+	Analytics.log_event("case_start", {"case_id": case_id})
 	return true
 
 
@@ -63,6 +64,8 @@ func mark(clip: Dictionary, t: float) -> Dictionary:
 				return {"status": "already", "clue": clue_id}
 			found_clues.append(clue_id)
 			found_at[clue_id] = t
+			Analytics.log_event("clue_found", {"case_id": case_id, "clue_id": clue_id,
+				"count": found_clues.size()})
 			clue_found.emit(clue_id)
 			return {"status": "new", "clue": clue_id}
 	wrong_marks += 1
@@ -79,6 +82,9 @@ func clip_has_found_clue(clip: Dictionary) -> bool:
 func submit_report(answers: Dictionary, evidence: Dictionary) -> Dictionary:
 	attempts += 1
 	last_verdict = Verdict.evaluate(case_data, answers, evidence)
+	Analytics.log_event("report_submit", {"case_id": case_id,
+		"result": str(last_verdict.get("result", "")),
+		"correct": str(last_verdict.get("result", "")) == "correct", "attempt": attempts})
 	for clip_id in last_verdict.get("hint_clips", []):
 		if not hint_clips.has(str(clip_id)):
 			hint_clips.append(str(clip_id))

@@ -25,6 +25,7 @@ Xcode 프로젝트를 내보내고 Archive → App Store Connect(TestFlight) 업
 ```
 godot --headless --path . --import
 godot --headless --path . --export-release "iOS" build/ios/CCTV301.xcodeproj
+python3 tools/ios_add_firebase_spm.py build/ios      # Firebase SDK를 Swift 패키지로 추가
 cd build/ios
 xcodebuild -project CCTV301.xcodeproj -scheme CCTV301 -configuration Release \
   -destination 'generic/platform=iOS' -archivePath $PWD/CCTV301.xcarchive \
@@ -33,6 +34,19 @@ xcodebuild -project CCTV301.xcodeproj -scheme CCTV301 -configuration Release \
 ```
 
 AdMob SDK는 Swift Package(`build/ios/admob_spm`)로 받으므로 첫 Archive는 인터넷이 필요하다.
+
+## 3-1. Firebase (Analytics + Crashlytics)
+
+- Firebase 프로젝트 `cctv301-game`, iOS 앱 `jp.interest.cctv301`.
+- `GoogleService-Info.plist`는 공개 저장소라 git에서 제외한다. Firebase 콘솔 → 프로젝트 설정 → iOS 앱에서 받아 `ios/plugins/firebase/`에 둔다. 없으면 내보내기가 실패한다.
+- 네이티브 연결은 `ios/plugins/firebase` (싱글턴 `Firebase`, 소스 `tools/ios_plugins/firebase/`). Firebase SDK는 헤더 없이 Objective-C 런타임으로 호출하고, SDK 자체는 위 스크립트가 AdMob의 Swift 패키지(`build/ios/admob_spm`)에 넣는다.
+- GDScript 쪽은 `Analytics` 오토로드(`scripts/autoload/analytics.gd`). iOS가 아니면 아무것도 보내지 않는다. 이벤트: prologue_skip/prologue_complete, case_start, clue_found, hint_requested/hint_rewarded/hint_ad_skipped/hint_ad_unavailable, report_submit, case_solved, purchase_start/purchase_success/purchase_restore. 게임 문구나 개인정보는 보내지 않는다.
+- 광고 개인화 신호는 기본 꺼짐. ATT를 허용했을 때만 Consent Mode `ad_personalization`/`ad_user_data`를 허용으로 바꾼다.
+- Crashlytics dSYM 업로드 (Archive 후):
+  ```
+  ~/Library/Developer/Xcode/DerivedData/CCTV301-*/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/upload-symbols \
+    -gsp ios/plugins/firebase/GoogleService-Info.plist -p ios build/ios/CCTV301.xcarchive/dSYMs
+  ```
 
 ## 4. 업로드
 

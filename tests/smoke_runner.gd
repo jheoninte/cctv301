@@ -258,6 +258,12 @@ func _run() -> void:
 	verdict.skip_recap()
 	await get_tree().create_timer(0.7).timeout
 	await _shot("6_verdict_correct")
+	for ev in ["prologue_skip", "case_start", "clue_found", "hint_requested", "hint_rewarded",
+			"report_submit", "case_solved", "purchase_start"]:
+		if Analytics.last(ev).is_empty():
+			return _fail("analytics event %s was not logged" % ev)
+	if Analytics.last("case_solved")["params"].get("case_id") != "case01":
+		return _fail("case_solved has no case id")
 	print("SMOKE OK (%d clues, %d attempts)" % [GameState.found_clues.size(), GameState.attempts])
 	# Let the verdict jingle finish so its stream is released before quitting.
 	await get_tree().create_timer(1.2).timeout

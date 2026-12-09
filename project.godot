@@ -32,6 +32,7 @@ Sfx="*res://scripts/autoload/sfx.gd"
 Store="*res://scripts/autoload/store.gd"
 Bgm="*res://scripts/autoload/bgm.gd"
 Haptics="*res://scripts/autoload/haptics.gd"
+Analytics="*res://scripts/autoload/analytics.gd"
 Ads="*res://scripts/autoload/ads.gd"
 
 [display]

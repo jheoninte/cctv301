@@ -138,6 +138,8 @@ func _request_tracking() -> void:
 				waited += 0.25
 			if int(att.get_status()) == 0:
 				await get_tree().create_timer(1.0).timeout
+	if Engine.has_singleton("ATT"):
+		Analytics.set_ad_personalization(int(Engine.get_singleton("ATT").get_status()) == 3)
 	_finish_consent()
 	_initialize()
 
