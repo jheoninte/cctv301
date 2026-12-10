@@ -5,6 +5,10 @@ extends RefCounted
 ## Case-specific text lives in case.json.
 
 const JA := {
+	"act_end": "%s　完",
+	"next_act": "次の幕",
+	"coming_soon_note": "次の事件ファイルは、近日届きます。",
+	"continue_case": "続きから　%s",
 	"opt_support": "応援する",
 	"opt_support_note": "App Storeでのレビューが、次の事件を作る力になります。",
 	"slow_on": "0.5倍速で再生中",

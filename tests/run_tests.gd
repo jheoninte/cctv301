@@ -134,7 +134,11 @@ func _test_case_index() -> void:
 	var free := 0
 	for e in d.get("cases", []):
 		var prod := str(e.get("product", ""))
-		if prod == "":
+		var coming: bool = e.has("teaser")
+		check(int(e.get("act", 0)) >= 1, "case %s has an act" % e.get("id"))
+		if coming:
+			check(str(e["teaser"]) != "", "coming case %s has a teaser" % e.get("id"))
+		elif prod == "":
 			free += 1
 			check(FileAccess.file_exists(str(e.get("path", ""))), "free case file exists: %s" % e.get("id"))
 		else:
@@ -144,6 +148,16 @@ func _test_case_index() -> void:
 			check(c.is_valid(), "case %s is valid" % e.get("id"))
 			check(c.id == str(e.get("id")), "case %s id matches index" % e.get("id"))
 	check(free >= 1, "at least one free case")
+	# Acts: every case's act is listed, acts run in order, and each act has a name.
+	var act_names := {}
+	for a in d.get("acts", []):
+		act_names[int(a.get("act", 0))] = str(a.get("name", ""))
+	var last_act := 1
+	for e in d.get("cases", []):
+		var a := int(e.get("act", 1))
+		check(act_names.has(a) and act_names[a] != "", "act %d of %s is named" % [a, e.get("id")])
+		check(a >= last_act, "acts run in order at %s" % e.get("id"))
+		last_act = a
 
 
 func _test_haptics() -> void:

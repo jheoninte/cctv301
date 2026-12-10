@@ -34,6 +34,9 @@ func _shot(shot_name: String) -> void:
 	# Let the screen-change veil clear so the shot shows the screen itself.
 	while main._dark != null and main._dark.modulate.a > 0.02:
 		await get_tree().process_frame
+	# ...and any screen effect (file cover, REC, ...) is gone.
+	while main.get_children().any(func(c: Node): return c.name.begins_with("Transition_")):
+		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	DirAccess.make_dir_recursive_absolute(shots_dir)
 	get_viewport().get_texture().get_image().save_png(shots_dir.path_join(shot_name + ".png"))
@@ -65,6 +68,7 @@ func _run() -> void:
 	await _frames()
 	if main.current_name != "briefing" or GameState.case_id != "case01":
 		return _fail("prologue did not open case01 briefing")
+	Settings.solved.clear()  # a fresh player: the title's main button opens the case files
 	main.go("title")
 	await _frames(3)
 	await get_tree().create_timer(0.6).timeout
@@ -485,6 +489,41 @@ func _run() -> void:
 	await _frames()
 	if main.current_name != "briefing" or not GameState.found_clues.is_empty() or Settings.ranks.get("case01", "") == "":
 		return _fail("replaying a solved case did not start fresh with the rank kept")
+	# Season file: act headers, and cases not in this version show as coming soon.
+	main.go("cases")
+	await _frames()
+	if main.current.find_child("Act_1", true, false) == null or main.current.find_child("Act_2", true, false) == null:
+		return _fail("case files have no act headers")
+	var coming := main.current.find_child("Case_case05", true, false) as Button
+	if coming == null or not coming.disabled:
+		return _fail("a case not in this version should be listed but closed")
+	await _shot("8_case_files_acts")
+	# End of act 1: after case 4 the interlude names act 2 and leads to the case files.
+	var saved_solved := Settings.solved.duplicate()
+	for cid in ["case01", "case02", "case03", "case04"]:
+		Settings.solved[cid] = true
+	if not GameState.start_case("res://data/cases/case04/case.json"):
+		return _fail("case04 did not load")
+	main.go("interlude")
+	await _frames(3)
+	main.current.skip()
+	await _frames()
+	if main.current.find_child("NextAct", true, false) == null:
+		return _fail("interlude does not name the next act")
+	var to_files := main.current.find_child("NextButton", true, false) as Button
+	if to_files == null or main.current.find_child("ComingNote", true, false) == null:
+		return _fail("interlude without the next case should say it is coming")
+	await _shot("9_interlude")
+	to_files.pressed.emit()
+	await _frames()
+	if main.current_name != "cases":
+		return _fail("interlude did not return to the case files")
+	# The title's main button now continues; with every installed case solved it opens the files.
+	main.go("title")
+	await _frames()
+	if (main.current.find_child("StartButton", true, false) as Button).text != UiText.t("start"):
+		return _fail("title should not offer to continue when no case is open")
+	Settings.solved = saved_solved
 	print("SMOKE OK (%d clues, %d attempts)" % [clues_found, attempts])
 	# Let the verdict jingle finish so its stream is released before quitting.
 	await get_tree().create_timer(1.2).timeout

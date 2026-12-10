@@ -51,7 +51,12 @@ func _rebuild() -> void:
 	for c in _list.get_children():
 		_list.remove_child(c)
 		c.queue_free()
+	var act := 0
 	for entry in Store.cases:
+		var a := int(entry.get("act", 1))
+		if a != act and not Store.acts.is_empty():
+			act = a
+			_list.add_child(_act_header(a))
 		_list.add_child(_case_button(entry))
 	if not Store.no_ads():
 		_list.add_child(_no_ads_card())
@@ -68,10 +73,10 @@ func _case_button(entry: Dictionary) -> Control:
 	var installed := Store.case_installed(entry)
 	var unlocked := Store.case_unlocked(entry)
 	var state: String
-	if not unlocked:
-		state = UiText.t("case_locked")
-	elif not installed:
+	if not installed:
 		state = UiText.t("case_coming")
+	elif not unlocked:
+		state = UiText.t("case_locked")
 	elif Settings.solved.has(id):
 		state = UiText.t("case_solved")
 		if Settings.ranks.has(id):
@@ -115,6 +120,21 @@ func _case_button(entry: Dictionary) -> Control:
 			pic.texture = load(kf)
 	if not unlocked:
 		pic.modulate = Color(0.55, 0.6, 0.62)
+	if data == null:
+		# Not in this version yet: a dark monitor instead of a frame.
+		var dark := ColorRect.new()
+		dark.color = Color(0, 0, 0, 0.45)
+		dark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		dark.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		pic.add_child(dark)
+		var ns := UiKit.label("NO SIGNAL", 16, Color(UiKit.TEXT_DIM, 0.7), false)
+		if UiKit.mono_font():
+			ns.add_theme_font_override("font", UiKit.mono_font())
+		ns.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		ns.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		ns.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		ns.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pic.add_child(ns)
 	row.add_child(pic)
 	var text := UiKit.vbox(4)
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -130,13 +150,16 @@ func _case_button(entry: Dictionary) -> Control:
 		var brief: Array = data.raw.get("briefing", [])
 		if brief.size() > 1:
 			text.add_child(UiKit.story_label(str(brief[1]), 19, UiKit.TEXT_DIM))
+	elif entry.has("teaser"):
+		# Not in this version yet: the one-line teaser stands in for the synopsis.
+		text.add_child(UiKit.story_label(str(entry["teaser"]), 19, UiKit.TEXT_DIM))
 	for c in text.get_children():
 		(c as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(text)
 	card.add_child(row)
 	card.add_child(b)
 	# Locked cases stay tappable (dimmed) and say how to open them.
-	b.disabled = unlocked and not installed
+	b.disabled = not installed
 	if not unlocked:
 		card.modulate = Color(1, 1, 1, 0.75)
 		b.modulate = card.modulate
@@ -144,6 +167,43 @@ func _case_button(entry: Dictionary) -> Control:
 		UiKit.click(b)
 		open_case(id))
 	return card
+
+
+## Act divider: 「第二幕　見えない住人　　解決 1/4」.
+func _act_header(act: int) -> Control:
+	var info := Store.act_info(act)
+	var total := 0
+	var solved := 0
+	for e in Store.cases:
+		if int(e.get("act", 1)) == act:
+			total += 1
+			if Settings.solved.has(str(e.get("id", ""))):
+				solved += 1
+	var row := HBoxContainer.new()
+	row.name = "Act_%d" % act
+	row.add_theme_constant_override("separation", 14)
+	var label := UiKit.story_label("%s　%s" % [info.get("label", ""), info.get("name", "")], 26,
+		UiKit.ACCENT if solved == total else ConsoleStyle.TEXT)
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(label)
+	var count := UiKit.label("%d／%d" % [solved, total], 20, UiKit.TEXT_DIM, false)
+	count.name = "ActCount"
+	count.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(count)
+	var pad := Control.new()
+	pad.custom_minimum_size.x = 14  # clear of the scroll bar
+	row.add_child(pad)
+	var box := UiKit.vbox(6)
+	if act > 1:
+		var gap := Control.new()
+		gap.custom_minimum_size.y = 10
+		box.add_child(gap)
+	box.add_child(row)
+	var rule := ColorRect.new()
+	rule.color = Color(ConsoleStyle.CYAN, 0.35)
+	rule.custom_minimum_size = Vector2(0, 2)
+	box.add_child(rule)
+	return box
 
 
 func _no_ads_card() -> Control:

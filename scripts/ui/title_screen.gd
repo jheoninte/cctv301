@@ -11,6 +11,7 @@ var player: ClipPlayer
 var _static: ColorRect
 var _case: CaseData
 var _loop_i := 0
+var _continue: Dictionary = {}  # next case to open from the main button ({} = case files)
 
 
 func _ready() -> void:
@@ -61,7 +62,13 @@ func _ready() -> void:
 	s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(s)
 	v.add_child(UiKit.spacer())
-	var start := UiKit.button(UiText.t("start"), 100)
+	# After the first solve, the main button goes straight on to the next case.
+	var nxt := Store.next_open_case()
+	_continue = nxt if not Settings.solved.is_empty() else {}
+	var start_text := UiText.t("start")
+	if not _continue.is_empty():
+		start_text = UiText.t("continue_case") % str(_continue.get("number", ""))
+	var start := UiKit.button(start_text, 100)
 	ConsoleStyle.primary(start, "search")
 	start.name = "StartButton"
 	start.pressed.connect(_on_start)
@@ -112,4 +119,7 @@ func _next_clip() -> void:
 
 
 func _on_start() -> void:
-	navigate.emit("cases")
+	if not _continue.is_empty() and GameState.start_case(str(_continue["path"])):
+		navigate.emit("briefing")
+	else:
+		navigate.emit("cases")

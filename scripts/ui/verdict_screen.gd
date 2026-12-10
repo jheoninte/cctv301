@@ -112,11 +112,17 @@ func _ready() -> void:
 		_share_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		v.add_child(_share_note)
 		var nxt := next_case()
+		var act_ends := not nxt.is_empty() and int(nxt.get("act", 1)) != Store.act_of(GameState.case_id)
+		if not act_ends and not nxt.is_empty() and not Store.case_installed(nxt):
+			nxt = {}  # next case not in this version yet: the case files are the way on
 		if not nxt.is_empty():
 			# Lead straight into the next case (or to the case pack if it is locked).
 			next_button = UiKit.button(UiText.t("next_case"), 100)
 			ConsoleStyle.primary(next_button, "next")
-			next_button.pressed.connect(func(): _after_ad(_go_next.bind(nxt)))
+			if act_ends:
+				next_button.pressed.connect(func(): _after_ad(navigate.emit.bind("interlude")))
+			else:
+				next_button.pressed.connect(func(): _after_ad(_go_next.bind(nxt)))
 			var files := UiKit.button(UiText.t("to_cases"), 76)
 			files.name = "FilesButton"
 			files.size_flags_horizontal = Control.SIZE_EXPAND_FILL

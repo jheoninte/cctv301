@@ -467,3 +467,25 @@ case.case03.clue.lobby_smoker.title,深夜の喫煙,한밤의 흡연,Late-Night 
 case.case03.clue.lobby_smoker.text,02:00、スウェットの男がエレベーターから降りてくる。ロビーでタバコに火をつけ、歩き回る。,"02:00, 추리닝 차림의 남자가 엘리베이터에서 내린다. 로비에서 담배에 불을 붙이고 서성인다.","02:00. A man in sweats steps out of the elevator, lights a cigarette in the lobby, and paces.",02:00，一名穿运动服的男子走出电梯，在大厅点了根烟，走来走去。,02:00，一名穿運動服的男子走出電梯，在大廳點了根菸，來回踱步。
 case.case04.clue.uniformed_courier.title,緑の制服の配達員,초록 제복의 택배기사,Courier in Green,绿色制服的快递员,綠色制服的宅配員
 case.case04.clue.uniformed_courier.text,翌日10:00、緑の制服の配達員が、伝票の貼られた箱を持って非常階段を下りていく。顔は隠していない。,"다음 날 10:00, 초록색 제복의 택배기사가 송장이 붙은 상자를 들고 비상계단을 내려간다. 얼굴은 가리지 않았다.","Next day, 10:00. A courier in a green uniform carries a labeled box down the emergency stairs. Face in plain view.",次日10:00，一名穿绿色制服的快递员拿着贴有运单的箱子走下安全楼梯，没有遮脸。,隔天10:00，一名穿綠色制服的宅配員拿著貼有託運單的箱子走下逃生梯，沒有遮臉。
+ui.act_end,%s　完,%s 끝,End of %s,%s　完,%s　完
+ui.next_act,次の幕,다음 막,Next Act,下一幕,下一幕
+ui.coming_soon_note,次の事件ファイルは、近日届きます。,다음 사건 파일은 곧 도착합니다.,The next case files arrive soon.,下一份案件档案即将送达。,下一份案件檔案即將送達。
+ui.continue_case,続きから　%s,이어서　%s,Continue: %s,继续　%s,繼續　%s
+index.act1.label,第一幕,제1막,Act I,第一幕,第一幕
+index.act1.name,301号室,301호,Room 301,301室,301號房
+index.act2.label,第二幕,제2막,Act II,第二幕,第二幕
+index.act2.name,見えない住人,보이지 않는 입주민,The Unseen Resident,看不见的住户,看不見的住戶
+index.act3.label,第三幕,제3막,Act III,第三幕,第三幕
+index.act3.name,見守る人,지켜보는 사람,The One Who Watches Over,守望的人,守望的人
+index.case05.title,真夜中の足音,한밤의 발소리,Footsteps at Midnight,午夜的脚步声,午夜的腳步聲
+index.case05.teaser,深夜1時、2階に響く足音。疑われたのは「その時間はまだ外にいた」と言う住人だった。,"새벽 1시, 2층에 울리는 발소리. 의심받은 입주민은 ""그 시간엔 아직 밖에 있었다""고 말한다.","1 a.m., footsteps thud through the second floor. The man everyone suspects says he wasn't even home yet.",凌晨1点，2楼响起脚步声。被怀疑的住户说：“那时我还没回家。”,凌晨1點，2樓響起腳步聲。被懷疑的住戶說：「那時我還沒回家。」
+index.case06.title,届かない置き配,도착하지 않은 택배,The Missing Doorstep Delivery,没收到的门口快递,沒收到的門口宅配
+index.case06.teaser,玄関の前に置き配されたはずの水が、消えた。,문 앞에 두고 갔다던 생수 택배가 사라졌다.,A case of bottled water left at the door has vanished.,说是放在门口的一箱水，不见了。,說是放在門口的一箱水，不見了。
+index.case07.title,401号室の猫,401호의 고양이,The Cat in Room 401,401室的猫,401號房的貓
+index.case07.teaser,引っ越しの日、401号室の猫がいなくなった。,"이삿날, 401호의 고양이가 사라졌다.","On moving day, the cat from Room 401 disappeared.",搬家那天，401室的猫不见了。,搬家那天，401號房的貓不見了。
+index.case08.title,点検業者,점검업자,The Inspectors,检修人员,檢修人員
+index.case08.teaser,「消防設備の点検です」。管理会社は、そんな点検を頼んでいない。,"""소방 설비 점검입니다."" 관리사무소는 그런 점검을 맡긴 적이 없다.","""Fire safety inspection."" The management company never ordered one.",“消防设备检查。”物业公司从没安排过这种检查。,「消防設備檢查。」管委會從沒安排過這種檢查。
+index.case09.title,消えた4分間,사라진 4분,The Missing Four Minutes,消失的4分钟,消失的4分鐘
+index.case09.teaser,エントランスの映像が、毎晩4分だけ消えている。,현관 CCTV 영상이 매일 밤 4분씩 사라진다.,"Every night, four minutes vanish from the entrance footage.",入口的监控录像，每晚都少了4分钟。,入口的監視器錄影，每晚都少了4分鐘。
+index.case10.title,赤い帽子,빨간 모자,The Red Hat,红帽子,紅帽子
+index.case10.teaser,雪の夜、102号室の住人が帰ってこなかった。,"눈 오는 밤, 102호 입주민이 돌아오지 않았다.","On a snowy night, the resident of Room 102 never came home.",雪夜，102室的住户没有回来。,雪夜，102號房的住戶沒有回來。

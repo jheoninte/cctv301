@@ -19,6 +19,7 @@ const INDEX_PATH := "res://data/cases/index.json"
 
 var products: Array = []  # from index.json
 var cases: Array = []  # from index.json
+var acts: Array = []  # from index.json: {act, label, name}
 var owned: Dictionary = {}  # product id -> true
 var prices: Dictionary = {}  # product id -> localized price string from the store
 
@@ -60,6 +61,7 @@ func _load_index() -> void:
 	L10n.localize_index(d)
 	products = d.get("products", [])
 	cases = d.get("cases", [])
+	acts = d.get("acts", [])
 
 
 func has_store() -> bool:
@@ -87,6 +89,35 @@ const NO_ADS := "noads"
 ## Bought 広告なし＋ヒント無制限.
 func no_ads() -> bool:
 	return owned.has(NO_ADS)
+
+
+## The case entry for an id ({} if unknown).
+func case_entry(id: String) -> Dictionary:
+	for e in cases:
+		if str(e.get("id", "")) == id:
+			return e
+	return {}
+
+
+## Act number of a case (1 when the index has no acts).
+func act_of(id: String) -> int:
+	return int(case_entry(id).get("act", 1))
+
+
+## {act, label, name} for an act number ({} if unknown).
+func act_info(act: int) -> Dictionary:
+	for a in acts:
+		if int(a.get("act", 0)) == act:
+			return a
+	return {}
+
+
+## The first case the player can open now and has not solved ({} if none).
+func next_open_case() -> Dictionary:
+	for e in cases:
+		if not Settings.solved.has(str(e.get("id", ""))):
+			return e if case_unlocked(e) and case_installed(e) else {}
+	return {}
 
 
 ## A case can be played when its file exists and the case before it is solved.

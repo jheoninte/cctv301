@@ -1,6 +1,6 @@
 extends Control
 ## Root scene: owns the theme and swaps full-screen pages.
-## Flow: (first launch: prologue -> briefing) title -> cases -> briefing -> investigation <-> report -> verdict -> (investigation | title)
+## Flow: (first launch: prologue -> briefing) title -> cases -> briefing -> investigation <-> report -> verdict -> (investigation | cases | next briefing | interlude)
 
 const SCREENS := {
 	"prologue": preload("res://scripts/ui/prologue_screen.gd"),
@@ -12,6 +12,7 @@ const SCREENS := {
 	"verdict": preload("res://scripts/ui/verdict_screen.gd"),
 	"options": preload("res://scripts/ui/options_screen.gd"),
 	"reconstruction": preload("res://scripts/ui/reconstruction_screen.gd"),
+	"interlude": preload("res://scripts/ui/interlude_screen.gd"),
 }
 
 var current: ScreenBase
@@ -45,11 +46,13 @@ func go(screen_name: String) -> void:
 		return
 	if current:
 		current.queue_free()
+	var from := current_name
 	current = SCREENS[screen_name].new()
 	current_name = screen_name
 	current.navigate.connect(go)
 	add_child(current)
 	_transition()
+	Transitions.play(self, from, screen_name)
 
 
 ## Brief "channel change" between screens: a dark veil with faint static that clears.

@@ -226,3 +226,8 @@ static func localize_index(d: Dictionary) -> void:
 		p["title"] = t("index.product.%s.title" % p.get("id", ""), str(p.get("title", "")))
 	for c in d.get("cases", []):
 		c["title"] = t("index.%s.title" % c.get("id", ""), str(c.get("title", "")))
+		if c.has("teaser"):
+			c["teaser"] = t("index.%s.teaser" % c.get("id", ""), str(c["teaser"]))
+	for a in d.get("acts", []):
+		a["label"] = t("index.act%d.label" % int(a.get("act", 0)), str(a.get("label", "")))
+		a["name"] = t("index.act%d.name" % int(a.get("act", 0)), str(a.get("name", "")))
