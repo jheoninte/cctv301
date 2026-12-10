@@ -1,6 +1,6 @@
 extends Control
 ## Root scene: owns the theme and swaps full-screen pages.
-## Flow: (first launch: prologue -> briefing) title -> cases -> briefing -> investigation <-> report -> verdict -> (investigation | title)
+## Flow: (first launch: prologue -> briefing) title -> cases -> briefing -> investigation <-> report -> verdict -> (investigation | cases | next briefing | interlude)
 
 const SCREENS := {
 	"prologue": preload("res://scripts/ui/prologue_screen.gd"),
@@ -10,6 +10,9 @@ const SCREENS := {
 	"investigation": preload("res://scripts/ui/investigation_screen.gd"),
 	"report": preload("res://scripts/ui/report_screen.gd"),
 	"verdict": preload("res://scripts/ui/verdict_screen.gd"),
+	"options": preload("res://scripts/ui/options_screen.gd"),
+	"reconstruction": preload("res://scripts/ui/reconstruction_screen.gd"),
+	"interlude": preload("res://scripts/ui/interlude_screen.gd"),
 }
 
 var current: ScreenBase
@@ -24,10 +27,17 @@ func _ready() -> void:
 	bg.color = UiKit.BG
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
+	move_child(ConsoleStyle.add_background(self), bg.get_index() + 1)
+	# On iOS the ad consent / tracking popups come first; the prologue (music,
+	# typing, haptics) starts only after they are answered.
+	if not Ads.consent_done:
+		await Ads.consent_finished
 	var show_prologue := not Settings.prologue_seen or "--prologue" in OS.get_cmdline_user_args()
 	go("prologue" if show_prologue else "title")
 	if "--smoke" in OS.get_cmdline_user_args():
 		add_child(preload("res://tests/smoke_runner.gd").new())
+	elif "--demo" in OS.get_cmdline_user_args():
+		add_child(load("res://tests/demo_runner.gd").new())
 
 
 func go(screen_name: String) -> void:
@@ -36,11 +46,13 @@ func go(screen_name: String) -> void:
 		return
 	if current:
 		current.queue_free()
+	var from := current_name
 	current = SCREENS[screen_name].new()
 	current_name = screen_name
 	current.navigate.connect(go)
 	add_child(current)
 	_transition()
+	Transitions.play(self, from, screen_name)
 
 
 ## Brief "channel change" between screens: a dark veil with faint static that clears.

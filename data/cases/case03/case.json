@@ -19,44 +19,71 @@
     {"id": "01", "camera": "C6", "slot": 0, "duration": 8.0, "desc": "ベージュのカーディガンの女性が、半透明のゴミ袋を手前左の山に置いていく。", "anomalies": [{"clue": "bag_position", "start": 2.0, "end": 6.5}]},
     {"id": "02", "camera": "C7", "slot": 0, "duration": 8.0, "desc": "203号室から出てきた女性が、膨らんだモバイルバッテリーを振ってからゴミ袋に入れる。", "anomalies": [{"clue": "swollen_battery", "start": 1.0, "end": 6.0}]},
     {"id": "03", "camera": "C1", "slot": 0, "duration": 8.0, "desc": "無人のエントランス。", "anomalies": [], "source": "keyframe", "effect": "steady"},
-    {"id": "04", "camera": "C6", "slot": 1, "duration": 8.0, "desc": "静かなゴミ置き場。", "anomalies": [], "source": "keyframe", "effect": "steady"},
-    {"id": "05", "camera": "C7", "slot": 1, "duration": 8.0, "desc": "無人の外廊下。", "anomalies": [], "source": "keyframe", "effect": "dim_flicker"},
+    {"id": "04", "camera": "C6", "slot": 1, "duration": 8.0, "desc": "静かなゴミ置き場。センサーライトが数秒だけ点き、また消える。", "anomalies": [{"clue": "trash_light", "start": 1.5, "end": 5.5}], "source": "keyframe", "effect": "lights_sweep"},
+    {"id": "05", "camera": "C7", "slot": 1, "duration": 8.0, "desc": "無人の外廊下。", "anomalies": [{"clue": "corridor_flicker", "start": 3.0, "end": 5.2}], "source": "keyframe", "effect": "dim_flicker"},
     {"id": "06", "camera": "C1", "slot": 1, "duration": 8.0, "desc": "紺色のジャンパーの男がタバコを消し、吸い殻を携帯灰皿に入れてエレベーターへ向かう。", "anomalies": [{"clue": "pocket_ashtray", "start": 2.0, "end": 7.0}]},
     {"id": "07", "camera": "C6", "slot": 2, "duration": 8.0, "desc": "暗いゴミ置き場。誰も近づかない。", "anomalies": [{"clue": "nobody_came", "start": 0.5, "end": 7.5}], "source": "keyframe", "effect": "dark"},
     {"id": "08", "camera": "C7", "slot": 2, "duration": 8.0, "desc": "無人の外廊下。", "anomalies": [], "source": "keyframe", "effect": "steady"},
-    {"id": "09", "camera": "C1", "slot": 2, "duration": 8.0, "desc": "照明の落ちたエントランス。", "anomalies": [], "source": "keyframe", "effect": "dark"},
+    {"id": "09", "camera": "C1", "slot": 2, "duration": 8.0, "desc": "スウェットの男がエレベーターから降り、ロビーでタバコに火をつけて歩き回る。", "anomalies": [{"clue": "lobby_smoker", "start": 0.5, "end": 8.0}]},
     {"id": "10", "camera": "C6", "slot": 3, "duration": 8.0, "desc": "手前左のゴミ袋の一つから白い煙が上がり、中で小さな火がちらつく。", "anomalies": [{"clue": "fire_spot", "start": 1.5, "end": 8.0}]},
     {"id": "11", "camera": "C7", "slot": 3, "duration": 8.0, "desc": "無人の外廊下。", "anomalies": [], "source": "keyframe", "effect": "steady"},
     {"id": "12", "camera": "C1", "slot": 3, "duration": 8.0, "desc": "照明の落ちたエントランス。", "anomalies": [], "source": "keyframe", "effect": "dark"}
   ],
   "clues": [
-    {"id": "swollen_battery", "title": "膨らんだバッテリー", "text": "21:00、203号室の女性は膨らんだモバイルバッテリーを燃えるゴミの袋に入れた。", "clip": "02"},
-    {"id": "bag_position", "title": "置かれた袋の位置", "text": "21:00、同じ女性がその袋をゴミ置き場の手前左の山に置いた。", "clip": "01"},
-    {"id": "pocket_ashtray", "title": "携帯灰皿", "text": "23:30、205号室の男はタバコを消し、吸い殻を携帯灰皿にしまった。", "clip": "06"},
-    {"id": "nobody_came", "title": "誰も来ない深夜", "text": "02:00、ゴミ置き場に近づいた人物はいない。", "clip": "07"},
-    {"id": "fire_spot", "title": "煙の出た袋", "text": "03:40、煙は手前左の山の袋の中から上がった。中で小さな火がちらついている。", "clip": "10"}
+    {"id": "swollen_battery", "title": "膨らんだバッテリー", "text": "21:00、203号室から出てきた女性が、膨らんだモバイルバッテリーを振ってからゴミ袋に入れる。", "clip": "02"},
+    {"id": "bag_position", "title": "置かれた袋の位置", "text": "21:00、ベージュのカーディガンの女性が、半透明のゴミ袋を手前左の山に置いていく。", "clip": "01"},
+    {"id": "pocket_ashtray", "title": "携帯灰皿", "text": "23:30、紺色のジャンパーの男がタバコを消し、吸い殻を携帯灰皿に入れてエレベーターへ向かう。", "clip": "06"},
+    {"id": "nobody_came", "title": "誰も来ない深夜", "text": "02:00、ゴミ置き場に近づく人影はない。", "clip": "07"},
+    {"id": "fire_spot", "title": "煙の出た袋", "text": "03:40、手前左の山のゴミ袋から白い煙。袋の中で小さな火がちらついている。", "clip": "10"},
+    {"id": "corridor_flicker", "title": "ちらつく外廊下", "text": "23:30、2階外廊下の照明が一瞬暗くなる。人の姿はない。", "clip": "05"},
+    {"id": "trash_light", "title": "ゴミ置き場の明かり", "text": "23:30、ゴミ置き場のセンサーライトが数秒だけ点き、また消える。画面に人は映らない。", "clip": "04"},
+    {"id": "lobby_smoker", "title": "深夜の喫煙", "text": "02:00、スウェットの男がエレベーターから降りてくる。ロビーでタバコに火をつけ、歩き回る。", "clip": "09"}
   ],
   "report": {
     "questions": [
-      {"id": "what", "prompt": "煙の原因は？", "options": [
-        {"id": "cigarette", "label": "タバコの吸い殻"},
-        {"id": "battery", "label": "捨てられたモバイルバッテリー"},
-        {"id": "arson", "label": "外部の人間による放火"}
-      ]},
-      {"id": "who", "prompt": "火元の袋を出したのは？", "options": [
-        {"id": "r205", "label": "205号室の男性"},
-        {"id": "r203", "label": "203号室の女性"},
-        {"id": "outsider", "label": "マンションの外の人物"}
-      ]}
+      {
+        "id": "what",
+        "prompt": "煙の原因は？",
+        "options": [
+          { "id": "cigarette", "label": "タバコの吸い殻" },
+          { "id": "battery", "label": "捨てられたモバイルバッテリー" },
+          { "id": "arson", "label": "外部の人間による放火" }
+        ],
+        "miss": "深夜、ゴミ置き場に近づいた人物はいない。火は袋の中から出ている。",
+        "hint_clips": ["07", "10"]
+      },
+      {
+        "id": "who",
+        "prompt": "火元の袋を出したのは？",
+        "options": [
+          { "id": "r205", "label": "205号室の男性" },
+          { "id": "r203", "label": "203号室の女性" },
+          { "id": "outsider", "label": "マンションの外の人物" }
+        ],
+        "miss": "煙が出たのは手前左の袋。その袋を置いたのは誰か、21:00の映像を見直そう。",
+        "hint_clips": ["01", "02"]
+      },
+      {
+        "id": "ashtray",
+        "prompt": "205号室の男性は、吸い殻をどうした？",
+        "options": [
+          { "id": "dumped", "label": "ゴミ置き場に捨てた" },
+          { "id": "carried", "label": "携帯灰皿に入れて持ち帰った" },
+          { "id": "street", "label": "植え込みに捨てた" }
+        ],
+        "miss": "205号室の男性がタバコを消したあと、何をしたかを見直そう。",
+        "hint_clips": ["06"]
+      }
     ]
   },
   "solution": {
-    "answers": {"what": "battery", "who": "r203"},
+    "answers": { "what": "battery", "who": "r203", "ashtray": "carried" },
     "evidence": {
       "what": ["swollen_battery", "fire_spot", "pocket_ashtray", "nobody_came"],
-      "who": ["bag_position", "swollen_battery"]
+      "who": ["bag_position", "swollen_battery", "fire_spot"],
+      "ashtray": ["pocket_ashtray", "nobody_came"]
     },
-    "wrong_if": {"what": "cigarette"}
+    "wrong_if": { "what": "cigarette" }
   },
   "verdicts": {
     "correct": {"title": "真相解明", "text": "火元は203号室の住人が燃えるゴミに混ぜた、膨らんだモバイルバッテリーだった。悪意はなく、捨て方を知らなかっただけだ。205号室の住人への疑いは晴れ、管理会社は電池の正しい捨て方を掲示した。"},
@@ -68,5 +95,17 @@
     "wrong": ["06", "10"],
     "partial": ["01", "02"],
     "partial_evidence": ["02", "10"]
-  }
+  },
+  "epilogue": [
+    "翌朝、203号室の住人が管理人室を訪ねてきた。",
+    "「知らなかったんです」と、何度も頭を下げたという。",
+    "205号室の住人は、今日も外で携帯灰皿を手にしている。"
+  ],
+  "reconstruction": [
+    { "clip": "02", "text": "203号室の女性が、膨らんだモバイルバッテリーを燃えるゴミの袋に入れる。" },
+    { "clip": "01", "text": "その袋は、ゴミ置き場の手前左の山に置かれた。" },
+    { "clip": "06", "text": "205号室の男性はタバコを消し、吸い殻を携帯灰皿にしまった。" },
+    { "clip": "07", "text": "深夜。ゴミ置き場には、誰も近づいていない。" },
+    { "clip": "10", "text": "明け方。手前左の袋の中で、バッテリーが発火した。" }
+  ]
 }

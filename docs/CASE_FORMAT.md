@@ -7,7 +7,7 @@
 |---|---|
 | `id` | 케이스 id. 영상·키프레임 폴더 이름과 같아야 한다 (`case01`) |
 | `title`, `subtitle` | 화면에 나오는 제목 |
-| `date` | 사건 당일 날짜 `YYYY/MM/DD`. 12시 이전 시간대는 다음 날로 표시된다 |
+| `date` | 사건 당일 날짜 `YYYY/MM/DD`. 12시 이전 시간대는 다음 날로 표시된다. `"翌HH:MM"` 시간대는 언제나 다음 날 |
 | `briefing` | 브리핑 문장 배열 |
 | `cameras[]` | `id`(C1…), `label`(화면 왼쪽 위 `CAM-01`), `name`(`1F エントランス`) |
 | `slots[]` | 시간대 문자열 `"HH:MM"`. 순서가 버튼 순서 |
@@ -20,6 +20,10 @@
 | `solution.wrong_if` | 질문 id → 이 답이면 바로 오답 |
 | `verdicts` | `correct`, `partial`, `partial_evidence`, `wrong` 각각 `title`, `text` |
 | `hints` | 판정 결과 → 힌트로 ★ 표시할 클립 id 목록 |
+| `daytime` | (선택) `true`면 낮 사건. 12시 이전 시간대도 사건 당일로 표시 |
+| `cameras[].clock_offset` | (선택) 그 카메라의 화면 시계가 실제보다 몇 초 어긋났는지. `-420` = 7분 늦음 (사건 5) |
+| `clips[].start` | (선택) 클립 첫 프레임의 실제 시각 `"HH:MM:SS"`. 없으면 시간대 시각 |
+| `clips[].time_jump` | (선택) `{"at": 초, "to": "HH:MM:SS"}`. 그 순간 화면 시계가 건너뛰고 0.35초 검은 화면이 들어간다 (카메라가 꺼졌다 켜진 것) |
 
 ## 판정 순서 (`scripts/core/verdict.gd`)
 
@@ -27,6 +31,10 @@
 2. 정답과 다른 답이 하나라도 있으면 `partial`
 3. 어떤 질문의 근거 단서가 `solution.evidence`에 없으면 `partial_evidence`
 4. 나머지는 `correct`
+
+## 개발 중인 사건
+
+`index.json`에서 `"wip": true`인 사건은 case.json이 있어도 출시 빌드에서 「準備中」으로 잠긴다. 영상이 다 들어오면 `wip`과 `teaser`를 지운다. 개발 중에는 `-- --wip`로 실행하면 플레이할 수 있다.
 
 ## 파일 이름
 

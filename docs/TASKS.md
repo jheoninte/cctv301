@@ -40,12 +40,12 @@
 
 - [x] R01 첫 실행 튜토리얼 3장 (설정에 저장) — Claude
 - [x] R02 앱 아이콘 1024(알파 없음)·부트 스플래시 (`tools/make_icon.py`) — Claude
-- [ ] R03 iOS 빌드 (jun 맥북, Xcode 로그인은 jun) → TestFlight
+- [ ] R03 iOS 빌드 (jun 맥북, Xcode 로그인은 jun) → TestFlight — 진행 중 (Claude). 내보내기·Archive 완료, 절차는 [IOS.md](IOS.md)
 - [ ] R04 App Store 일본어 메타데이터·스크린샷(6.9")·개인정보처리방침·연령 등급
 - [x] R05 회사 계정(Gemini Enterprise)으로 만든 영상의 상업적 이용 가능 여부 확인 — jun 확인 완료 (2026-12-09)
 - [x] R06 케이스 선택 화면, 케이스 팩 잠금, `Store` 오토로드(StoreKit `InAppStore`) — Claude
 - [x] R07 Case 2~4 영상 36개와 case.json — Claude (프롬프트는 [prompts/](prompts/))
-- [ ] R08 리워드 광고 힌트 (AdMob iOS 플러그인, ATT) — 할 일
+- [x] R08 리워드 광고 힌트 (AdMob iOS 플러그인, ATT) — Claude. 조사 화면 「ヒント」, 광고 없으면 무료 (`scripts/core/hint.gd`, `scripts/autoload/ads.gd`)
 - [ ] R09 iOS 실기기에서 케이스 팩 구매·복원 확인 (StoreKit 샌드박스) — R03과 함께
 - [x] R11 첫 실행 프롤로그(스킵 가능, Case 1 브리핑으로 연결), 타이틀 CCTV 모니터 루프, 효과음 4종 추가, `Bgm` 오토로드 — Claude
 - [ ] R12 BGM 5곡 (Suno Pro, jun 생성 → `assets/audio/bgm/<name>.ogg`) — 프롬프트: [prompts/bgm.md](prompts/bgm.md)

@@ -14,7 +14,14 @@ var _length := 8.0
 var _position := 0.0
 var _playing := false
 var _use_video := false
+## Playback speed: 1.0, or 0.5 for slow motion.
+var speed := 1.0
 var _base_unix := 0  # unix time of the clip's first frame (for the timestamp)
+## Optional jump of the on-screen clock (camera switched off for a while):
+## from _jump_at seconds on, the clock reads _jump_unix + (position - _jump_at).
+var _jump_at := -1.0
+var _jump_unix := 0
+var _cut: ColorRect  # short black frame where the clock jumps
 
 var _bg: ColorRect
 var _keyframe: TextureRect
@@ -74,6 +81,14 @@ func _init() -> void:
 	_rec.add_theme_color_override("font_color", UiKit.ALERT)
 	_rec.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
+	_cut = ColorRect.new()
+	_cut.color = Color(0.02, 0.03, 0.02)
+	_cut.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_cut.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cut.visible = false
+	add_child(_cut)
+	move_child(_cut, _caption.get_index())
+
 	# Border + tint shown briefly after a mark (see flash()).
 	_flash = Panel.new()
 	_flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -99,13 +114,22 @@ func _overlay_label(preset: int) -> Label:
 
 
 ## camera: case camera dict. slot_time: "23:40". date: "2026/12/06" (night of the case).
+## Clock options (see docs/CASE_FORMAT.md): clip "start" ("HH:MM:SS", real time of the
+## first frame, default slot_time), camera "clock_offset" (seconds the camera's own
+## clock is off, -420 = 7 min slow), clip "time_jump" {"at": seconds, "to": "HH:MM:SS"}.
 func set_clip(clip: Dictionary, camera: Dictionary, slot_time: String, date: String,
 		video_path: String, keyframe_path: String, show_caption: bool) -> void:
 	_clip = clip
 	_length = float(clip.get("duration", 8.0))
 	_position = 0.0
 	_playing = false
-	_base_unix = _compute_base_unix(date, slot_time)
+	var offset := int(camera.get("clock_offset", 0))
+	_base_unix = _compute_base_unix(date, str(clip.get("start", slot_time)), not clip.get("same_day", false)) + offset
+	_jump_at = -1.0
+	var jump: Dictionary = clip.get("time_jump", {})
+	if not jump.is_empty():
+		_jump_at = float(jump.get("at", 0.0))
+		_jump_unix = _compute_base_unix(date, str(jump.get("to", "")), not clip.get("same_day", false)) + offset
 	_cam_label.text = "%s  %s" % [camera.get("label", ""), camera.get("name", "")]
 
 	_keyframe.texture = load(keyframe_path) if keyframe_path != "" else null
@@ -113,6 +137,7 @@ func set_clip(clip: Dictionary, camera: Dictionary, slot_time: String, date: Str
 	_use_video = false
 	_video.stop()
 	_video.stream = null
+	_video.paused = false  # play() does not clear a pause left over from the previous clip
 	if video_path != "":
 		var stream: VideoStream = load(video_path)
 		if stream:
@@ -147,6 +172,11 @@ func snapshot() -> Texture2D:
 
 
 ## Silence the footage's own sound (title screen loops under music).
+func set_speed(s: float) -> void:
+	speed = s
+	_video.speed_scale = s
+
+
 func set_muted(muted: bool) -> void:
 	_video.volume_db = -80.0 if muted else 0.0
 
@@ -199,7 +229,7 @@ func _process(delta: float) -> void:
 		if _use_video:
 			_position = minf(_video.stream_position, _length)
 		else:
-			_position += delta
+			_position += delta * speed
 			if _position >= _length:
 				_position = _length
 				_playing = false
@@ -220,21 +250,39 @@ func _on_video_finished() -> void:
 
 
 func _update_overlay() -> void:
-	var dt := Time.get_datetime_dict_from_unix_time(_base_unix + int(_position))
-	_time_label.text = "%04d/%02d/%02d %02d:%02d:%02d" % [dt.year, dt.month, dt.day, dt.hour, dt.minute, dt.second]
+	_time_label.text = _format_unix(clock_unix())
+	_cut.visible = _jump_at >= 0.0 and _position >= _jump_at and _position < _jump_at + CUT_LENGTH
 
 
-## Slots before noon belong to the morning after the case date.
-static func _compute_base_unix(date: String, slot_time: String) -> int:
+const CUT_LENGTH := 0.35
+
+
+## Unix time shown by the camera clock at the current position.
+func clock_unix() -> int:
+	if _jump_at >= 0.0 and _position >= _jump_at:
+		return _jump_unix + int(_position - _jump_at)
+	return _base_unix + int(_position)
+
+
+static func _format_unix(unix: int) -> String:
+	var dt := Time.get_datetime_dict_from_unix_time(unix)
+	return "%04d/%02d/%02d %02d:%02d:%02d" % [dt.year, dt.month, dt.day, dt.hour, dt.minute, dt.second]
+
+
+
+## "翌HH:MM" is the day after the case date. Otherwise, in a night case
+## (next_morning true) slots before noon belong to the morning after the case date.
+static func _compute_base_unix(date: String, slot_time: String, next_morning: bool = true) -> int:
 	var d := date.split("/")
-	var hm := slot_time.split(":")
-	if d.size() != 3 or hm.size() != 2:
+	var next_day := slot_time.begins_with("翌")
+	var hm := slot_time.trim_prefix("翌").split(":")
+	if d.size() != 3 or hm.size() < 2 or hm.size() > 3:
 		return 0
 	var unix := Time.get_unix_time_from_datetime_dict({
 		"year": int(d[0]), "month": int(d[1]), "day": int(d[2]),
-		"hour": int(hm[0]), "minute": int(hm[1]), "second": 0,
+		"hour": int(hm[0]), "minute": int(hm[1]), "second": int(hm[2]) if hm.size() == 3 else 0,
 	})
-	if int(hm[0]) < 12:
+	if next_day or (next_morning and int(hm[0]) < 12):
 		unix += 86400
 	return int(unix)
 

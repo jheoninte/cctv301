@@ -18,6 +18,7 @@ var _red: ColorRect
 var _header: Label
 var _tap_hint: Label
 var _done := false
+var _skipped := false
 var _typing := 0.0  # characters per second while typing; 0 = idle
 var _type_acc := 0.0
 var _last_tick := 0
@@ -33,7 +34,7 @@ func _ready() -> void:
 	_header = UiKit.label(UiText.t("pro_terminal"), 20, UiKit.ACCENT.darkened(0.2), false)
 	if UiKit.mono_font():
 		_header.add_theme_font_override("font", UiKit.mono_font())
-	_header.position = Vector2(28, 96)
+	_header.position = Vector2(28, maxf(96.0, UiKit.safe_insets().x + 16.0))
 	_header.modulate.a = 0.0
 	add_child(_header)
 
@@ -69,7 +70,7 @@ func _ready() -> void:
 	skip_button.name = "SkipButton"
 	skip_button.add_theme_font_size_override("font_size", 22)
 	skip_button.add_theme_color_override("font_color", UiKit.TEXT_DIM)
-	skip_button.position = Vector2(500, 24)
+	skip_button.position = Vector2(500, 24 + UiKit.safe_insets().x)
 	skip_button.size = Vector2(196, 60)
 	skip_button.pressed.connect(skip)
 	add_child(skip_button)
@@ -109,7 +110,7 @@ func _wait(sec: float) -> bool:
 
 func _say(line: String, cps: float = 22.0, color: Color = UiKit.TEXT) -> void:
 	text.add_theme_color_override("font_color", color)
-	text.text = line
+	text.text = L10n.keep_tail(line)
 	text.visible_characters = 0
 	_type_acc = 0.0
 	_last_tick = 0
@@ -174,9 +175,11 @@ func _run() -> void:
 	Sfx.play("stinger")
 	Haptics.play("stinger")
 	_glitch()
-	monitor.pivot_offset = Vector2(720 * 0.47, MONITOR_H * 0.62)
+	# Push in on the face inside the monitor frame (the frame clips), so the
+	# shoes and bag that are Case 1 clues stay out of the close-up.
+	player.pivot_offset = Vector2(720 * 0.50, MONITOR_H * 0.30)
 	create_tween().set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT) \
-		.tween_property(monitor, "scale", Vector2(1.7, 1.7), 0.9)
+		.tween_property(player, "scale", Vector2(2.3, 2.3), 0.9)
 	_say(UiText.t("pro_6"), 30.0, UiKit.ALERT)
 	if await _wait(3.0): return
 
@@ -210,6 +213,8 @@ func skip() -> void:
 	if _done:
 		return
 	Sfx.play("click")
+	Analytics.log_event("prologue_skip")
+	_skipped = true
 	_finish()
 
 
@@ -225,6 +230,8 @@ func _finish() -> void:
 	start_button.visible = true
 	start_button.modulate.a = 0.0
 	create_tween().tween_property(start_button, "modulate:a", 1.0, 0.8).set_delay(1.2)
+	if not _skipped:
+		Analytics.log_event("prologue_complete")
 	Settings.set_prologue_seen()
 
 

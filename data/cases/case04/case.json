@@ -24,39 +24,65 @@
     {"id": "06", "camera": "C3", "slot": 1, "duration": 8.0, "desc": "同じ人物が階段に座り、小さな手帳に何かを書き込む。", "anomalies": [{"clue": "notebook", "start": 0.3, "end": 5.0}]},
     {"id": "07", "camera": "C1", "slot": 2, "duration": 8.0, "desc": "朝の明るいエントランス。", "anomalies": [], "source": "keyframe", "effect": "day"},
     {"id": "08", "camera": "C2", "slot": 2, "duration": 8.0, "desc": "管理人が301号室の鍵を新しいものに交換している。", "anomalies": [{"clue": "lock_changed", "start": 1.0, "end": 7.5}]},
-    {"id": "09", "camera": "C3", "slot": 2, "duration": 8.0, "desc": "朝の非常階段。", "anomalies": [], "source": "keyframe", "effect": "day"},
+    {"id": "09", "camera": "C3", "slot": 2, "duration": 8.0, "desc": "緑の制服の配達員が、伝票の貼られた箱を持って非常階段を下りていく。顔は隠していない。", "anomalies": [{"clue": "uniformed_courier", "start": 0.3, "end": 7.5}]},
     {"id": "10", "camera": "C1", "slot": 3, "duration": 8.0, "desc": "配達員風の人物が鍵を取り出してパネルに差し込むが、回らずに立ち去る。", "anomalies": [{"clue": "wrong_key", "start": 2.0, "end": 7.5}]},
     {"id": "11", "camera": "C2", "slot": 3, "duration": 8.0, "desc": "301号室のドアが閉まった無人の外廊下。", "anomalies": [], "source": "keyframe", "effect": "steady"},
-    {"id": "12", "camera": "C3", "slot": 3, "duration": 8.0, "desc": "無人の非常階段。照明がちらつく。", "anomalies": [], "source": "keyframe", "effect": "dim_flicker"}
+    {"id": "12", "camera": "C3", "slot": 3, "duration": 8.0, "desc": "無人の非常階段。照明がちらつく。", "anomalies": [{"clue": "stair_flicker", "start": 3.0, "end": 5.2}], "source": "keyframe", "effect": "dim_flicker"}
   ],
   "clues": [
-    {"id": "empty_hands", "title": "手ぶらの配達員", "text": "22:00、配達員風の人物は荷物を持たずに入ってきて、カメラから顔を隠した。", "clip": "01"},
-    {"id": "keyhole", "title": "鍵穴をのぞく", "text": "23:30、その人物は301号室のドアノブを試し、しゃがみ込んで鍵穴を調べた。", "clip": "05"},
-    {"id": "notebook", "title": "手帳のメモ", "text": "23:30、その人物は非常階段に座り、手帳に何かを書き留めていた。", "clip": "06"},
-    {"id": "lock_changed", "title": "交換された鍵", "text": "翌10:00、管理人が301号室の鍵を新しいものに交換した。", "clip": "08"},
-    {"id": "wrong_key", "title": "合わない鍵", "text": "翌23:50、配達員風の人物が自分の鍵を差し込んだが回らず、立ち去った。", "clip": "10"}
+    {"id": "empty_hands", "title": "手ぶらの配達員", "text": "22:00、配達員の服装の人物が、荷物を持たずに入ってくる。顔はカメラから背けたまま。", "clip": "01"},
+    {"id": "keyhole", "title": "鍵穴をのぞく", "text": "23:30、その人物が301号室のドアノブを回し、しゃがんで鍵穴をのぞき込む。", "clip": "05"},
+    {"id": "notebook", "title": "手帳のメモ", "text": "23:30、その人物が非常階段に座り、小さな手帳に何かを書き込んでいる。", "clip": "06"},
+    {"id": "lock_changed", "title": "交換された鍵", "text": "翌10:00、管理人が301号室の鍵を新しいものに交換している。", "clip": "08"},
+    {"id": "wrong_key", "title": "回らない鍵", "text": "翌23:50、配達員の服装の人物が鍵を差し込むが、回らない。そのまま立ち去る。", "clip": "10"},
+    {"id": "stair_flicker", "title": "ちらつく非常階段", "text": "翌日23:50、非常階段の照明がちらつく。人の姿はない。", "clip": "12"},
+    {"id": "uniformed_courier", "title": "緑の制服の配達員", "text": "翌日10:00、緑の制服の配達員が、伝票の貼られた箱を持って非常階段を下りていく。顔は隠していない。", "clip": "09"}
   ],
   "report": {
     "questions": [
-      {"id": "who", "prompt": "配達員風の人物は何者？", "options": [
-        {"id": "real_courier", "label": "本物の配達員"},
-        {"id": "resident", "label": "301号室の住人本人"},
-        {"id": "stalker", "label": "住人に付きまとう人物"}
-      ]},
-      {"id": "plan", "prompt": "その人物は何をしようとしていた？", "options": [
-        {"id": "deliver", "label": "荷物を届けに来た"},
-        {"id": "copy_key", "label": "合鍵で部屋に入ろうとした"},
-        {"id": "wrong_room", "label": "部屋を間違えていた"}
-      ]}
+      {
+        "id": "who",
+        "prompt": "配達員風の人物は何者？",
+        "options": [
+          { "id": "real_courier", "label": "本物の配達員" },
+          { "id": "resident", "label": "301号室の住人本人" },
+          { "id": "stalker", "label": "住人に付きまとう人物" }
+        ],
+        "miss": "その人物は荷物を持たず、鍵穴を調べ、手帳にメモを取っていた。住人本人がそんなことをするだろうか。",
+        "hint_clips": ["05", "06"]
+      },
+      {
+        "id": "plan",
+        "prompt": "その人物は何をしようとしていた？",
+        "options": [
+          { "id": "deliver", "label": "荷物を届けに来た" },
+          { "id": "copy_key", "label": "合鍵で部屋に入ろうとした" },
+          { "id": "wrong_room", "label": "部屋を間違えていた" }
+        ],
+        "miss": "鍵穴をのぞき、メモを取り、翌日は鍵を持って戻ってきた。その人物の狙いを考え直そう。",
+        "hint_clips": ["05", "10"]
+      },
+      {
+        "id": "fail",
+        "prompt": "その人物が部屋に入れなかったのはなぜ？",
+        "options": [
+          { "id": "home", "label": "住人が部屋にいたから" },
+          { "id": "lock", "label": "鍵が新しく交換されていたから" },
+          { "id": "caught", "label": "管理人に見つかったから" }
+        ],
+        "miss": "翌朝、301号室のドアで何があったかを確かめよう。",
+        "hint_clips": ["08", "10"]
+      }
     ]
   },
   "solution": {
-    "answers": {"who": "stalker", "plan": "copy_key"},
+    "answers": { "who": "stalker", "plan": "copy_key", "fail": "lock" },
     "evidence": {
       "who": ["empty_hands", "keyhole", "notebook"],
-      "plan": ["keyhole", "wrong_key", "lock_changed"]
+      "plan": ["keyhole", "wrong_key", "lock_changed", "notebook"],
+      "fail": ["lock_changed", "wrong_key"]
     },
-    "wrong_if": {"who": "real_courier"}
+    "wrong_if": { "who": "real_courier" }
   },
   "verdicts": {
     "correct": {"title": "真相解明", "text": "配達員を装っていたのは、301号室の住人に付きまとう人物だった。鍵穴を調べて合鍵を作ったが、管理人が鍵を交換していたため部屋には入れなかった。映像は警察に提出され、住人は安心して部屋に戻った。"},
@@ -68,5 +94,17 @@
     "wrong": ["01", "05"],
     "partial": ["08", "10"],
     "partial_evidence": ["05", "10"]
-  }
+  },
+  "epilogue": [
+    "一週間後、住人は新しい鍵で301号室のドアを開けた。",
+    "「ただいま」と、誰もいない部屋に小さくつぶやいて。",
+    "廊下のカメラは、今夜も静かにこの建物を見守っている。"
+  ],
+  "reconstruction": [
+    { "clip": "01", "text": "配達員を装った人物が、荷物も持たずに入ってくる。顔は伏せたまま。" },
+    { "clip": "05", "text": "301号室のドアノブを試し、鍵穴をのぞき込む。" },
+    { "clip": "06", "text": "非常階段で、手帳に何かを書き留める。" },
+    { "clip": "08", "text": "翌朝。管理人が301号室の鍵を新しいものに交換した。" },
+    { "clip": "10", "text": "その夜。用意した合鍵は、もう回らなかった。" }
+  ]
 }

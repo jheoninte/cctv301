@@ -11,6 +11,7 @@ var player: ClipPlayer
 var _static: ColorRect
 var _case: CaseData
 var _loop_i := 0
+var _continue: Dictionary = {}  # next case to open from the main button ({} = case files)
 
 
 func _ready() -> void:
@@ -35,18 +36,40 @@ func _ready() -> void:
 	var v := UiKit.vbox(18)
 	var m := UiKit.margin(v, 48)
 	m.offset_top = MONITOR_TOP + 405 + 40
+	m.add_theme_constant_override("margin_bottom", 28 + int(UiKit.safe_insets().y))
 	add_child(m)
-	var t := UiKit.label(UiText.t("app_title"), 96, UiKit.ACCENT)
+	# Logo: small kicker over the room number. Japanese and Chinese use the
+	# mincho story font ("CCTV" is not an everyday word in Japan); Korean and
+	# English keep the monospace monitor look. A kicker of "-" means none.
+	var serif := L10n.current() in ["ja", "zh_CN", "zh_TW"]
+	var logo_font: Font = UiKit.story_font() if serif else UiKit.mono_font()
+	var kicker := UiText.t("app_title_kicker")
+	if kicker != "-" and kicker != "":
+		var k := UiKit.label(kicker, 40, UiKit.ACCENT)
+		k.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		if logo_font:
+			k.add_theme_font_override("font", logo_font)
+		k.add_theme_constant_override("outline_size", 0)
+		v.add_child(k)
+	var title_text := UiText.t("app_title")
+	var t := UiKit.label(title_text, 96 if title_text.length() <= 5 else 84, UiKit.ACCENT)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	if UiKit.mono_font():
-		t.add_theme_font_override("font", UiKit.mono_font())
+	if logo_font:
+		t.add_theme_font_override("font", logo_font)
 	t.add_theme_constant_override("outline_size", 0)
 	v.add_child(t)
 	var s := UiKit.story_label(UiText.t("app_subtitle"), 28, UiKit.TEXT_DIM)
 	s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(s)
 	v.add_child(UiKit.spacer())
-	var start := UiKit.button(UiText.t("start"), 100)
+	# After the first solve, the main button goes straight on to the next case.
+	var nxt := Store.next_open_case()
+	_continue = nxt if not Settings.solved.is_empty() else {}
+	var start_text := UiText.t("start")
+	if not _continue.is_empty():
+		start_text = UiText.t("continue_case") % str(_continue.get("number", ""))
+	var start := UiKit.button(start_text, 100)
+	ConsoleStyle.primary(start, "search")
 	start.name = "StartButton"
 	start.pressed.connect(_on_start)
 	v.add_child(start)
@@ -62,29 +85,21 @@ func _ready() -> void:
 		Sfx.play("click")
 		navigate.emit("prologue"))
 	row.add_child(pro)
-	var sound := UiKit.button("", 64)
-	sound.name = "SoundButton"
-	sound.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sound.add_theme_color_override("font_color", UiKit.TEXT_DIM)
-	var refresh := func(): sound.text = UiText.t("sound_on" if Settings.sound_on else "sound_off")
-	refresh.call()
-	sound.pressed.connect(func():
-		Settings.set_sound_on(not Settings.sound_on)
-		refresh.call())
-	row.add_child(sound)
-	var vib := UiKit.button("", 64)
-	vib.name = "HapticsButton"
-	vib.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	vib.add_theme_color_override("font_color", UiKit.TEXT_DIM)
-	var refresh_vib := func(): vib.text = UiText.t("haptics_on" if Settings.haptics_on else "haptics_off")
-	refresh_vib.call()
-	vib.pressed.connect(func():
-		Settings.set_haptics_on(not Settings.haptics_on)
-		refresh_vib.call()
-		Haptics.play("shutter"))
-	row.add_child(vib)
-	for b in [pro, sound, vib]:
+	var opts := UiKit.button(UiText.t("options"), 64)
+	opts.name = "OptionsButton"
+	opts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	opts.add_theme_color_override("font_color", UiKit.TEXT_DIM)
+	opts.pressed.connect(func():
+		Sfx.play("click")
+		load("res://scripts/ui/options_screen.gd").return_to = "title"
+		navigate.emit("options"))
+	row.add_child(opts)
+	for b in [pro, opts]:
 		b.add_theme_font_size_override("font_size", 22)
+	var copy := UiKit.label(UiText.t("copyright"), 18, Color(UiKit.TEXT_DIM, 0.75), false)
+	copy.name = "Copyright"
+	copy.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(copy)
 
 
 func _next_clip() -> void:
@@ -104,4 +119,7 @@ func _next_clip() -> void:
 
 
 func _on_start() -> void:
-	navigate.emit("cases")
+	if not _continue.is_empty() and GameState.start_case(str(_continue["path"])):
+		navigate.emit("briefing")
+	else:
+		navigate.emit("cases")

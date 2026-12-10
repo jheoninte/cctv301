@@ -27,6 +27,7 @@ static func load_from_file(path: String) -> CaseData:
 	if typeof(parsed) != TYPE_DICTIONARY:
 		data.load_errors.append("case file is not a JSON object: %s" % path)
 		return data
+	L10n.localize_case(parsed)
 	data._apply(parsed)
 	data.load_errors.append_array(data.validate())
 	return data
@@ -43,6 +44,10 @@ func _apply(d: Dictionary) -> void:
 	cameras = d.get("cameras", [])
 	slots = d.get("slots", [])
 	clips = d.get("clips", [])
+	# A daytime case ("daytime": true): morning slots are on the case date itself.
+	if d.get("daytime", false):
+		for clip in clips:
+			clip["same_day"] = true
 	clues.clear()
 	for c in d.get("clues", []):
 		clues[str(c.get("id", ""))] = c
@@ -128,6 +133,15 @@ func clip_by_id(clip_id: String) -> Dictionary:
 
 func clue(clue_id: String) -> Dictionary:
 	return clues.get(clue_id, {})
+
+
+## Where a clue was filmed, e.g. "CAM-01 22:10".
+func clue_where(clue_id: String) -> String:
+	var clip := clip_by_id(str(clue(clue_id).get("clip", "")))
+	if clip.is_empty():
+		return ""
+	var cam := camera(str(clip.get("camera", "")))
+	return "%s %s" % [cam.get("label", ""), slot_time(int(clip.get("slot", -1)))]
 
 
 func slot_time(slot: int) -> String:

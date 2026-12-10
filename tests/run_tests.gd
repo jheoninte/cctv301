@@ -8,12 +8,19 @@ var _count := 0
 
 
 func _initialize() -> void:
+	L10n.set_lang("ja")  # tests check the Japanese source text
 	_test_case_loads()
 	_test_verdicts()
 	_test_timestamp()
 	_test_case_index()
 	_test_haptics()
 	_test_rank()
+	_test_hint()
+	_test_ui_bits()
+	_test_l10n()
+	_test_analytics()
+	_test_progress_save()
+	_test_keep_tail()
 	print("%d checks, %d failed" % [_count, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -33,6 +40,7 @@ func _test_case_loads() -> void:
 	var c := _case()
 	check(c.is_valid(), "case01 valid: %s" % "; ".join(c.load_errors))
 	check(c.clips.size() == c.cameras.size() * c.slots.size(), "every camera has a clip for every slot")
+	check(c.clue_where("small_bag") == "CAM-01 22:10", "clue_where names camera and time")
 	for cam in c.cameras:
 		for s in c.slots.size():
 			check(not c.clip_at(str(cam["id"]), s).is_empty(), "clip exists for %s/%d" % [cam["id"], s])
@@ -43,18 +51,70 @@ func _test_case_loads() -> void:
 
 func _test_verdicts() -> void:
 	var c := _case()
-	var good_ev := {"what": "bigger_bag", "courier": "courier_return"}
-	var r := Verdict.evaluate(c, {"what": "left", "courier": "third_party"}, good_ev)
+	var good := {"what": "left", "when": "t0310", "box": "resident_took", "courier": "third_party"}
+	var good_ev := {"what": ["bigger_bag", "small_bag"], "when": ["white_sneakers", "door_closing"],
+		"box": ["box_gone", "courier_stairs"], "courier": ["courier_return", "no_label_box"]}
+	check(c.raw["report"]["questions"].size() >= 3, "case01 report has 3+ questions")
+	var r := Verdict.evaluate(c, good, good_ev)
 	check(r.result == "correct", "correct answer -> correct (got %s)" % r.result)
-	r = Verdict.evaluate(c, {"what": "abducted", "courier": "third_party"}, good_ev)
+	var bad := good.duplicate()
+	bad["what"] = "abducted"
+	r = Verdict.evaluate(c, bad, good_ev)
 	check(r.result == "wrong", "abducted -> wrong (got %s)" % r.result)
 	check(not r.hint_clips.is_empty(), "wrong gives hint clips")
-	r = Verdict.evaluate(c, {"what": "left", "courier": "resident"}, good_ev)
+	bad = good.duplicate()
+	bad["courier"] = "resident"
+	r = Verdict.evaluate(c, bad, good_ev)
 	check(r.result == "partial", "left + resident -> partial (got %s)" % r.result)
-	r = Verdict.evaluate(c, {"what": "left", "courier": "real_courier"}, good_ev)
-	check(r.result == "partial", "left + real courier -> partial (got %s)" % r.result)
-	r = Verdict.evaluate(c, {"what": "left", "courier": "third_party"}, {"what": "drunk_neighbor", "courier": "courier_return"})
-	check(r.result == "partial_evidence", "red herring evidence -> partial_evidence (got %s)" % r.result)
+	bad = good.duplicate()
+	bad["when"] = "t0400"
+	r = Verdict.evaluate(c, bad, good_ev)
+	check(r.result == "partial" and r.text == str(c.raw["report"]["questions"][1]["miss"]),
+		"a wrong time says what was missed (got %s)" % r.text)
+	check(r.hint_clips == ["13", "15"], "a missed question points at its own clips")
+	bad["courier"] = "resident"
+	r = Verdict.evaluate(c, bad, good_ev)
+	check(r.wrong_questions == ["when", "courier"] and r.misses.has("when") and r.misses.has("courier"),
+		"every wrong question carries its own advice (got %s)" % [r.misses.keys()])
+	check(r.hint_clips.has("13") and r.hint_clips.has("16"), "hint clips cover every wrong question")
+	for cid in ["case01", "case02", "case03", "case04"]:
+		var cd := CaseData.load_from_file("res://data/cases/%s/case.json" % cid)
+		var exp: Dictionary = cd.raw["solution"]["answers"]
+		var wrong_if: Dictionary = cd.raw["solution"].get("wrong_if", {})
+		for q in cd.raw["report"]["questions"]:
+			if exp.has(q.id) and not wrong_if.has(q.id):
+				check(str(q.get("miss", "")) != "", "%s/%s has its own advice" % [cid, q.id])
+	var ev2 := good_ev.duplicate()
+	ev2["what"] = ["bigger_bag", "drunk_neighbor"]
+	r = Verdict.evaluate(c, good, ev2)
+	check(r.result == "partial_evidence", "one wrong clue of two -> partial_evidence (got %s)" % r.result)
+	check(r.bad_picks.get("what", []) == ["drunk_neighbor"], "the clue that does not back the answer is named (got %s)" % [r.bad_picks])
+	ev2["what"] = ["bigger_bag", "bigger_bag"]
+	r = Verdict.evaluate(c, good, ev2)
+	check(r.result == "partial_evidence", "the same clue twice does not count (got %s)" % r.result)
+	ev2["what"] = ["bigger_bag"]
+	r = Verdict.evaluate(c, good, ev2)
+	check(r.result == "partial_evidence", "one clue where two are asked -> partial_evidence (got %s)" % r.result)
+	check(Verdict.picks("small_bag") == ["small_bag"], "an old save with one clue still loads")
+	# Every case: answers exist, each question accepts 2+ clues that are real, reconstruction clips exist.
+	for n in range(1, 11):
+		if not FileAccess.file_exists("res://data/cases/case%02d/case.json" % n):
+			continue
+		var cc := CaseData.load_from_file("res://data/cases/case%02d/case.json" % n)
+		var sol: Dictionary = cc.raw["solution"]
+		for q in cc.raw["report"]["questions"]:
+			var qid := str(q["id"])
+			var opts := []
+			for o in q["options"]:
+				opts.append(str(o["id"]))
+			check(opts.has(str(sol["answers"].get(qid, ""))), "case%02d %s has its answer among the options" % [n, qid])
+			check((sol["evidence"].get(qid, []) as Array).size() >= 2, "case%02d %s accepts two clues" % [n, qid])
+			for id in sol["evidence"].get(qid, []):
+				check(not cc.clue(str(id)).is_empty(), "case%02d evidence %s is a clue" % [n, id])
+			for clip in q.get("hint_clips", []):
+				check(not cc.clip_by_id(str(clip)).is_empty(), "case%02d hint clip %s exists" % [n, clip])
+		check(Reconstruction.steps(cc).size() == (cc.raw.get("reconstruction", []) as Array).size() and Reconstruction.has_steps(cc),
+			"case%02d reconstruction clips all exist" % n)
 
 
 func _test_timestamp() -> void:
@@ -64,6 +124,30 @@ func _test_timestamp() -> void:
 	u = ClipPlayer._compute_base_unix("2026/12/06", "22:10")
 	dt = Time.get_datetime_dict_from_unix_time(u)
 	check(dt.day == 6 and dt.hour == 22, "evening slot is case date")
+	u = ClipPlayer._compute_base_unix("2026/12/27", "翌23:50")
+	dt = Time.get_datetime_dict_from_unix_time(u)
+	check(dt.day == 28 and dt.hour == 23, "翌 evening slot is the next day")
+	u = ClipPlayer._compute_base_unix("2027/01/10", "10:30", false)
+	dt = Time.get_datetime_dict_from_unix_time(u)
+	check(dt.day == 10 and dt.hour == 10, "daytime case keeps morning slots on the case date")
+	u = ClipPlayer._compute_base_unix("2027/01/02", "01:10:05")
+	dt = Time.get_datetime_dict_from_unix_time(u)
+	check(dt.day == 3 and dt.hour == 1 and dt.minute == 10 and dt.second == 5, "HH:MM:SS start")
+	# Camera clock offset, per-clip start and a clock jump.
+	var p := ClipPlayer.new()
+	p.set_clip({"id": "x", "duration": 8.0, "start": "01:10:05"}, {"clock_offset": -420},
+		"01:09", "2027/01/02", "", "", false)
+	dt = Time.get_datetime_dict_from_unix_time(p.clock_unix())
+	check(dt.hour == 1 and dt.minute == 3 and dt.second == 5, "slow camera clock shows 01:03:05 (got %02d:%02d:%02d)" % [dt.hour, dt.minute, dt.second])
+	p.set_clip({"id": "y", "duration": 8.0, "start": "02:13:53", "time_jump": {"at": 6.5, "to": "02:18:00"}}, {},
+		"02:12", "2027/01/02", "", "", false)
+	p.seek(6.2)
+	dt = Time.get_datetime_dict_from_unix_time(p.clock_unix())
+	check(dt.minute == 13 and dt.second == 59, "clock before the jump reads 02:13:59")
+	p.seek(7.6)
+	dt = Time.get_datetime_dict_from_unix_time(p.clock_unix())
+	check(dt.minute == 18 and dt.second == 1, "clock after the jump reads 02:18:01")
+	p.free()
 
 
 func _test_case_index() -> void:
@@ -76,7 +160,11 @@ func _test_case_index() -> void:
 	var free := 0
 	for e in d.get("cases", []):
 		var prod := str(e.get("product", ""))
-		if prod == "":
+		var coming: bool = e.has("teaser")
+		check(int(e.get("act", 0)) >= 1, "case %s has an act" % e.get("id"))
+		if coming:
+			check(str(e["teaser"]) != "", "coming case %s has a teaser" % e.get("id"))
+		elif prod == "":
 			free += 1
 			check(FileAccess.file_exists(str(e.get("path", ""))), "free case file exists: %s" % e.get("id"))
 		else:
@@ -86,6 +174,16 @@ func _test_case_index() -> void:
 			check(c.is_valid(), "case %s is valid" % e.get("id"))
 			check(c.id == str(e.get("id")), "case %s id matches index" % e.get("id"))
 	check(free >= 1, "at least one free case")
+	# Acts: every case's act is listed, acts run in order, and each act has a name.
+	var act_names := {}
+	for a in d.get("acts", []):
+		act_names[int(a.get("act", 0))] = str(a.get("name", ""))
+	var last_act := 1
+	for e in d.get("cases", []):
+		var a := int(e.get("act", 1))
+		check(act_names.has(a) and act_names[a] != "", "act %d of %s is named" % [a, e.get("id")])
+		check(a >= last_act, "acts run in order at %s" % e.get("id"))
+		last_act = a
 
 
 func _test_haptics() -> void:
@@ -105,3 +203,180 @@ func _test_rank() -> void:
 	check(Rank.compute(1, 5) == "A", "first try, many wrong marks = A")
 	check(Rank.compute(3, 0) == "B", "third report = B")
 	check(Rank.best("A", "S") == "S" and Rank.best("B", "") == "B", "best rank keeps the higher one")
+
+
+func _test_hint() -> void:
+	var c := _case()
+	var ev: Dictionary = c.raw["solution"]["evidence"]
+	# Nothing found: point at the first clue of the first question.
+	var first := Hint.next_clue(c, [])
+	var first_clip := str(c.clue(first).get("clip", ""))
+	var other := Hint.next_clue(c, [], [], [first_clip])
+	check(other != "" and str(c.clue(other).get("clip", "")) != first_clip,
+		"a paid hint skips a clip that already has a free ★")
+	check(first == str(ev["what"][0]), "first hint is the first listed clue (got %s)" % first)
+	check(not c.clip_by_id(str(c.clue(first).get("clip", ""))).is_empty(), "hint clue has a clip")
+	# A question already covered is skipped in favour of one with no evidence.
+	var h := Hint.next_clue(c, ["small_bag", "bigger_bag", "white_sneakers", "door_closing", "box_gone", "courier_stairs", "drunk_neighbor"])
+	check(ev["courier"].has(h), "hint goes to the question still short of clues (got %s)" % h)
+	h = Hint.next_clue(c, ["small_bag"])
+	check(ev["what"].has(h), "one clue is not enough: the report asks for two (got %s)" % h)
+
+	# After a report gets "when" wrong, the hint starts from that question's clues,
+	# and points back at one already found rather than somewhere unrelated.
+	var when_clues: Array = c.raw["solution"]["evidence"]["when"]
+	var fh := Hint.next_clue(c, [], [], [], ["when"])
+	check(when_clues.has(fh), "hint after a wrong 'when' points at a 'when' clue (got %s)" % fh)
+	var all_found: Array = []
+	for cl in c.clues:
+		all_found.append(str(cl) if cl is String else str(cl.get("id", "")))
+	fh = Hint.next_clue(c, all_found, [], [], ["when"])
+	check(when_clues.has(fh) and Hint.focus_question(c, fh, ["when"]) == "when", "hint re-points at a found clue of the wrong question")
+	check(Hint.next_clue(c, all_found) == "", "no focus and all found: no hint")
+	check(Review.should_ask("case01", []) and Review.should_ask("case02", ["case01"]) and not Review.should_ask("case01", ["case01"]) \
+		and not Review.should_ask("case03", []), "review prompt after case 1 and case 2 only, once each")
+	check(not Hint.real_clues(c).has("stair_flicker") and c.clue("stair_flicker").size() > 0, "decoys are not real clues")
+	# Already hinted clues are passed over while others remain.
+	h = Hint.next_clue(c, [], [first])
+	check(h != first and h != "", "second hint points somewhere new (got %s)" % h)
+	# Never a clue that was already found, never a red herring.
+	var all_valid: Array = []
+	for q in ev:
+		for id in ev[q]:
+			if not all_valid.has(id):
+				all_valid.append(id)  # a clue can back more than one question
+	var found: Array = []
+	for i in 20:
+		h = Hint.next_clue(c, found)
+		if h == "":
+			break
+		check(not found.has(h) and all_valid.has(h), "hint %s is new and valid" % h)
+		found.append(h)
+	check(Hint.next_clue(c, found) == "", "no hint once every valid clue is found")
+	check(found.size() == all_valid.size(), "hints walk through every valid clue")
+	# Every hint clue in every case points at an existing clip.
+	var d = JSON.parse_string(FileAccess.get_file_as_string("res://data/cases/index.json"))
+	for e in d.get("cases", []):
+		if not FileAccess.file_exists(str(e.get("path", ""))):
+			continue
+		var cc := CaseData.load_from_file(str(e["path"]))
+		var seen: Array = []
+		for i in 30:
+			h = Hint.next_clue(cc, seen)
+			if h == "":
+				break
+			check(not cc.clip_by_id(str(cc.clue(h).get("clip", ""))).is_empty(),
+				"case %s hint %s has a clip" % [cc.id, h])
+			seen.append(h)
+	# The ad unit switches to Google's test unit in debug builds.
+	var ads = load("res://scripts/autoload/ads.gd")
+	check(str(ads.TEST_REWARDED_UNIT).begins_with("ca-app-pub-3940256099942544/"), "debug uses Google test unit")
+	check(str(ads.REWARDED_UNIT).begins_with("ca-app-pub-6762072012517736/"), "release uses the app's unit")
+	# Off iOS there are no consent popups: the first screen must not wait.
+	var ads_node: Node = ads.new()
+	ads_node._ready()
+	check(ads_node.consent_done, "consent is done at once without the iOS plugin")
+	check(ads_node.is_debug_stand_in() == OS.is_debug_build(), "debug stand-in only in debug builds")
+	var got := []
+	ads_node.show_rewarded(func(r: String) -> void: got.append(r))
+	check(got == ["rewarded"], "debug stand-in rewards once (got %s)" % [got])
+	ads_node.free()
+
+
+func _test_ui_bits() -> void:
+	var icon := UiKit.ad_icon(30)
+	check(icon != null and icon.get_height() == 30 and icon.get_width() == 42, "ad icon size")
+	var img := icon.get_image()
+	check(img.get_pixel(5, 15).a > 0.9, "ad icon body is filled")
+	check(img.get_pixel(21, 15).a < 0.1, "ad icon play triangle is cut out")
+	check(img.get_pixel(0, 0).a < 0.1, "ad icon corners are rounded")
+	# Japanese line breaking (no 。 at a line start) needs ICU data in exports.
+	check(ProjectSettings.get_setting("internationalization/locale/include_text_server_data", false),
+		"exports include text server (ICU) data")
+
+
+func _test_l10n() -> void:
+	var picks := {"ja_JP": "ja", "ko_KR": "ko", "en_US": "en", "en_GB": "en", "zh_CN": "zh_CN",
+		"zh_Hans_CN": "zh_CN", "zh-Hans-HK": "zh_CN", "zh_TW": "zh_TW", "zh_Hant_TW": "zh_TW",
+		"zh_HK": "zh_TW", "zh-Hant-MO": "zh_TW", "zh": "zh_CN", "fr_FR": "en", "de": "en", "": "en"}
+	for loc in picks:
+		check(L10n.pick(loc) == picks[loc], "locale %s -> %s (got %s)" % [loc, picks[loc], L10n.pick(loc)])
+	var ja_start := UiText.t("start")
+	var ja_case := CaseData.load_from_file("res://data/cases/case01/case.json")
+	for lang in ["ko", "en", "zh_CN", "zh_TW"]:
+		L10n.set_lang(lang)
+		check(UiText.t("start") != ja_start, "%s: UI text translated" % lang)
+		check(UiText.t("hint_point").count("%s") == 3, "%s: hint keeps its 3 placeholders" % lang)
+		for entry in ["case01", "case02", "case03", "case04"]:
+			var c := CaseData.load_from_file("res://data/cases/%s/case.json" % entry)
+			check(c.is_valid(), "%s %s still valid after translation" % [lang, entry])
+			if entry == "case01":
+				check(c.title != ja_case.title, "%s: case title translated" % lang)
+				check(str(c.clue("small_bag").get("title")) != str(ja_case.clue("small_bag").get("title")),
+					"%s: clue translated" % lang)
+				check(str(c.raw["verdicts"]["correct"]["text"]) != str(ja_case.raw["verdicts"]["correct"]["text"]),
+					"%s: verdict translated" % lang)
+	L10n.set_lang("ja")
+	check(UiText.t("start") == ja_start, "back to Japanese")
+func _test_analytics() -> void:
+	var script = load("res://scripts/autoload/analytics.gd")
+	check(script.valid_name("case_solved") and not script.valid_name("1bad") and not script.valid_name("has space")
+		and not script.valid_name("x".repeat(41)), "analytics event name rules")
+	var a: Node = script.new()
+	a._ready()
+	check(not a.enabled(), "analytics is off without the iOS plugin")
+	a.log_event("case_start", {"case_id": "case01", "ok": true, "n": 2, "long": "x".repeat(150)})
+	a.log_event("bad name")
+	if OS.is_debug_build():
+		var e: Dictionary = a.last("case_start")
+		check(e.get("params", {}).get("case_id") == "case01", "event kept for tests in debug")
+		check(e["params"]["ok"] == 1 and e["params"]["n"] == 2, "bools become 0/1, numbers stay")
+		check(str(e["params"]["long"]).length() == 100, "long values are cut to 100 chars")
+		check(a.last("bad name").is_empty(), "invalid names are dropped")
+	a.free()
+
+
+func _test_progress_save() -> void:
+	var path := "user://test_progress.cfg"
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	var gs: Node = load("res://scripts/autoload/game_state.gd").new()
+	gs.save_path = path
+	gs.photo_dir = "user://test_photos"
+	check(gs.start_case(), "progress: case starts")
+	gs.persist = true
+	var c: CaseData = gs.case_data
+	var clip := {}
+	for cl in c.clips:
+		if not cl.get("anomalies", []).is_empty():
+			clip = cl
+			break
+	var a: Dictionary = clip["anomalies"][0]
+	gs.mark(clip, (float(a["start"]) + float(a["end"])) / 2.0)
+	gs.mark(clip, -1.0)
+	gs.mark_viewed(clip)
+	gs.set_report_draft({"q1": "x"}, {"q1": str(a["clue"])})
+	var img := Image.create(8, 8, false, Image.FORMAT_RGB8)
+	gs.set_clue_photo(str(a["clue"]), ImageTexture.create_from_image(img))
+	gs.start_case()  # simulates the next launch
+	check(gs.found_clues == [str(a["clue"])], "progress: found evidence comes back after restart")
+	check(gs.wrong_marks == 1 and gs.viewed_clips.has(str(clip["id"])), "progress: wrong marks and viewed clips come back")
+	check(gs.report_answers.get("q1") == "x", "progress: report draft comes back")
+	check(gs.clue_photos.has(str(a["clue"])), "progress: evidence photo comes back")
+	gs.clear_progress(gs.case_id)
+	gs.start_case()
+	check(gs.found_clues.is_empty(), "progress: cleared after the case is solved")
+	gs.free()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
+func _test_keep_tail() -> void:
+	var s := L10n.keep_tail("あなたは、映像解析を請け負う調査員。")
+	check(s.replace("\u2060", "") == "あなたは、映像解析を請け負う調査員。", "keep_tail keeps the text")
+	check(s.ends_with("調\u2060査\u2060員\u2060。") and s.contains("う\u2060調"), "keep_tail glues the last characters (ja)")
+	check(L10n.keep_tail("短い").replace("\u2060", "") == "短い", "keep_tail leaves short lines' text alone")
+	var verdict_line := L10n.keep_tail("1問の結論が、映像と食い違っている。（全4問）")
+	check(verdict_line.contains("食\u2060い\u2060違\u2060っ\u2060て\u2060い\u2060る"), "ja phrases stay whole (no 食い/違ってい/る)")
+	check(not verdict_line.contains("が\u2060、") or verdict_line.contains("、映"), "ja may still break after 、")
+	check(not L10n.keep_tail("住人がマンションを出たのはいつ？").contains("が\u2060マ"), "ja may break where a hiragana run ends")
+	check(L10n.keep_tail("黒いショルダーバッグだけを持って帰宅した。").contains("ダ\u2060ー"), "kinsoku: ー never starts a line")
+	check(L10n.keep_tail("黒いショルダーバッグだけを持って帰宅した。").contains("シ\u2060ョ\u2060ル"), "katakana words stay whole")

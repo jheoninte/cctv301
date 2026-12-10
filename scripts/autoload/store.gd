@@ -1,5 +1,8 @@
 extends Node
-## Autoload "Store": owned products (case packs) and the purchase flow.
+## Autoload "Store": owned products and the purchase flow.
+## All cases are free and open in order (solve one to open the next). The one
+## product, "noads" (広告なし＋ヒント無制限), removes the post-case ads and
+## makes hints free.
 ##
 ## On iOS it talks to the StoreKit plugin singleton "InAppStore" (godot-ios-plugins
 ## API: request_product_info / purchase / restore_purchases + pending events).
@@ -16,6 +19,7 @@ const INDEX_PATH := "res://data/cases/index.json"
 
 var products: Array = []  # from index.json
 var cases: Array = []  # from index.json
+var acts: Array = []  # from index.json: {act, label, name}
 var owned: Dictionary = {}  # product id -> true
 var prices: Dictionary = {}  # product id -> localized price string from the store
 
@@ -39,6 +43,12 @@ func _ready() -> void:
 		_iap.restore_purchases()
 
 
+## After a language change: titles in the case list follow the new language.
+func reload_index() -> void:
+	_load_index()
+	products_changed.emit()
+
+
 func _load_index() -> void:
 	var f := FileAccess.open(INDEX_PATH, FileAccess.READ)
 	if f == null:
@@ -48,8 +58,10 @@ func _load_index() -> void:
 	if typeof(d) != TYPE_DICTIONARY:
 		push_error("Bad %s" % INDEX_PATH)
 		return
+	L10n.localize_index(d)
 	products = d.get("products", [])
 	cases = d.get("cases", [])
+	acts = d.get("acts", [])
 
 
 func has_store() -> bool:
@@ -71,13 +83,62 @@ func is_owned(id: String) -> bool:
 	return id == "" or owned.has(id)
 
 
-## A case can be played when its file exists and its product (if any) is owned.
+const NO_ADS := "noads"
+
+
+## Bought 広告なし＋ヒント無制限.
+func no_ads() -> bool:
+	return owned.has(NO_ADS)
+
+
+## The case entry for an id ({} if unknown).
+func case_entry(id: String) -> Dictionary:
+	for e in cases:
+		if str(e.get("id", "")) == id:
+			return e
+	return {}
+
+
+## Act number of a case (1 when the index has no acts).
+func act_of(id: String) -> int:
+	return int(case_entry(id).get("act", 1))
+
+
+## {act, label, name} for an act number ({} if unknown).
+func act_info(act: int) -> Dictionary:
+	for a in acts:
+		if int(a.get("act", 0)) == act:
+			return a
+	return {}
+
+
+## The first case the player can open now and has not solved ({} if none).
+func next_open_case() -> Dictionary:
+	for e in cases:
+		if not Settings.solved.has(str(e.get("id", ""))):
+			return e if case_unlocked(e) and case_installed(e) else {}
+	return {}
+
+
+## A case can be played when its file exists and the case before it is solved.
+## A case marked "wip" in index.json (footage not finished) stays 準備中 in release
+## builds; run with `-- --wip` to play it during development.
 func case_installed(entry: Dictionary) -> bool:
+	if entry.get("wip", false) and not OS.get_cmdline_user_args().has("--wip"):
+		return false
 	return FileAccess.file_exists(str(entry.get("path", "")))
 
 
 func case_unlocked(entry: Dictionary) -> bool:
-	return is_owned(str(entry.get("product", "")))
+	if not is_owned(str(entry.get("product", ""))):
+		return false
+	var i := -1
+	for j in cases.size():
+		if str(cases[j].get("id", "")) == str(entry.get("id", "")):
+			i = j
+	if i <= 0:
+		return true
+	return Settings.solved.has(str(cases[i - 1].get("id", "")))
 
 
 func buy(id: String) -> void:
@@ -94,6 +155,7 @@ func buy(id: String) -> void:
 
 
 func restore() -> void:
+	Analytics.log_event("purchase_restore")
 	if _iap:
 		_iap.restore_purchases()
 
@@ -135,8 +197,11 @@ func _handle_event(e: Dictionary) -> void:
 						prices[pid] = str(localized[i])
 				products_changed.emit()
 		"purchase":
+			if result == "progress":
+				return  # purchasing / deferred (Ask to Buy): wait for the final event
 			if result == "ok" and id != "":
 				_grant(id)
+				Analytics.log_event("purchase_success", {"product": id})
 				purchase_finished.emit(id, true, "")
 			else:
 				purchase_finished.emit(id, false, str(e.get("error", result)))

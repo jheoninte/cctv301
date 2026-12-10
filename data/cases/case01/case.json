@@ -25,29 +25,31 @@
     { "id": "06", "camera": "C3", "slot": 1, "duration": 8.0, "desc": "同じ人物がエレベーターではなく階段を急いで下りていく。", "anomalies": [ { "clue": "courier_stairs", "start": 0.5, "end": 8.0 } ] },
     { "id": "07", "source": "keyframe", "effect": "dark", "camera": "C1", "slot": 2, "duration": 8.0, "desc": "誰もいないエントランス。センサーライトは消えたまま。", "anomalies": [] },
     { "id": "08", "camera": "C2", "slot": 2, "duration": 8.0, "desc": "301号室の前の箱が消えている。廊下の照明が一度だけ瞬く。", "anomalies": [ { "clue": "box_gone", "start": 0.0, "end": 8.0 } ] },
-    { "id": "09", "source": "keyframe", "effect": "dim_flicker", "camera": "C3", "slot": 2, "duration": 8.0, "desc": "誰もいない階段。電球がかすかに唸り、一瞬暗くなる。", "anomalies": [] },
+    { "id": "09", "source": "keyframe", "effect": "dim_flicker", "camera": "C3", "slot": 2, "duration": 8.0, "desc": "誰もいない階段。電球がかすかに唸り、一瞬暗くなる。", "anomalies": [{"clue": "stair_flicker", "start": 3.0, "end": 5.2}] },
     { "id": "10", "camera": "C1", "slot": 3, "duration": 8.0, "desc": "別の住人がふらつきながら帰宅する。", "anomalies": [ { "clue": "drunk_neighbor", "start": 0.0, "end": 7.0 } ] },
     { "id": "11", "source": "keyframe", "effect": "lights_sweep", "camera": "C2", "slot": 3, "duration": 8.0, "desc": "センサーライトが手前から順に点くが、画面には誰も映らない。", "anomalies": [ { "clue": "lights_offscreen", "start": 1.5, "end": 5.5 } ] },
     { "id": "12", "camera": "C3", "slot": 3, "duration": 8.0, "desc": "フードの人物が大きなバッグを肩に掛け、階段を下りていく。", "anomalies": [ { "clue": "bigger_bag", "start": 1.0, "end": 7.5 } ] },
     { "id": "13", "camera": "C1", "slot": 4, "duration": 8.0, "desc": "同じフードの人物が出ていく途中、一度だけカメラを見上げる。", "anomalies": [ { "clue": "white_sneakers", "start": 0.5, "end": 6.5 } ] },
-    { "id": "14", "source": "keyframe", "effect": "dark", "camera": "C2", "slot": 4, "duration": 8.0, "desc": "暗く誰もいない廊下。", "anomalies": [] },
+    { "id": "14", "camera": "C2", "slot": 4, "duration": 8.0, "desc": "パジャマ姿の住人が隣の部屋から出てきて、301号室のドアをちらりと見てから、ゴミ袋を持って奥へ歩いていく。", "anomalies": [{"clue": "neighbor_glance", "start": 1.5, "end": 7.5}] },
     { "id": "15", "camera": "C3", "slot": 4, "duration": 8.0, "desc": "誰もいない階段。少し開いていた防火扉がゆっくり閉まる。", "anomalies": [ { "clue": "door_closing", "start": 2.0, "end": 6.0 } ] },
     { "id": "16", "camera": "C1", "slot": 5, "duration": 8.0, "desc": "配達員風の人物がガラス扉の外から中を覗き込み、去っていく。", "anomalies": [ { "clue": "courier_return", "start": 0.0, "end": 7.5 } ] },
     { "id": "17", "source": "keyframe", "effect": "dark", "camera": "C2", "slot": 5, "duration": 8.0, "desc": "301号室のドアは閉まったまま。廊下には誰もいない。", "anomalies": [] },
     { "id": "18", "source": "keyframe", "effect": "steady", "camera": "C3", "slot": 5, "duration": 8.0, "desc": "誰もいない階段。", "anomalies": [] }
   ],
   "clues": [
-    { "id": "small_bag", "title": "小さなバッグ", "text": "22:10、住人は小さな黒いショルダーバッグだけを持って帰宅した。", "clip": "01" },
-    { "id": "courier_hides", "title": "顔を隠す配達員", "text": "23:40、ロゴのない作業服の人物が、顔を伏せてカメラを避けていた。", "clip": "04" },
-    { "id": "no_label_box", "title": "伝票のない箱", "text": "箱には伝票がない。宅配ボックスではなく301号室の前に置き、ノックもしなかった。", "clip": "05" },
-    { "id": "courier_stairs", "title": "階段で去る配達員", "text": "配達員風の人物はエレベーターを使わず、非常階段を急いで下りた。", "clip": "06" },
-    { "id": "box_gone", "title": "消えた箱", "text": "01:15には箱がなくなっていた。301号室のドアが開いたのはこの前後だ。", "clip": "08" },
-    { "id": "drunk_neighbor", "title": "酔った住人", "text": "02:30、別の住人がふらつきながら帰宅した。301号室とは関係がなさそうだ。", "clip": "10", "red_herring": true },
-    { "id": "lights_offscreen", "title": "誰もいないのに点く照明", "text": "02:30、廊下のセンサーライトが順に点いた。カメラの真下を誰かが通ったのかもしれない。", "clip": "11" },
-    { "id": "bigger_bag", "title": "大きくなったバッグ", "text": "02:30、フードの人物は大きなダッフルバッグを担いでいた。22:10の住人のバッグより明らかに大きい。", "clip": "12" },
-    { "id": "white_sneakers", "title": "白いスニーカー", "text": "03:10に出ていったフードの人物は、住人と同じ白いスニーカーを履いていた。", "clip": "13" },
-    { "id": "door_closing", "title": "閉まる防火扉", "text": "03:10、防火扉がひとりでに閉まった。直前に誰かが通ったようだ。", "clip": "15" },
-    { "id": "courier_return", "title": "戻ってきた配達員", "text": "04:00、配達員風の人物がガラス越しに中を覗いて去った。本物の配達員なら戻る理由はない。", "clip": "16" }
+    { "id": "small_bag", "title": "小さなバッグ", "text": "22:10、住人が帰宅する。持っているのは小さな黒いショルダーバッグだけ。", "clip": "01" },
+    { "id": "courier_hides", "title": "顔を隠す配達員", "text": "23:40、ロゴのない作業服の人物が箱を抱えて入ってくる。顔を伏せ、カメラを避けている。", "clip": "04" },
+    { "id": "no_label_box", "title": "伝票のない箱", "text": "23:40、箱には伝票がない。宅配ボックスではなく301号室の前に置き、ノックはしなかった。", "clip": "05" },
+    { "id": "courier_stairs", "title": "階段で去る配達員", "text": "23:40、配達員の服装の人物は、エレベーターを使わず非常階段を急いで下りていく。", "clip": "06" },
+    { "id": "box_gone", "title": "消えた箱", "text": "01:15、301号室の前から箱がなくなっている。", "clip": "08" },
+    { "id": "drunk_neighbor", "title": "ふらつく住人", "text": "02:30、別の住人がふらつきながら帰宅する。", "clip": "10", "red_herring": true },
+    { "id": "lights_offscreen", "title": "誰もいないのに点く照明", "text": "02:30、廊下のセンサーライトが手前から順に点く。画面には誰も映っていない。", "clip": "11" },
+    { "id": "bigger_bag", "title": "大きなバッグ", "text": "02:30、フードの人物が大きなダッフルバッグを肩に担ぎ、階段を下りていく。", "clip": "12" },
+    { "id": "white_sneakers", "title": "白いスニーカー", "text": "03:10、フードの人物がエントランスから出ていく。足元は白いスニーカー。", "clip": "13" },
+    { "id": "door_closing", "title": "閉まる防火扉", "text": "03:10、少し開いていた防火扉が、ゆっくり閉まる。", "clip": "15" },
+    { "id": "courier_return", "title": "戻ってきた配達員", "text": "04:00、配達員の服装の人物がガラス扉の外から中を覗き込み、去っていく。", "clip": "16" },
+    { "id": "stair_flicker", "title": "瞬く電球", "text": "01:15、非常階段の電球がかすかに唸り、一瞬暗くなる。人の姿はない。", "clip": "09" },
+    { "id": "neighbor_glance", "title": "301号室を見る住人", "text": "03:10、パジャマ姿の住人が隣の部屋から出てくる。301号室のドアをちらりと見て、ゴミ袋を持って奥へ歩いていく。", "clip": "14" }
   ],
   "report": {
     "questions": [
@@ -60,20 +62,46 @@
         ]
       },
       {
+        "id": "when",
+        "prompt": "住人がマンションを出たのはいつ？",
+        "options": [
+          { "id": "t2340", "label": "23:40ごろ、配達員風の人物と一緒に" },
+          { "id": "t0310", "label": "03:10ごろ、フードで顔を隠して" },
+          { "id": "t0400", "label": "04:00ごろ、ガラス扉の外へ" }
+        ],
+        "miss": "住人が自分の意思で出たことはわかった。だが、出ていった時刻が合わない。白いスニーカーをもう一度確かめよう。",
+        "hint_clips": ["13", "15"]
+      },
+      {
+        "id": "box",
+        "prompt": "伝票のない箱はどうなった？",
+        "options": [
+          { "id": "courier_took", "label": "配達員風の人物が持ち帰った" },
+          { "id": "resident_took", "label": "住人が部屋に取り込んだ" },
+          { "id": "neighbor_took", "label": "別の住人が持ち去った" }
+        ],
+        "miss": "箱が消えたのは01:15より前。そのとき配達員風の人物は、もう階段を下りていた。",
+        "hint_clips": ["08", "06"]
+      },
+      {
         "id": "courier",
         "prompt": "配達員風の人物は誰？",
         "options": [
           { "id": "real_courier", "label": "本物の配達員" },
           { "id": "resident", "label": "変装した住人本人" },
           { "id": "third_party", "label": "住人とは別の第三者" }
-        ]
+        ],
+        "miss": "配達員の服装の人物の動きを、最初から最後まで追ってみよう。04:00にも姿がある。",
+        "hint_clips": ["16", "05"]
       }
     ]
   },
   "solution": {
-    "answers": { "what": "left", "courier": "third_party" },
+    "answers": { "what": "left", "when": "t0310", "box": "resident_took", "courier": "third_party" },
     "evidence": {
       "what": ["bigger_bag", "white_sneakers", "small_bag"],
+      "when": ["white_sneakers", "door_closing", "bigger_bag", "lights_offscreen"],
+      "box": ["box_gone", "courier_stairs", "drunk_neighbor"],
       "courier": ["courier_return", "no_label_box", "courier_hides", "courier_stairs"]
     },
     "wrong_if": { "what": "abducted" }
@@ -81,7 +109,7 @@
   "verdicts": {
     "correct": {
       "title": "真相解明",
-      "text": "フードの人物は住人本人だった。住人は自分の意思で部屋を出た。そして、配達員を装って近づいた第三者がいる。この情報は管理会社に伝えられた。"
+      "text": "フードの人物は住人本人だった。住人は届いた箱を部屋に取り込み、03:10、自分の意思でマンションを出た。そして、配達員を装って近づいた第三者がいる。この情報は管理会社に伝えられた。"
     },
     "partial": {
       "title": "一部正解",
@@ -100,5 +128,19 @@
     "wrong": ["12", "13"],
     "partial": ["16", "05"],
     "partial_evidence": ["12", "16"]
-  }
+  },
+  "epilogue": [
+    "三日後、管理会社に一通のメールが届いた。",
+    "「しばらく部屋には戻りません。あの人が、また来るかもしれないから」",
+    "箱を置いていった“配達員”が誰なのか。それはまだ、誰も知らない。"
+  ],
+  "reconstruction": [
+    { "clip": "01", "text": "住人は、小さなバッグひとつで帰宅した。" },
+    { "clip": "05", "text": "配達員を装った人物が、伝票のない箱を301号室の前に置いた。ノックはしない。" },
+    { "clip": "06", "text": "その人物はエレベーターを避け、非常階段で姿を消した。" },
+    { "clip": "08", "text": "箱は消えていた。住人が部屋に取り込んだのだ。" },
+    { "clip": "12", "text": "フードをかぶった住人が、膨らんだバッグを担いで階段を下りる。" },
+    { "clip": "13", "text": "白いスニーカー。住人は自分の意思で、マンションを出た。" },
+    { "clip": "16", "text": "そして、あの“配達員”が戻ってきた。住人は、もういない。" }
+  ]
 }
