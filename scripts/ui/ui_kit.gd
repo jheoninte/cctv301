@@ -149,7 +149,7 @@ static func box(color: Color, radius: int = 10, pad: int = 12) -> StyleBoxFlat:
 
 
 ## オプション > 文字の大きさ: body text (sizes up to 30) grows; headings stay.
-const TEXT_SCALES := [1.0, 1.15, 1.3]
+const TEXT_SCALES := [1.0, 1.15]  # 標準, 大
 
 
 static func text_px(size: int) -> int:
@@ -160,7 +160,7 @@ static func text_px(size: int) -> int:
 	var settings: Node = tree.root.get_node_or_null("Settings") if tree else null
 	if settings == null:
 		return size
-	return roundi(size * float(TEXT_SCALES[clampi(int(settings.get("text_size")), 0, 2)]))
+	return roundi(size * float(TEXT_SCALES[clampi(int(settings.get("text_size")), 0, TEXT_SCALES.size() - 1)]))
 
 
 ## Drop cached fonts after a language change (they pick per-language files).

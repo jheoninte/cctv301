@@ -17,7 +17,6 @@ const JA := {
 	"opt_text_size": "文字の大きさ",
 	"opt_size_0": "標準",
 	"opt_size_1": "大",
-	"opt_size_2": "特大",
 	"opt_size_sample": "証拠の説明や評価の基準が、この大きさで表示されます。",
 	"opt_others": "その他",
 	"opt_reset": "進行状況をリセット",

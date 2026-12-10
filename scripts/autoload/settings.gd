@@ -7,7 +7,7 @@ var sound_on := true
 var haptics_on := true
 var bgm_volume := 1.0  # 0..1, music bus
 var se_volume := 1.0  # 0..1, effects bus (UI sounds; footage sound stays on Master)
-var text_size := 0  # 0 標準, 1 大, 2 特大 (see UiKit.text_scale)
+var text_size := 0  # 0 標準, 1 大 (see UiKit.TEXT_SCALES)
 var language := ""  # "" = follow the OS (read early by L10n.setup)
 var tutorial_done := false
 var prologue_seen := false
@@ -23,7 +23,7 @@ func _ready() -> void:
 		haptics_on = bool(_cfg.get_value("audio", "haptics_on", true))
 		bgm_volume = clampf(float(_cfg.get_value("audio", "bgm_volume", 1.0)), 0.0, 1.0)
 		se_volume = clampf(float(_cfg.get_value("audio", "se_volume", 1.0)), 0.0, 1.0)
-		text_size = clampi(int(_cfg.get_value("display", "text_size", 0)), 0, 2)
+		text_size = clampi(int(_cfg.get_value("display", "text_size", 0)), 0, 1)
 		language = str(_cfg.get_value("general", "language", ""))
 		tutorial_done = bool(_cfg.get_value("progress", "tutorial_done", false))
 		prologue_seen = bool(_cfg.get_value("progress", "prologue_seen", false))
@@ -54,7 +54,7 @@ func set_se_volume(v: float) -> void:
 
 
 func set_text_size(size: int) -> void:
-	text_size = clampi(size, 0, 2)
+	text_size = clampi(size, 0, 1)
 	save()
 
 

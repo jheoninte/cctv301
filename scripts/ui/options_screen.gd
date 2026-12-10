@@ -76,7 +76,7 @@ func _ready() -> void:
 	var sizes := HBoxContainer.new()
 	sizes.add_theme_constant_override("separation", 12)
 	var size_buttons: Array[Button] = []
-	for i in 3:
+	for i in UiKit.TEXT_SCALES.size():
 		var b := UiKit.button(UiText.t("opt_size_%d" % i), 72)
 		b.name = "TextSize%d" % i
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
