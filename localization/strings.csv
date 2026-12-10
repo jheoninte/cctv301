@@ -637,3 +637,73 @@ case.case06.verdict.partial_evidence.title,証拠不足,증거 부족,Weak Evide
 case.case06.verdict.partial_evidence.text,結論は合っている。だが、選んだ証拠ではそれを裏付けられない。,결론은 맞았다. 하지만 선택한 증거로는 이를 뒷받침할 수 없다.,"Your conclusion is right, but the evidence you selected doesn't back it up.",结论是正确的，但所选证据不足以支撑这一结论。,結論是正確的，但所選證據不足以支撐這一結論。
 case.case06.verdict.wrong.title,結論に誤り,결론 오류,Wrong Conclusion,结论有误,結論有誤
 case.case06.verdict.wrong.text,盗むつもりの人間が、カメラの前でスマートフォンを確かめ、自分の部屋へまっすぐ運び込むだろうか。その日の夕方まで、映像を見届けよう。,"훔칠 생각인 사람이 카메라 앞에서 스마트폰을 확인하고, 자기 방으로 곧장 들고 들어갈까. 그날 저녁까지 영상을 끝까지 보자.",Would a thief check her phone in front of a camera and carry the box straight into her own flat? Watch the footage through to the evening.,想偷东西的人，会在摄像头前确认手机，再把箱子直接搬进自己家吗？把当天傍晚之前的录像看完吧。,想偷東西的人，會在監視器前確認手機，再把箱子直接搬進自己家嗎？把當天傍晚之前的影像看完吧。
+case.case07.title,401号室の猫,401호의 고양이,The Cat in Room 401,401室的猫,401號房的貓
+case.case07.briefing.0,管理会社からの依頼です。,관리사무소의 의뢰입니다.,The building's management company has a request.,这是来自物业管理公司的委托。,這是管委會的委託。
+case.case07.briefing.1,401号室で飼っている三毛猫の「モモ」が、昨日から見当たりません。,401호에서 키우는 삼색 고양이 「모모」가 어제부터 보이지 않습니다.,"Momo, the calico cat from Room 401, has been missing since yesterday.",401室养的三花猫「桃桃」从昨天起就不见了。,401號房養的三花貓「桃桃」從昨天起就不見了。
+case.case07.briefing.2,昨日は隣の402号室の引っ越しがあり、廊下もエレベーターも一日中にぎやかでした。,어제는 옆집 402호가 이사하는 날이라 복도도 엘리베이터도 하루 종일 북적였습니다.,"Yesterday the family next door in 402 moved out, and the corridor and elevator were busy all day.",昨天隔壁402室搬家，走廊和电梯一整天都很热闹。,昨天隔壁402號房搬家，走廊和電梯一整天都很熱鬧。
+case.case07.briefing.3,部屋の中も建物のまわりも探しましたが、見つかりません。モモがどこへ行ったのか、防犯カメラで確かめてください。,집 안도 건물 주변도 찾아봤지만 찾지 못했습니다. 모모가 어디로 갔는지 CCTV로 확인해 주세요.,They've searched the flat and all around the building with no luck. Use the cameras to find out where Momo went.,屋里和大楼周围都找过了，还是没找到。请通过监控查明桃桃去了哪里。,屋裡和大樓周圍都找過了，還是沒找到。請透過監視器查明桃桃去了哪裡。
+case.case07.camera.C8.name,4F 外廊下,4층 복도,4F Corridor,4楼 外走廊,4F 外走廊
+case.case07.camera.C5.name,エレベーター,엘리베이터,Elevator,电梯,電梯
+case.case07.camera.C1.name,1F エントランス,1층 현관 로비,1F Entrance,1楼 入口大厅,1F 入口大廳
+case.case07.clip.01.desc,引越し業者が402号室から段ボールを運び出す。手前の401号室のドアから男の子が顔を出してのぞき、ドアを少し開けたまま部屋に戻る。,"이삿짐센터 직원이 402호에서 상자를 내간다. 앞쪽 401호 문틈으로 남자아이가 내다보다가, 문을 조금 연 채 방으로 들어간다.","Movers carry boxes out of 402. A boy peeks out of 401's door in the foreground, then goes back in, leaving the door ajar.",搬家工人从402室搬出纸箱。前方401室的门缝里，一个男孩探头张望，然后把门留着一条缝回了屋。,搬家工人從402號房搬出紙箱。前方401號房的門縫裡，一個男孩探頭張望，然後把門留著一條縫回了屋。
+case.case07.clip.02.desc,引越し業者が、台車に積んだ段ボールとエレベーターに乗っている。,이삿짐센터 직원이 카트에 실은 상자와 함께 엘리베이터에 타고 있다.,A mover rides the elevator with boxes stacked on a hand truck.,搬家工人推着堆满纸箱的推车坐电梯。,搬家工人推著堆滿紙箱的推車搭電梯。
+case.case07.clip.03.desc,ガラス扉の外にトラックが止まり、引越し業者が段ボールを運び出していく。,"유리문 밖에 트럭이 서 있고, 이삿짐센터 직원들이 상자를 내간다.",A truck waits outside the glass doors as movers carry boxes out.,玻璃门外停着卡车，搬家工人把纸箱搬出去。,玻璃門外停著卡車，搬家工人把紙箱搬出去。
+case.case07.clip.04.desc,少し開いた401号室のドアから三毛猫が出てきて、廊下を歩き、開いたままの402号室に入っていく。,"조금 열린 401호 문에서 삼색 고양이가 나와 복도를 걸어, 열려 있는 402호로 들어간다.","A calico cat slips out of 401's ajar door, walks down the corridor and into the open door of 402.",一只三花猫从微开的401室门里出来，沿走廊走进敞着门的402室。,一隻三花貓從微開的401號房門裡出來，沿走廊走進敞著門的402號房。
+case.case07.clip.05.desc,無人のエレベーター。,아무도 없는 엘리베이터.,An empty elevator.,空无一人的电梯。,空無一人的電梯。
+case.case07.clip.06.desc,ガラス扉の外の植え込みを、黒い猫が横切っていく。,유리문 밖 화단을 검은 고양이가 가로질러 간다.,A black cat crosses the planter outside the glass doors.,一只黑猫从玻璃门外的花坛穿过。,一隻黑貓從玻璃門外的花圃穿過。
+case.case07.clip.07.desc,402号室の前で、引越し業者が最後の段ボールのふたを赤いガムテープで閉じ、台車に載せて運んでいく。,402호 앞에서 이삿짐센터 직원이 마지막 상자를 빨간 테이프로 봉하고 카트에 실어 간다.,"Outside 402, a mover seals the last box with red tape and wheels it away.",402室门前，搬家工人用红色胶带封好最后一个纸箱，放上推车运走。,402號房門前，搬家工人用紅色膠帶封好最後一個紙箱，放上推車運走。
+case.case07.clip.08.desc,台車の上の、赤いガムテープの段ボールが、ひとりでに小さく揺れる。引越し業者が首をかしげる。,카트 위 빨간 테이프 상자가 저절로 살짝 흔들린다. 직원이 고개를 갸웃한다.,The red-taped box on the hand truck twitches by itself. The mover tilts his head.,推车上贴着红胶带的纸箱自己轻轻晃了一下。搬家工人歪了歪头。,推車上貼著紅膠帶的紙箱自己輕輕晃了一下。搬家工人歪了歪頭。
+case.case07.clip.09.desc,引越し業者が赤いガムテープの段ボールを運び出し、トラックに積む。トラックが走り去る。,이삿짐센터 직원이 빨간 테이프 상자를 내가 트럭에 싣는다. 트럭이 떠난다.,The movers carry out the red-taped box and load it onto the truck. The truck drives off.,搬家工人把贴红胶带的纸箱搬出去装上卡车。卡车开走了。,搬家工人把貼紅膠帶的紙箱搬出去裝上卡車。卡車開走了。
+case.case07.clip.10.desc,402号室のドアが閉まった、静かな4階の外廊下。,402호 문이 닫힌 조용한 4층 복도.,A quiet 4th-floor corridor with 402's door shut.,402室门已关上，安静的4楼外走廊。,402號房門已關上，安靜的4F外走廊。
+case.case07.clip.11.desc,無人のエレベーター。,아무도 없는 엘리베이터.,An empty elevator.,空无一人的电梯。,空無一人的電梯。
+case.case07.clip.12.desc,郵便受けの前で、赤いニット帽の老婦人が男の子にあめを渡す。そばで管理人が笑っている。,우편함 앞에서 빨간 털모자의 할머니가 남자아이에게 사탕을 건넨다. 옆에서 관리인이 웃고 있다.,"By the mailboxes, the old woman in the red knit cap gives the boy a sweet. The caretaker smiles beside them.",信箱前，戴红色毛线帽的老奶奶递给男孩一颗糖。管理员在一旁笑着。,信箱前，戴紅色毛線帽的老奶奶遞給男孩一顆糖。管理員在一旁笑著。
+case.case07.clue.door_ajar.title,開いたままのドア,열어 둔 문,The Door Left Ajar,没关好的门,沒關好的門
+case.case07.clue.door_ajar.text,09:30、401号室から男の子が顔を出して引っ越しをのぞき、ドアを少し開けたまま部屋に戻る。,"09:30, 401호에서 남자아이가 고개를 내밀어 이사를 구경하고, 문을 조금 연 채 방으로 들어간다.","09:30. A boy looks out of 401 to watch the move, then goes back in, leaving the door ajar.",09:30，男孩从401室探出头看搬家，然后把门留着一条缝回了屋。,09:30，男孩從401號房探出頭看搬家，然後把門留著一條縫回了屋。
+case.case07.clue.cat_402.title,三毛猫,삼색 고양이,The Calico Cat,三花猫,三花貓
+case.case07.clue.cat_402.text,11:00、少し開いた401号室のドアから三毛猫が出てきて、開いたままの402号室に入っていく。,"11:00, 조금 열린 401호 문에서 삼색 고양이가 나와, 열려 있는 402호로 들어간다.",11:00. A calico cat slips out of 401's ajar door and into the open door of 402.,11:00，一只三花猫从微开的401室门里出来，走进敞着门的402室。,11:00，一隻三花貓從微開的401號房門裡出來，走進敞著門的402號房。
+case.case07.clue.red_tape.title,赤いガムテープ,빨간 테이프,Red Tape,红色胶带,紅色膠帶
+case.case07.clue.red_tape.text,11:40、402号室の前で、引越し業者が最後の段ボールを赤いガムテープで閉じ、運んでいく。,"11:40, 402호 앞에서 이삿짐센터 직원이 마지막 상자를 빨간 테이프로 봉하고 실어 간다.","11:40. Outside 402, a mover seals the last box with red tape and takes it away.",11:40，402室门前，搬家工人用红色胶带封好最后一个纸箱运走。,11:40，402號房門前，搬家工人用紅色膠帶封好最後一個紙箱運走。
+case.case07.clue.box_moves.title,揺れる段ボール,흔들리는 상자,The Box That Moved,晃动的纸箱,晃動的紙箱
+case.case07.clue.box_moves.text,11:40、エレベーターの中で、赤いガムテープの段ボールがひとりでに小さく揺れる。引越し業者が首をかしげる。,"11:40, 엘리베이터 안에서 빨간 테이프 상자가 저절로 살짝 흔들린다. 직원이 고개를 갸웃한다.","11:40. In the elevator, the red-taped box twitches by itself. The mover tilts his head.",11:40，电梯里，贴红胶带的纸箱自己轻轻晃了一下。搬家工人歪了歪头。,11:40，電梯裡，貼紅膠帶的紙箱自己輕輕晃了一下。搬家工人歪了歪頭。
+case.case07.clue.box_out.title,積み込まれた箱,실린 상자,Loaded Up,装车的纸箱,裝車的紙箱
+case.case07.clue.box_out.text,11:40、赤いガムテープの段ボールがトラックに積まれ、トラックが走り去る。,"11:40, 빨간 테이프 상자가 트럭에 실리고, 트럭이 떠난다.","11:40. The red-taped box is loaded onto the truck, and the truck drives off.",11:40，贴红胶带的纸箱被装上卡车，卡车开走了。,11:40，貼紅膠帶的紙箱被裝上卡車，卡車開走了。
+case.case07.clue.movers.title,引越し業者,이삿짐센터,The Movers,搬家公司,搬家公司
+case.case07.clue.movers.text,09:30、引越し業者が、台車に積んだ段ボールとエレベーターに乗っている。,"09:30, 이삿짐센터 직원이 카트에 실은 상자와 함께 엘리베이터에 타고 있다.",09:30. A mover rides the elevator with boxes stacked on a hand truck.,09:30，搬家工人推着堆满纸箱的推车坐电梯。,09:30，搬家工人推著堆滿紙箱的推車搭電梯。
+case.case07.clue.truck.title,引越しのトラック,이삿짐 트럭,The Moving Truck,搬家卡车,搬家卡車
+case.case07.clue.truck.text,09:30、ガラス扉の外にトラックが止まり、引越し業者が段ボールを運び出していく。,"09:30, 유리문 밖에 트럭이 서 있고, 이삿짐센터 직원들이 상자를 내간다.",09:30. A truck waits outside the glass doors as movers carry boxes out.,09:30，玻璃门外停着卡车，搬家工人把纸箱搬出去。,09:30，玻璃門外停著卡車，搬家工人把紙箱搬出去。
+case.case07.clue.closed_402.title,閉まった402号室,닫힌 402호,402 Shut,关上的402室,關上的402號房
+case.case07.clue.closed_402.text,13:10、402号室のドアは閉まっている。廊下には誰もいない。,"13:10, 402호 문은 닫혀 있다. 복도에는 아무도 없다.",13:10. 402's door is shut. No one is in the corridor.,13:10，402室的门关着。走廊上没有人。,13:10，402號房的門關著。走廊上沒有人。
+case.case07.clue.black_cat.title,植え込みの猫,화단의 고양이,The Cat in the Planter,花坛里的猫,花圃裡的貓
+case.case07.clue.black_cat.text,11:00、ガラス扉の外の植え込みを、黒い猫が横切っていく。,"11:00, 유리문 밖 화단을 검은 고양이가 가로질러 간다.",11:00. A black cat crosses the planter outside the glass doors.,11:00，一只黑猫从玻璃门外的花坛穿过。,11:00，一隻黑貓從玻璃門外的花圃穿過。
+case.case07.question.into.prompt,部屋を出たモモが入っていったのは？,방을 나온 모모가 들어간 곳은?,Where did Momo go after leaving the flat?,离开房间的桃桃进了哪里？,離開房間的桃桃進了哪裡？
+case.case07.question.into.option.r402,402号室,402호,Room 402,402室,402號房
+case.case07.question.into.option.elevator,エレベーター,엘리베이터,The elevator,电梯,電梯
+case.case07.question.into.option.stairs,非常階段,비상계단,The emergency stairs,消防楼梯,逃生梯
+case.case07.question.into.miss,401号室のドアが開いていた間に、廊下で何が動いたかを見直そう。,"401호 문이 열려 있던 동안, 복도에서 무엇이 움직였는지 다시 보자.","While 401's door was open, what moved in the corridor? Look again.",401室门开着的时候，走廊上有什么在动？再看一遍。,401號房門開著的時候，走廊上有什麼在動？再看一遍。
+case.case07.question.how.prompt,モモは、どうやって建物を出た？,모모는 어떻게 건물을 나갔나?,How did Momo leave the building?,桃桃是怎么离开大楼的？,桃桃是怎麼離開大樓的？
+case.case07.question.how.option.front,自分で玄関から外へ出た,혼자 현관으로 나갔다,Walked out the front door,自己从正门出去了,自己從正門出去了
+case.case07.question.how.option.box,引っ越しの段ボールに入ったまま運ばれた,이삿짐 상자에 든 채 실려 갔다,Carried off inside a moving box,待在搬家纸箱里被运走了,待在搬家紙箱裡被運走了
+case.case07.question.how.option.inside,まだ建物の中にいる,아직 건물 안에 있다,She's still in the building,还在大楼里,還在大樓裡
+case.case07.question.how.miss,402号室から最後に運び出された段ボールを、エレベーターから玄関まで追いかけてみよう。,402호에서 마지막으로 나간 상자를 엘리베이터부터 현관까지 따라가 보자.,Follow the last box out of 402 from the elevator to the entrance.,跟着402室最后搬出的纸箱，从电梯一路看到入口。,跟著402號房最後搬出的紙箱，從電梯一路看到入口。
+case.case07.question.call.prompt,モモを取り戻すには、どこに連絡すればいい？,모모를 되찾으려면 어디에 연락해야 할까?,Who should they call to get Momo back?,要找回桃桃，应该联系哪里？,要找回桃桃，應該聯絡哪裡？
+case.case07.question.call.option.police,警察,경찰,The police,警察,警察
+case.case07.question.call.option.movers,引越し業者,이삿짐센터,The moving company,搬家公司,搬家公司
+case.case07.question.call.option.shelter,保健所,보건소,The animal shelter,动物收容所,動物收容所
+case.case07.question.call.miss,赤いガムテープの段ボールは、最後にどこへ行ったか。,빨간 테이프 상자는 마지막에 어디로 갔나.,Where did the red-taped box end up?,贴红胶带的纸箱最后去了哪里？,貼紅膠帶的紙箱最後去了哪裡？
+case.case07.recon.0,09:30。引っ越しが気になった男の子が、ドアを開けたまま部屋に戻る。,09:30. 이사가 궁금했던 남자아이가 문을 연 채 방으로 돌아간다.,"09:30. Curious about the move, the boy goes back in and leaves the door open.",09:30。好奇搬家的男孩，没关门就回了屋。,09:30。好奇搬家的男孩，沒關門就回了屋。
+case.case07.recon.1,11:00。そのすき間から、モモが廊下へ。開いていた402号室に入り込む。,11:00. 그 틈으로 모모가 복도로. 열려 있던 402호로 들어간다.,"11:00. Through the gap, Momo heads into the corridor and into open 402.",11:00。桃桃从门缝溜到走廊，钻进了敞着门的402室。,11:00。桃桃從門縫溜到走廊，鑽進了敞著門的402號房。
+case.case07.recon.2,11:40。空の段ボールの中で丸くなったモモごと、箱は赤いガムテープで閉じられた。,"11:40. 빈 상자 안에서 웅크린 모모째로, 상자는 빨간 테이프로 봉해졌다.","11:40. With Momo curled up inside an empty box, the box was sealed with red tape.",11:40。桃桃缩成一团躲在空纸箱里，箱子就这样被红胶带封上了。,11:40。桃桃蜷在空紙箱裡，箱子就這樣被紅膠帶封上了。
+case.case07.recon.3,エレベーターの中で、箱がひとりでに揺れる。,엘리베이터 안에서 상자가 저절로 흔들린다.,"In the elevator, the box twitches on its own.",电梯里，纸箱自己晃了一下。,電梯裡，紙箱自己晃了一下。
+case.case07.recon.4,そして箱は、トラックで新しい家へ運ばれていった。,그리고 상자는 트럭에 실려 새집으로 떠났다.,And the box rode the truck to a new home.,然后，纸箱被卡车运往了新家。,然後，紙箱被卡車運往了新家。
+case.case07.epilogue.0,その日の夕方、引越し業者から管理会社に電話があった。新居で開けた段ボールから、三毛猫が飛び出してきたという。,"그날 저녁, 이삿짐센터에서 관리사무소로 전화가 왔다. 새집에서 연 상자에서 삼색 고양이가 튀어나왔다는 것이다.",That evening the moving company rang the management office. A calico cat had leapt out of a box opened at the new place.,那天傍晚，搬家公司打电话到物业管理公司，说在新家打开的纸箱里跳出了一只三花猫。,那天傍晚，搬家公司打電話到管委會，說在新家打開的紙箱裡跳出了一隻三花貓。
+case.case07.epilogue.1,モモを抱えて401号室まで届けに来たのは、402号室の元住人だった。,모모를 안고 401호까지 데려다준 건 402호의 예전 입주민이었다.,The one who carried Momo back to 401 was the former resident of 402.,抱着桃桃送回401室的，是402室的前住户。,抱著桃桃送回401號房的，是402號房的前住戶。
+case.case07.epilogue.2,「すみません。……あの自転車のことも」と、彼は小さく頭を下げた。,"""죄송합니다. ……그 자전거 일도."" 그는 작게 고개를 숙였다.","""I'm sorry. ...About the bike, too,"" he said, bowing slightly.",「对不起。……自行车那件事也是。」他微微低下了头。,「對不起。……腳踏車那件事也是。」他微微低下了頭。
+case.case07.epilogue.3,1階の郵便受けの前では、赤いニット帽のおばあさんが、男の子と一緒にモモの帰りを喜んでいた。,1층 우편함 앞에서는 빨간 털모자의 할머니가 남자아이와 함께 모모가 돌아온 것을 기뻐했다.,"By the mailboxes on the ground floor, the old woman in the red knit cap shared the boy's joy at Momo's return.",一楼信箱前，戴红色毛线帽的老奶奶和男孩一起为桃桃的归来高兴。,一樓信箱前，戴紅色毛線帽的老奶奶和男孩一起為桃桃的歸來高興。
+case.case07.verdict.correct.title,真相解明,진상 규명,Truth Uncovered,真相大白,真相大白
+case.case07.verdict.correct.text,男の子が開けたままにしたドアから、モモは廊下に出て、引っ越し中の402号室に入り込んだ。そして空の段ボールにもぐり込み、赤いガムテープで閉じられて、トラックで運ばれていった。モモは今も、その段ボールの中にいる。,"남자아이가 열어 둔 문으로 모모는 복도에 나와, 이사 중인 402호에 들어갔다. 그리고 빈 상자에 숨어들었다가 빨간 테이프로 봉해진 채 트럭에 실려 갔다. 모모는 지금도 그 상자 안에 있다.","Momo slipped out through the door the boy left open and into 402, mid-move. She crawled into an empty box, which was sealed with red tape and driven away. Momo is still inside that box.",桃桃从男孩没关好的门溜到走廊，钻进了正在搬家的402室。她躲进一个空纸箱，箱子被红胶带封上后装上卡车运走了。桃桃现在还在那个纸箱里。,桃桃從男孩沒關好的門溜到走廊，鑽進了正在搬家的402號房。她躲進一個空紙箱，箱子被紅膠帶封上後裝上卡車運走了。桃桃現在還在那個紙箱裡。
+case.case07.verdict.partial.title,一部正解,일부 정답,Not Quite,部分正确,部分正確
+case.case07.verdict.partial.text,いくつかは突き止めた。だが、まだ食い違っているところがある。,몇 가지는 밝혀냈다. 하지만 아직 어긋나는 곳이 있다.,You've worked some of it out. But something still doesn't fit.,你查明了一部分。但仍有对不上的地方。,你查明了一部分。但仍有對不上的地方。
+case.case07.verdict.partial_evidence.title,証拠不足,증거 부족,Weak Evidence,证据不足,證據不足
+case.case07.verdict.partial_evidence.text,結論は合っている。だが、選んだ証拠ではそれを裏付けられない。,결론은 맞았다. 하지만 선택한 증거로는 이를 뒷받침할 수 없다.,"Your conclusion is right, but the evidence you selected doesn't back it up.",结论是正确的，但所选证据不足以支撑这一结论。,結論是正確的，但所選證據不足以支撐這一結論。
+case.case07.verdict.wrong.title,結論に誤り,결론 오류,Wrong Conclusion,结论有误,結論有誤
+case.case07.verdict.wrong.text,玄関の外を横切ったのは、本当にモモだったか。猫の模様と、段ボールの動きを見直そう。,현관 밖을 가로지른 게 정말 모모였을까. 고양이의 무늬와 상자의 움직임을 다시 보자.,Was that really Momo crossing outside the entrance? Look again at the cat's coat and at how the box moved.,从入口外穿过的，真的是桃桃吗？再看看猫的花色和纸箱的动静。,從入口外穿過的，真的是桃桃嗎？再看看貓的花色和紙箱的動靜。
