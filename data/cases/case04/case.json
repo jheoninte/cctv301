@@ -24,7 +24,7 @@
     {"id": "06", "camera": "C3", "slot": 1, "duration": 8.0, "desc": "同じ人物が階段に座り、小さな手帳に何かを書き込む。", "anomalies": [{"clue": "notebook", "start": 0.3, "end": 5.0}]},
     {"id": "07", "camera": "C1", "slot": 2, "duration": 8.0, "desc": "朝の明るいエントランス。", "anomalies": [], "source": "keyframe", "effect": "day"},
     {"id": "08", "camera": "C2", "slot": 2, "duration": 8.0, "desc": "管理人が301号室の鍵を新しいものに交換している。", "anomalies": [{"clue": "lock_changed", "start": 1.0, "end": 7.5}]},
-    {"id": "09", "camera": "C3", "slot": 2, "duration": 8.0, "desc": "朝の非常階段。", "anomalies": [], "source": "keyframe", "effect": "day"},
+    {"id": "09", "camera": "C3", "slot": 2, "duration": 8.0, "desc": "緑の制服の配達員が、伝票の貼られた箱を持って非常階段を下りていく。顔は隠していない。", "anomalies": [{"clue": "uniformed_courier", "start": 0.3, "end": 7.5}]},
     {"id": "10", "camera": "C1", "slot": 3, "duration": 8.0, "desc": "配達員風の人物が鍵を取り出してパネルに差し込むが、回らずに立ち去る。", "anomalies": [{"clue": "wrong_key", "start": 2.0, "end": 7.5}]},
     {"id": "11", "camera": "C2", "slot": 3, "duration": 8.0, "desc": "301号室のドアが閉まった無人の外廊下。", "anomalies": [], "source": "keyframe", "effect": "steady"},
     {"id": "12", "camera": "C3", "slot": 3, "duration": 8.0, "desc": "無人の非常階段。照明がちらつく。", "anomalies": [{"clue": "stair_flicker", "start": 3.0, "end": 5.2}], "source": "keyframe", "effect": "dim_flicker"}
@@ -35,7 +35,8 @@
     {"id": "notebook", "title": "手帳のメモ", "text": "23:30、その人物が非常階段に座り、小さな手帳に何かを書き込んでいる。", "clip": "06"},
     {"id": "lock_changed", "title": "交換された鍵", "text": "翌10:00、管理人が301号室の鍵を新しいものに交換している。", "clip": "08"},
     {"id": "wrong_key", "title": "回らない鍵", "text": "翌23:50、配達員の服装の人物が鍵を差し込むが、回らない。そのまま立ち去る。", "clip": "10"},
-    {"id": "stair_flicker", "title": "ちらつく非常階段", "text": "翌日23:50、非常階段の照明がちらつく。人の姿はない。", "clip": "12"}
+    {"id": "stair_flicker", "title": "ちらつく非常階段", "text": "翌日23:50、非常階段の照明がちらつく。人の姿はない。", "clip": "12"},
+    {"id": "uniformed_courier", "title": "緑の制服の配達員", "text": "翌日10:00、緑の制服の配達員が、伝票の貼られた箱を持って非常階段を下りていく。顔は隠していない。", "clip": "09"}
   ],
   "report": {
     "questions": [

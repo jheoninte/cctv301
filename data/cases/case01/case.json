@@ -30,7 +30,7 @@
     { "id": "11", "source": "keyframe", "effect": "lights_sweep", "camera": "C2", "slot": 3, "duration": 8.0, "desc": "センサーライトが手前から順に点くが、画面には誰も映らない。", "anomalies": [ { "clue": "lights_offscreen", "start": 1.5, "end": 5.5 } ] },
     { "id": "12", "camera": "C3", "slot": 3, "duration": 8.0, "desc": "フードの人物が大きなバッグを肩に掛け、階段を下りていく。", "anomalies": [ { "clue": "bigger_bag", "start": 1.0, "end": 7.5 } ] },
     { "id": "13", "camera": "C1", "slot": 4, "duration": 8.0, "desc": "同じフードの人物が出ていく途中、一度だけカメラを見上げる。", "anomalies": [ { "clue": "white_sneakers", "start": 0.5, "end": 6.5 } ] },
-    { "id": "14", "source": "keyframe", "effect": "dark", "camera": "C2", "slot": 4, "duration": 8.0, "desc": "暗く誰もいない廊下。", "anomalies": [] },
+    { "id": "14", "camera": "C2", "slot": 4, "duration": 8.0, "desc": "パジャマ姿の住人が隣の部屋から出てきて、301号室のドアをちらりと見てから、ゴミ袋を持って奥へ歩いていく。", "anomalies": [{"clue": "neighbor_glance", "start": 1.5, "end": 7.5}] },
     { "id": "15", "camera": "C3", "slot": 4, "duration": 8.0, "desc": "誰もいない階段。少し開いていた防火扉がゆっくり閉まる。", "anomalies": [ { "clue": "door_closing", "start": 2.0, "end": 6.0 } ] },
     { "id": "16", "camera": "C1", "slot": 5, "duration": 8.0, "desc": "配達員風の人物がガラス扉の外から中を覗き込み、去っていく。", "anomalies": [ { "clue": "courier_return", "start": 0.0, "end": 7.5 } ] },
     { "id": "17", "source": "keyframe", "effect": "dark", "camera": "C2", "slot": 5, "duration": 8.0, "desc": "301号室のドアは閉まったまま。廊下には誰もいない。", "anomalies": [] },
@@ -48,7 +48,8 @@
     { "id": "white_sneakers", "title": "白いスニーカー", "text": "03:10、フードの人物がエントランスから出ていく。足元は白いスニーカー。", "clip": "13" },
     { "id": "door_closing", "title": "閉まる防火扉", "text": "03:10、少し開いていた防火扉が、ゆっくり閉まる。", "clip": "15" },
     { "id": "courier_return", "title": "戻ってきた配達員", "text": "04:00、配達員の服装の人物がガラス扉の外から中を覗き込み、去っていく。", "clip": "16" },
-    { "id": "stair_flicker", "title": "瞬く電球", "text": "01:15、非常階段の電球がかすかに唸り、一瞬暗くなる。人の姿はない。", "clip": "09" }
+    { "id": "stair_flicker", "title": "瞬く電球", "text": "01:15、非常階段の電球がかすかに唸り、一瞬暗くなる。人の姿はない。", "clip": "09" },
+    { "id": "neighbor_glance", "title": "301号室を見る住人", "text": "03:10、パジャマ姿の住人が隣の部屋から出てくる。301号室のドアをちらりと見て、ゴミ袋を持って奥へ歩いていく。", "clip": "14" }
   ],
   "report": {
     "questions": [
