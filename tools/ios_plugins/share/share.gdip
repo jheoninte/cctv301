@@ -8,7 +8,7 @@ deinitialization="unregister_share_types"
 [dependencies]
 linked=[]
 embedded=[]
-system=["UIKit.framework"]
+system=["UIKit.framework", "StoreKit.framework"]
 
 capabilities=[]
 

@@ -13,6 +13,7 @@ var tutorial_done := false
 var prologue_seen := false
 var solved: Dictionary = {}  # case id -> true
 var ranks: Dictionary = {}  # case id -> best rank "S" | "A" | "B"
+var review_asked: Array = []  # case ids after which the review prompt was shown (Review.ASK_AFTER)
 
 var _cfg := ConfigFile.new()
 
@@ -29,6 +30,7 @@ func _ready() -> void:
 		prologue_seen = bool(_cfg.get_value("progress", "prologue_seen", false))
 		for c in _cfg.get_value("progress", "solved", []):
 			solved[str(c)] = true
+		review_asked = Array(_cfg.get_value("progress", "review_asked", []))
 		var saved_ranks = _cfg.get_value("progress", "ranks", {})
 		if saved_ranks is Dictionary:
 			ranks = saved_ranks
@@ -115,6 +117,7 @@ func save() -> void:
 	_cfg.set_value("progress", "prologue_seen", prologue_seen)
 	_cfg.set_value("progress", "solved", solved.keys())
 	_cfg.set_value("progress", "ranks", ranks)
+	_cfg.set_value("progress", "review_asked", review_asked)
 	_cfg.save(PATH)
 
 

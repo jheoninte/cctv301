@@ -193,6 +193,8 @@ func _test_hint() -> void:
 	fh = Hint.next_clue(c, all_found, [], [], ["when"])
 	check(when_clues.has(fh) and Hint.focus_question(c, fh, ["when"]) == "when", "hint re-points at a found clue of the wrong question")
 	check(Hint.next_clue(c, all_found) == "", "no focus and all found: no hint")
+	check(Review.should_ask("case01", []) and Review.should_ask("case02", ["case01"]) and not Review.should_ask("case01", ["case01"]) \
+		and not Review.should_ask("case03", []), "review prompt after case 1 and case 2 only, once each")
 	check(not Hint.real_clues(c).has("stair_flicker") and c.clue("stair_flicker").size() > 0, "decoys are not real clues")
 	# Already hinted clues are passed over while others remain.
 	h = Hint.next_clue(c, [], [first])

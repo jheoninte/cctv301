@@ -97,6 +97,16 @@ func _ready() -> void:
 	pro.name = "PrologueButton"
 	pro.pressed.connect(func(): navigate.emit("prologue"))
 	v.add_child(pro)
+	# 応援する: a store review, if the player wants to support the game.
+	var cheer := UiKit.button(UiText.t("opt_support"), 72)
+	cheer.name = "SupportButton"
+	ConsoleStyle.set_icon(cheer, "star", 28, UiKit.HINT)
+	cheer.add_theme_constant_override("h_separation", 12)
+	cheer.pressed.connect(func():
+		Analytics.log_event("support_tap", {})
+		Review.open_store_page())
+	v.add_child(cheer)
+	v.add_child(UiKit.label(UiText.t("opt_support_note"), 20, UiKit.TEXT_DIM))
 	if Store.has_store():
 		var r := UiKit.button(UiText.t("restore"), 72)
 		r.name = "RestoreButton"

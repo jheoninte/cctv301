@@ -8,7 +8,7 @@ Xcode 프로젝트를 내보내고 Archive → App Store Connect(TestFlight) 업
 2. Xcode → Settings → Accounts에서 개발자 계정 로그인. 팀은 회사 팀을 쓴다 (개발자 사이트 기본 팀이 다를 수 있음).
 3. 내보내기 프리셋: `cp tools/export_presets.ios.cfg export_presets.cfg` 후 `application/app_store_team_id`에 팀 ID를 넣는다 (`export_presets.cfg`는 git 제외). Android 프리셋이 이미 있으면 `[preset.N]` 번호를 맞춰 붙인다.
 4. 플러그인
-   - `ios/plugins/inappstore` (StoreKit, 싱글턴 `InAppStore`)와 `ios/plugins/att` (App Tracking Transparency, 싱글턴 `ATT`)는 빌드된 xcframework가 저장소에 들어 있다. Godot 버전을 바꾸면 `bash tools/build_ios_plugins.sh`로 다시 빌드한다 (scons 필요: `brew install scons`). ATT 소스는 `tools/ios_plugins/att/`. 결과 공유 시트 플러그인(싱글턴 `Share`, 소스 `tools/ios_plugins/share/`)도 같은 스크립트로 빌드해 `ios/plugins/share`에 넣는다. 아직 빌드 전이면 게임은 공유 대신 이미지만 저장한다.
+   - `ios/plugins/inappstore` (StoreKit, 싱글턴 `InAppStore`)와 `ios/plugins/att` (App Tracking Transparency, 싱글턴 `ATT`)는 빌드된 xcframework가 저장소에 들어 있다. Godot 버전을 바꾸면 `bash tools/build_ios_plugins.sh`로 다시 빌드한다 (scons 필요: `brew install scons`). ATT 소스는 `tools/ios_plugins/att/`. 결과 공유 시트와 스토어 리뷰 요청 플러그인(싱글턴 `Share`: `share_image`, `request_review`, 소스 `tools/ios_plugins/share/`)도 같은 스크립트로 빌드해 `ios/plugins/share`에 넣는다. 아직 빌드 전이면 게임은 공유 대신 이미지만 저장한다.
    - AdMob: [poing-studios godot-admob-plugin](https://github.com/poingstudios/godot-admob-plugin) v5.1.0의 GDScript 부분이 `addons/admob/`에 있다. 네이티브 바이너리(`addons/admob/ios/bin/`, `android/bin/`)는 git 제외이며, `godot --headless --path . --import`를 처음 실행하면 플러그인이 같은 버전의 릴리스에서 자동으로 받는다. 수동으로 받을 때는 릴리스의 `ios-template-v4.7.2.zip`을 `addons/admob/ios/bin/`에 푼다.
    - Android 내보내기에는 AdMob을 넣지 않는다 (`admob/general/android/enabled=false`).
 

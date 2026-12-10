@@ -457,3 +457,5 @@ The clue for it is in %s %s at %s.","「%s」
 这一题的线索，在 %s %s %s 的影像里。","「%s」
 這一題的線索，在 %s %s %s 的畫面裡。"
 ui.slow_on,0.5倍速で再生中,0.5배속으로 재생 중,Playing at 0.5× speed,正在以0.5倍速播放,正在以0.5倍速播放
+ui.opt_support,応援する,응원하기,Support Us,支持我们,支持我們
+ui.opt_support_note,App Storeでのレビューが、次の事件を作る力になります。,App Store 리뷰가 다음 사건을 만드는 힘이 됩니다.,A review on the App Store helps us make the next case.,您在 App Store 的评价，是我们制作下一个案件的动力。,您在 App Store 的評論，是我們製作下一個案件的動力。

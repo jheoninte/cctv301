@@ -107,6 +107,8 @@ func _run() -> void:
 	await _frames()
 	if Settings.text_size != 1 or main.current_name != "options":
 		return _fail("text size option did not apply")
+	if main.current.find_child("SupportButton", true, false) == null:
+		return _fail("options has no 応援する button")
 	await _shot("1d_options")
 	main.current.set_language("en")
 	await _frames()
@@ -408,6 +410,8 @@ func _run() -> void:
 	await get_tree().create_timer(0.7).timeout
 	await _shot("6_verdict_correct")
 	# Share card: renders (when there is a renderer) and is saved for the share sheet.
+	if not Review.should_ask("case01", []):
+		return _fail("solving case 1 would not ask for a review")
 	if verdict.find_child("ShareButton", true, false) == null:
 		return _fail("solved verdict has no share button")
 	var card := ShareCard.build(ShareCard.info_for_current_case(verdict.rank))

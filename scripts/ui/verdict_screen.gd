@@ -140,6 +140,8 @@ func _ready() -> void:
 
 	if solved and not record and not again:
 		_play_recap.call_deferred()
+		if Review.should_ask(GameState.case_id, Settings.review_asked):
+			_ask_review.call_deferred()
 
 
 var _partial: VBoxContainer
@@ -147,6 +149,8 @@ var _share_note: Label
 var _sharing := false
 ## The last share result: "shared", "saved" or "failed" (for the smoke test).
 var share_status := ""
+## The review prompt was handed to iOS (for the smoke test, false off iOS).
+var review_requested := false
 
 
 func _build_partial() -> void:
@@ -500,6 +504,18 @@ func skip_recap() -> void:
 	var tw := create_tween()
 	tw.tween_property(_recap, "modulate:a", 0.0, 0.5)
 	tw.tween_callback(_recap.queue_free)
+
+
+## Store review prompt after Case 1 / Case 2 (once each), once the recap is over.
+func _ask_review() -> void:
+	var id := GameState.case_id
+	await get_tree().create_timer(recap_clues().size() * 1.1 + 4.0).timeout
+	if not is_inside_tree() or Settings.review_asked.has(id):
+		return
+	Settings.review_asked.append(id)
+	Settings.save()
+	review_requested = Review.request()
+	Analytics.log_event("review_prompt", {"case_id": id, "shown": review_requested})
 
 
 ## Spoiler-free result image (case, rank, time) to the share sheet.
