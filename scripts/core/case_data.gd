@@ -44,6 +44,10 @@ func _apply(d: Dictionary) -> void:
 	cameras = d.get("cameras", [])
 	slots = d.get("slots", [])
 	clips = d.get("clips", [])
+	# A daytime case ("daytime": true): morning slots are on the case date itself.
+	if d.get("daytime", false):
+		for clip in clips:
+			clip["same_day"] = true
 	clues.clear()
 	for c in d.get("clues", []):
 		clues[str(c.get("id", ""))] = c

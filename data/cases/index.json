@@ -13,7 +13,7 @@
     {"id": "case03", "path": "res://data/cases/case03/case.json", "number": "CASE 03", "title": "ゴミ置き場の煙", "product": "", "act": 1},
     {"id": "case04", "path": "res://data/cases/case04/case.json", "number": "CASE 04", "title": "301号室、再び", "product": "", "act": 1},
     {"id": "case05", "wip": true, "path": "res://data/cases/case05/case.json", "number": "CASE 05", "title": "真夜中の足音", "product": "", "act": 2, "teaser": "深夜1時、2階に響く足音。疑われたのは「その時間はまだ外にいた」と言う住人だった。"},
-    {"id": "case06", "path": "res://data/cases/case06/case.json", "number": "CASE 06", "title": "届かない置き配", "product": "", "act": 2, "teaser": "玄関の前に置き配されたはずの水が、消えた。"},
+    {"id": "case06", "wip": true, "path": "res://data/cases/case06/case.json", "number": "CASE 06", "title": "届かない置き配", "product": "", "act": 2, "teaser": "玄関の前に置き配されたはずの水が、消えた。"},
     {"id": "case07", "path": "res://data/cases/case07/case.json", "number": "CASE 07", "title": "401号室の猫", "product": "", "act": 2, "teaser": "引っ越しの日、401号室の猫がいなくなった。"},
     {"id": "case08", "path": "res://data/cases/case08/case.json", "number": "CASE 08", "title": "点検業者", "product": "", "act": 2, "teaser": "「消防設備の点検です」。管理会社は、そんな点検を頼んでいない。"},
     {"id": "case09", "path": "res://data/cases/case09/case.json", "number": "CASE 09", "title": "消えた4分間", "product": "", "act": 3, "teaser": "エントランスの映像が、毎晩4分だけ消えている。"},

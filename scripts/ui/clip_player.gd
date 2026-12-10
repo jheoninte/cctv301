@@ -124,12 +124,12 @@ func set_clip(clip: Dictionary, camera: Dictionary, slot_time: String, date: Str
 	_position = 0.0
 	_playing = false
 	var offset := int(camera.get("clock_offset", 0))
-	_base_unix = _compute_base_unix(date, str(clip.get("start", slot_time))) + offset
+	_base_unix = _compute_base_unix(date, str(clip.get("start", slot_time)), not clip.get("same_day", false)) + offset
 	_jump_at = -1.0
 	var jump: Dictionary = clip.get("time_jump", {})
 	if not jump.is_empty():
 		_jump_at = float(jump.get("at", 0.0))
-		_jump_unix = _compute_base_unix(date, str(jump.get("to", ""))) + offset
+		_jump_unix = _compute_base_unix(date, str(jump.get("to", "")), not clip.get("same_day", false)) + offset
 	_cam_label.text = "%s  %s" % [camera.get("label", ""), camera.get("name", "")]
 
 	_keyframe.texture = load(keyframe_path) if keyframe_path != "" else null
@@ -270,17 +270,19 @@ static func _format_unix(unix: int) -> String:
 
 
 
-## Slots before noon belong to the morning after the case date.
-static func _compute_base_unix(date: String, slot_time: String) -> int:
+## "翌HH:MM" is the day after the case date. Otherwise, in a night case
+## (next_morning true) slots before noon belong to the morning after the case date.
+static func _compute_base_unix(date: String, slot_time: String, next_morning: bool = true) -> int:
 	var d := date.split("/")
-	var hm := slot_time.split(":")
+	var next_day := slot_time.begins_with("翌")
+	var hm := slot_time.trim_prefix("翌").split(":")
 	if d.size() != 3 or hm.size() < 2 or hm.size() > 3:
 		return 0
 	var unix := Time.get_unix_time_from_datetime_dict({
 		"year": int(d[0]), "month": int(d[1]), "day": int(d[2]),
 		"hour": int(hm[0]), "minute": int(hm[1]), "second": int(hm[2]) if hm.size() == 3 else 0,
 	})
-	if int(hm[0]) < 12:
+	if next_day or (next_morning and int(hm[0]) < 12):
 		unix += 86400
 	return int(unix)
 

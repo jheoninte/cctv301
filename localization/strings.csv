@@ -570,3 +570,70 @@ case.case05.verdict.partial_evidence.title,証拠不足,증거 부족,Weak Evide
 case.case05.verdict.partial_evidence.text,結論は合っている。だが、選んだ証拠ではそれを裏付けられない。,결론은 맞았다. 하지만 선택한 증거로는 이를 뒷받침할 수 없다.,"Your conclusion is right, but the evidence you selected doesn't back it up.",结论是正确的，但所选证据不足以支撑这一结论。,結論是正確的，但所選證據不足以支撐這一結論。
 case.case05.verdict.wrong.title,結論に誤り,결론 오류,Wrong Conclusion,结论有误,結論有誤
 case.case05.verdict.wrong.text,画面に映る時刻を、そのまま信じていいのだろうか。同じ人物を、別のカメラでも確かめよう。,화면에 찍힌 시각을 그대로 믿어도 될까. 같은 인물을 다른 카메라로도 확인해 보자.,Can you trust the time on the screen as it is? Check the same person on another camera.,画面上的时间，真的可以照单全收吗？用另一台摄像头再确认一下同一个人。,畫面上的時間，真的可以照單全收嗎？用另一台監視器再確認一下同一個人。
+case.case06.title,届かない置き配,도착하지 않은 택배,The Missing Doorstep Delivery,没收到的门口快递,沒收到的門口宅配
+case.case06.briefing.0,管理会社からの依頼です。,관리사무소의 의뢰입니다.,The building's management company has a request.,这是来自物业管理公司的委托。,這是管委會的委託。
+case.case06.briefing.1,305号室の住人から「置き配で届いたはずの水の箱が、ドアの前にない」と連絡がありました。,"305호 입주민에게서 ""문앞 배송으로 왔어야 할 생수 상자가 문 앞에 없다""는 연락이 왔습니다.",The resident of Room 305 says a case of bottled water left at the door never turned up.,305室的住户联系说：「本该放在门口的一箱矿泉水，不在门前。」,305號房的住戶聯絡說：「應該放在門口的一箱礦泉水，不在門前。」
+case.case06.briefing.2,配達完了の写真には、たしかに305号室の前に置かれた箱が写っています。,배송 완료 사진에는 분명히 305호 앞에 놓인 상자가 찍혀 있습니다.,The delivery photo clearly shows the box left outside Room 305.,配送完成的照片上，确实拍到箱子放在305室门前。,配送完成的照片上，確實拍到箱子放在305號房門前。
+case.case06.briefing.3,盗難として警察に届ける前に、箱がどこへ行ったのか、防犯カメラで確かめてください。,"도난으로 경찰에 신고하기 전에, 상자가 어디로 갔는지 CCTV로 확인해 주세요.","Before it's reported to the police as theft, use the cameras to find out where the box went.",在作为失窃报警之前，请通过监控确认箱子去了哪里。,在當作失竊報警之前，請透過監視器確認箱子去了哪裡。
+case.case06.camera.C1.name,1F エントランス,1층 현관 로비,1F Entrance,1楼 入口大厅,1F 入口大廳
+case.case06.camera.C5.name,エレベーター,엘리베이터,Elevator,电梯,電梯
+case.case06.camera.C2.name,3F 外廊下,3층 복도,3F Corridor,3楼 外走廊,3F 外走廊
+case.case06.clip.01.desc,郵便受けの前で、管理人と赤いニット帽の老婦人が笑いながら立ち話をしている。,우편함 앞에서 관리인과 빨간 털모자를 쓴 할머니가 웃으며 이야기를 나누고 있다.,"By the mailboxes, the caretaker and an old woman in a red knit cap chat and laugh.",信箱前，管理员和戴红色毛线帽的老奶奶笑着聊天。,信箱前，管理員和戴紅色毛線帽的老奶奶笑著聊天。
+case.case06.clip.02.desc,青い制服の配達員が、水の箱を抱えてエレベーターに乗っている。,파란 제복의 택배기사가 생수 상자를 안고 엘리베이터에 타고 있다.,A courier in a blue uniform rides the elevator holding a case of water.,穿蓝色制服的快递员抱着一箱水坐电梯。,穿藍色制服的宅配員抱著一箱水搭電梯。
+case.case06.clip.03.desc,青い制服の配達員が、廊下の奥の305号室の前に水の箱を置き、スマートフォンで写真を撮って戻っていく。,"파란 제복의 택배기사가 복도 안쪽 305호 앞에 생수 상자를 놓고, 스마트폰으로 사진을 찍고 돌아간다.","The courier in blue leaves the water box outside Room 305 at the far end, takes a photo with a phone and walks back.",蓝色制服的快递员把水箱放在走廊尽头的305室门前，用手机拍照后离开。,藍色制服的宅配員把水箱放在走廊盡頭的305號房門前，用手機拍照後離開。
+case.case06.clip.04.desc,昼のエントランス。,낮의 현관 로비.,The entrance lobby by day.,白天的入口大厅。,白天的入口大廳。
+case.case06.clip.05.desc,無人のエレベーター。,아무도 없는 엘리베이터.,An empty elevator.,空无一人的电梯。,空無一人的電梯。
+case.case06.clip.06.desc,グレーの制服の配達員が302号室に小さな荷物を届け、帰りぎわに廊下の奥の箱をちらりと見て去る。,"회색 제복의 택배기사가 302호에 작은 짐을 배달하고, 돌아가며 복도 안쪽의 상자를 힐끗 보고 떠난다.",A courier in gray delivers a small parcel to Room 302 and glances at the box down the corridor on the way out.,灰色制服的快递员给302室送来小包裹，离开时看了一眼走廊尽头的箱子。,灰色制服的宅配員送小包裹到302號房，離開時瞄了一眼走廊盡頭的箱子。
+case.case06.clip.07.desc,からし色のコートの女性が、スマートフォンを見ながら帰ってきて、エレベーターへ向かう。,겨자색 코트의 여성이 스마트폰을 보며 들어와 엘리베이터로 향한다.,A woman in a mustard coat comes home looking at her phone and heads for the elevator.,穿芥末色大衣的女子边看手机边回来，走向电梯。,穿芥末色大衣的女子邊看手機邊回來，走向電梯。
+case.case06.clip.08.desc,からし色のコートの女性が、スマートフォンの画面を何度も確かめている。,겨자색 코트의 여성이 스마트폰 화면을 몇 번이고 확인한다.,The woman in the mustard coat keeps checking her phone screen.,芥末色大衣的女子反复确认手机屏幕。,芥末色大衣的女子反覆確認手機畫面。
+case.case06.clip.09.desc,からし色のコートの女性が奥から歩いてきて、305号室の前の箱に気づく。スマートフォンを見てうなずき、箱を持って303号室に入る。,"겨자색 코트의 여성이 안쪽에서 걸어와 305호 앞 상자를 발견한다. 스마트폰을 보고 고개를 끄덕이고, 상자를 들고 303호로 들어간다.","The woman in the mustard coat walks up from the far end and notices the box outside 305. She checks her phone, nods, and carries the box into Room 303.",芥末色大衣的女子从走廊尽头走来，注意到305室门前的箱子。她看了看手机，点点头，抱着箱子进了303室。,芥末色大衣的女子從走廊盡頭走來，注意到305號房門前的箱子。她看了看手機，點點頭，抱著箱子進了303號房。
+case.case06.clip.10.desc,昼のエントランス。,낮의 현관 로비.,The entrance lobby by day.,白天的入口大厅。,白天的入口大廳。
+case.case06.clip.11.desc,緑の制服の配達員が、同じような水の箱を抱えてエレベーターに乗っている。,초록 제복의 택배기사가 비슷한 생수 상자를 안고 엘리베이터에 타고 있다.,A courier in a green uniform rides the elevator with a similar case of water.,穿绿色制服的快递员抱着一箱相似的水坐电梯。,穿綠色制服的宅配員抱著一箱相似的水搭電梯。
+case.case06.clip.12.desc,緑の制服の配達員が、303号室の前に水の箱を置き、写真を撮って戻っていく。,"초록 제복의 택배기사가 303호 앞에 생수 상자를 놓고, 사진을 찍고 돌아간다.","The courier in green leaves a water box outside Room 303, takes a photo and walks back.",绿色制服的快递员把水箱放在303室门前，拍照后离开。,綠色制服的宅配員把水箱放在303號房門前，拍照後離開。
+case.case06.clue.water_1030.title,水の箱,생수 상자,A Case of Water,一箱水,一箱水
+case.case06.clue.water_1030.text,10:30、青い制服の配達員が、2リットルの水の箱を抱えてエレベーターに乗っている。,"10:30, 파란 제복의 택배기사가 2리터 생수 상자를 안고 엘리베이터에 타고 있다.",10:30. A courier in a blue uniform rides the elevator holding a case of 2-liter water bottles.,10:30，穿蓝色制服的快递员抱着一箱2升装的水坐电梯。,10:30，穿藍色制服的宅配員抱著一箱2公升裝的水搭電梯。
+case.case06.clue.box_305.title,305号室の前,305호 앞,Outside Room 305,305室门前,305號房門前
+case.case06.clue.box_305.text,10:30、青い制服の配達員が、305号室の前に水の箱を置き、写真を撮って戻っていく。,"10:30, 파란 제복의 택배기사가 305호 앞에 생수 상자를 놓고, 사진을 찍고 돌아간다.","10:30. The courier in blue leaves the water box outside Room 305, takes a photo and walks back.",10:30，蓝色制服的快递员把水箱放在305室门前，拍照后离开。,10:30，藍色制服的宅配員把水箱放在305號房門前，拍照後離開。
+case.case06.clue.home_1320.title,13:20の帰宅,13:20의 귀가,Home at 13:20,13:20回家,13:20回家
+case.case06.clue.home_1320.text,13:20、からし色のコートの女性が、スマートフォンを見ながら帰ってくる。,"13:20, 겨자색 코트의 여성이 스마트폰을 보며 들어온다.",13:20. A woman in a mustard coat comes home looking at her phone.,13:20，穿芥末色大衣的女子边看手机边回来。,13:20，穿芥末色大衣的女子邊看手機邊回來。
+case.case06.clue.phone_check.title,スマートフォンの画面,스마트폰 화면,The Phone Screen,手机屏幕,手機畫面
+case.case06.clue.phone_check.text,13:20、エレベーターの中で、からし色のコートの女性がスマートフォンの画面を何度も確かめている。,"13:20, 엘리베이터 안에서 겨자색 코트의 여성이 스마트폰 화면을 몇 번이고 확인한다.","13:20. In the elevator, the woman in the mustard coat keeps checking her phone screen.",13:20，电梯里，芥末色大衣的女子反复确认手机屏幕。,13:20，電梯裡，芥末色大衣的女子反覆確認手機畫面。
+case.case06.clue.takes_box.title,持ち去られた箱,사라진 상자,The Box Taken,被拿走的箱子,被拿走的箱子
+case.case06.clue.takes_box.text,13:20、からし色のコートの女性が305号室の前の箱に気づき、スマートフォンを見てうなずく。箱を持って303号室に入る。,"13:20, 겨자색 코트의 여성이 305호 앞 상자를 발견하고, 스마트폰을 보고 고개를 끄덕인다. 상자를 들고 303호로 들어간다.","13:20. The woman in the mustard coat notices the box outside 305, checks her phone and nods. She carries the box into Room 303.",13:20，芥末色大衣的女子注意到305室门前的箱子，看了看手机，点点头。她抱着箱子进了303室。,13:20，芥末色大衣的女子注意到305號房門前的箱子，看了看手機，點點頭。她抱著箱子進了303號房。
+case.case06.clue.second_water.title,もう一つの水の箱,또 하나의 생수 상자,Another Case of Water,又一箱水,又一箱水
+case.case06.clue.second_water.text,16:00、緑の制服の配達員が、同じような水の箱を抱えてエレベーターに乗っている。,"16:00, 초록 제복의 택배기사가 비슷한 생수 상자를 안고 엘리베이터에 타고 있다.",16:00. A courier in a green uniform rides the elevator with a similar case of water.,16:00，穿绿色制服的快递员抱着一箱相似的水坐电梯。,16:00，穿綠色制服的宅配員抱著一箱相似的水搭電梯。
+case.case06.clue.box_303.title,303号室の前,303호 앞,Outside Room 303,303室门前,303號房門前
+case.case06.clue.box_303.text,16:00、緑の制服の配達員が、303号室の前に水の箱を置き、写真を撮って戻っていく。,"16:00, 초록 제복의 택배기사가 303호 앞에 생수 상자를 놓고, 사진을 찍고 돌아간다.","16:00. The courier in green leaves a water box outside Room 303, takes a photo and walks back.",16:00，绿色制服的快递员把水箱放在303室门前，拍照后离开。,16:00，綠色制服的宅配員把水箱放在303號房門前，拍照後離開。
+case.case06.clue.glance.title,配達員の視線,택배기사의 시선,The Courier's Glance,快递员的视线,宅配員的視線
+case.case06.clue.glance.text,12:00、グレーの制服の配達員が302号室に荷物を届け、帰りぎわに廊下の奥の箱をちらりと見る。,"12:00, 회색 제복의 택배기사가 302호에 짐을 배달하고, 돌아가며 복도 안쪽의 상자를 힐끗 본다.",12:00. A courier in gray delivers to Room 302 and glances at the box down the corridor on the way out.,12:00，灰色制服的快递员给302室送完包裹，离开时看了一眼走廊尽头的箱子。,12:00，灰色制服的宅配員送完302號房的包裹，離開時瞄了一眼走廊盡頭的箱子。
+case.case06.question.who.prompt,305号室の前から箱を持っていったのは？,305호 앞에서 상자를 가져간 사람은?,Who took the box from outside Room 305?,从305室门前拿走箱子的是谁？,從305號房門前拿走箱子的是誰？
+case.case06.question.who.option.courier,グレーの制服の配達員,회색 제복의 택배기사,The courier in gray,灰色制服的快递员,灰色制服的宅配員
+case.case06.question.who.option.r303,303号室の女性,303호 여성,The woman in Room 303,303室的女子,303號房的女子
+case.case06.question.who.option.outsider,外から来た人物,외부에서 온 사람,Someone from outside,外来的人,外來的人
+case.case06.question.who.miss,箱が305号室の前にあったのは、何時から何時までか。その間に箱に触れた人物を探そう。,상자가 305호 앞에 있었던 건 몇 시부터 몇 시까지인가. 그 사이 상자에 손댄 사람을 찾아보자.,"When was the box outside 305, from and until? Find who touched it in between.",箱子在305室门前是从几点到几点？找出这段时间里碰过箱子的人。,箱子在305號房門前是從幾點到幾點？找出這段時間裡碰過箱子的人。
+case.case06.question.why.prompt,その人物は、なぜ箱を持っていった？,그 사람은 왜 상자를 가져갔나?,Why did that person take the box?,那个人为什么拿走箱子？,那個人為什麼拿走箱子？
+case.case06.question.why.option.stole,盗むつもりだった,훔칠 생각이었다,To steal it,想偷走,想偷走
+case.case06.question.why.option.mistook,自分の荷物だと思い込んだ,자기 짐이라고 착각했다,Thought it was her own,以为是自己的包裹,以為是自己的包裹
+case.case06.question.why.option.keep,305号室の住人に頼まれて預かった,305호 입주민의 부탁으로 맡아 두었다,Asked by 305 to keep it,受305室住户之托代收,受305號房住戶之託代收
+case.case06.question.why.miss,女性は箱を取る前に何を見ていたか。そして、その日の夕方に何が届いたかを見直そう。,여성은 상자를 들기 전에 무엇을 보고 있었나. 그리고 그날 저녁 무엇이 배달됐는지 다시 보자.,What was the woman looking at before she picked up the box? And what was delivered later that day?,女子拿箱子之前在看什么？再看看那天傍晚送来了什么。,女子拿箱子之前在看什麼？再看看那天傍晚送來了什麼。
+case.case06.question.where.prompt,305号室の水の箱は、いまどこにある？,305호의 생수 상자는 지금 어디에 있나?,Where is Room 305's water now?,305室的那箱水现在在哪里？,305號房的那箱水現在在哪裡？
+case.case06.question.where.option.in_303,303号室の中,303호 안,Inside Room 303,303室里,303號房裡
+case.case06.question.where.option.in_302,302号室の中,302호 안,Inside Room 302,302室里,302號房裡
+case.case06.question.where.option.outside,建物の外に持ち出された,건물 밖으로 나갔다,Taken out of the building,被带出了大楼,被帶出了大樓
+case.case06.question.where.miss,箱を持った人物が、どのドアに入ったかを見直そう。,상자를 든 사람이 어느 문으로 들어갔는지 다시 보자.,Look again at which door the person carrying the box went into.,再看看抱着箱子的人进了哪扇门。,再看看抱著箱子的人進了哪扇門。
+case.case06.recon.0,10:30。305号室の前に、水の箱が置き配される。,10:30. 305호 앞에 생수 상자가 문앞 배송된다.,10:30. A case of water is left outside Room 305.,10:30。一箱水被放在305室门前。,10:30。一箱水被放在305號房門前。
+case.case06.recon.1,13:20。303号室の住人が、配達完了のメールを見ながら帰ってくる。,13:20. 303호 입주민이 배송 완료 메일을 보며 돌아온다.,13:20. The resident of 303 comes home reading a 'delivered' email.,13:20。303室的住户看着配送完成的邮件回来了。,13:20。303號房的住戶看著配送完成的郵件回來了。
+case.case06.recon.2,自分のドアの前に荷物はない。隣の隣に、同じ水の箱。配達間違いだと思い込んだ。,자기 문 앞엔 짐이 없다. 두 집 건너에 똑같은 생수 상자. 배송 실수라고 믿어 버렸다.,"No parcel at her own door. Two doors down, the very same case of water. She was sure it had been left at the wrong door.",自己门前没有包裹。隔两户的门前，却有一模一样的水箱。她认定是送错了。,自己門前沒有包裹。隔兩戶的門前，卻有一模一樣的水箱。她認定是送錯了。
+case.case06.recon.3,16:00。本物の303号室の水が、別の配達員の手で届く。,16:00. 진짜 303호의 생수가 다른 택배기사의 손으로 도착한다.,16:00. 303's real water arrives with a different courier.,16:00。303室真正的那箱水，由另一名快递员送到。,16:00。303號房真正的那箱水，由另一名宅配員送到。
+case.case06.epilogue.0,その夜、303号室の住人は水の箱を抱えて、305号室のチャイムを鳴らした。,"그날 밤, 303호 입주민은 생수 상자를 안고 305호의 초인종을 눌렀다.","That night, the resident of 303 rang 305's bell, the case of water in her arms.",那天晚上，303室的住户抱着水箱，按响了305室的门铃。,那天晚上，303號房的住戶抱著水箱，按響了305號房的門鈴。
+case.case06.epilogue.1,「同じ水だったんです。本当にすみません」,"""똑같은 물이었어요. 정말 죄송해요.""","""It was the same water. I'm so sorry.""",「是一样的水。真的很抱歉。」,「是一樣的水。真的很抱歉。」
+case.case06.epilogue.2,305号室の住人は笑って、箱の一本を彼女に返したという。,"305호 입주민은 웃으며, 상자 속 한 병을 그녀에게 건넸다고 한다.","The man in 305 laughed, they say, and gave her one of the bottles.",据说305室的住户笑了笑，把箱子里的一瓶递给了她。,據說305號房的住戶笑了笑，把箱子裡的一瓶遞給了她。
+case.case06.epilogue.3,郵便受けの前では、今日も管理人と102号室のおばあさんが立ち話をしている。,우편함 앞에서는 오늘도 관리인과 102호 할머니가 이야기를 나누고 있다.,"By the mailboxes, the caretaker and the old woman from 102 are chatting again today.",信箱前，管理员和102室的老奶奶今天也在聊天。,信箱前，管理員和102號房的老奶奶今天也在聊天。
+case.case06.verdict.correct.title,真相解明,진상 규명,Truth Uncovered,真相大白,真相大白
+case.case06.verdict.correct.text,箱を持っていったのは303号室の住人だった。同じ水を注文していた彼女は、届いたはずの荷物が自分のドアの前になく、305号室の前の箱を配達間違いだと思い込んだ。本物の303号室の水は、16:00に別の配達員が届けていた。盗難ではなく、ただの取り違えだった。,"상자를 가져간 건 303호 입주민이었다. 같은 생수를 주문했던 그녀는, 왔어야 할 짐이 자기 문 앞에 없자 305호 앞 상자를 배송 실수라고 믿어 버렸다. 진짜 303호의 생수는 16:00에 다른 택배기사가 가져다 놓았다. 도난이 아니라 단순한 착각이었다.","The resident of 303 took the box. She had ordered the same water, and when nothing was at her door she assumed the box outside 305 had been misdelivered. Her real water arrived at 16:00 with another courier. Not a theft, just a mix-up.",拿走箱子的是303室的住户。她订了同样的水，看到自己门前没有包裹，便以为305室门前的箱子是送错了。303室真正的水，16:00由另一名快递员送到。这不是失窃，只是一场误会。,拿走箱子的是303號房的住戶。她訂了同樣的水，看到自己門前沒有包裹，便以為305號房門前的箱子是送錯了。303號房真正的水，16:00由另一名宅配員送到。這不是失竊，只是一場誤會。
+case.case06.verdict.partial.title,一部正解,일부 정답,Not Quite,部分正确,部分正確
+case.case06.verdict.partial.text,いくつかは突き止めた。だが、まだ食い違っているところがある。,몇 가지는 밝혀냈다. 하지만 아직 어긋나는 곳이 있다.,You've worked some of it out. But something still doesn't fit.,你查明了一部分。但仍有对不上的地方。,你查明了一部分。但仍有對不上的地方。
+case.case06.verdict.partial_evidence.title,証拠不足,증거 부족,Weak Evidence,证据不足,證據不足
+case.case06.verdict.partial_evidence.text,結論は合っている。だが、選んだ証拠ではそれを裏付けられない。,결론은 맞았다. 하지만 선택한 증거로는 이를 뒷받침할 수 없다.,"Your conclusion is right, but the evidence you selected doesn't back it up.",结论是正确的，但所选证据不足以支撑这一结论。,結論是正確的，但所選證據不足以支撐這一結論。
+case.case06.verdict.wrong.title,結論に誤り,결론 오류,Wrong Conclusion,结论有误,結論有誤
+case.case06.verdict.wrong.text,盗むつもりの人間が、カメラの前でスマートフォンを確かめ、自分の部屋へまっすぐ運び込むだろうか。その日の夕方まで、映像を見届けよう。,"훔칠 생각인 사람이 카메라 앞에서 스마트폰을 확인하고, 자기 방으로 곧장 들고 들어갈까. 그날 저녁까지 영상을 끝까지 보자.",Would a thief check her phone in front of a camera and carry the box straight into her own flat? Watch the footage through to the evening.,想偷东西的人，会在摄像头前确认手机，再把箱子直接搬进自己家吗？把当天傍晚之前的录像看完吧。,想偷東西的人，會在監視器前確認手機，再把箱子直接搬進自己家嗎？把當天傍晚之前的影像看完吧。
