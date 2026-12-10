@@ -457,7 +457,7 @@ The clue for it is in %s %s at %s.","「%s」
 这一题的线索，在 %s %s %s 的影像里。","「%s」
 這一題的線索，在 %s %s %s 的畫面裡。"
 ui.slow_on,0.5倍速で再生中,0.5배속으로 재생 중,Playing at 0.5× speed,正在以0.5倍速播放,正在以0.5倍速播放
-ui.opt_support,応援する,응원하기,Support Us,支持我们,支持我們
+ui.opt_support,制作チームを応援する,제작팀 응원하기,Support the Team,支持制作团队,支持製作團隊
 ui.opt_support_note,App Storeでのレビューが、次の事件を作る力になります。,App Store 리뷰가 다음 사건을 만드는 힘이 됩니다.,A review on the App Store helps us make the next case.,您在 App Store 的评价，是我们制作下一个案件的动力。,您在 App Store 的評論，是我們製作下一個案件的動力。
 case.case01.clue.neighbor_glance.title,301号室を見る住人,301호를 보는 입주민,Neighbor Glances at 301,看向301室的住户,看向301號房的住戶
 case.case01.clue.neighbor_glance.text,03:10、パジャマ姿の住人が隣の部屋から出てくる。301号室のドアをちらりと見て、ゴミ袋を持って奥へ歩いていく。,"03:10, 잠옷 차림의 입주민이 옆집에서 나온다. 301호 문을 힐끗 보고, 쓰레기봉투를 들고 안쪽으로 걸어간다.","03:10. A resident in pajamas steps out of the next door, glances at Room 301, and walks off with a trash bag.",03:10，一名穿睡衣的住户从隔壁走出来，瞥了一眼301室的门，提着垃圾袋往里走去。,03:10，一名穿睡衣的住戶從隔壁走出來，瞥了一眼301號房的門，提著垃圾袋往裡走去。
@@ -467,7 +467,12 @@ case.case03.clue.lobby_smoker.title,深夜の喫煙,한밤의 흡연,Late-Night 
 case.case03.clue.lobby_smoker.text,02:00、スウェットの男がエレベーターから降りてくる。ロビーでタバコに火をつけ、歩き回る。,"02:00, 추리닝 차림의 남자가 엘리베이터에서 내린다. 로비에서 담배에 불을 붙이고 서성인다.","02:00. A man in sweats steps out of the elevator, lights a cigarette in the lobby, and paces.",02:00，一名穿运动服的男子走出电梯，在大厅点了根烟，走来走去。,02:00，一名穿運動服的男子走出電梯，在大廳點了根菸，來回踱步。
 case.case04.clue.uniformed_courier.title,緑の制服の配達員,초록 제복의 택배기사,Courier in Green,绿色制服的快递员,綠色制服的宅配員
 case.case04.clue.uniformed_courier.text,翌日10:00、緑の制服の配達員が、伝票の貼られた箱を持って非常階段を下りていく。顔は隠していない。,"다음 날 10:00, 초록색 제복의 택배기사가 송장이 붙은 상자를 들고 비상계단을 내려간다. 얼굴은 가리지 않았다.","Next day, 10:00. A courier in a green uniform carries a labeled box down the emergency stairs. Face in plain view.",次日10:00，一名穿绿色制服的快递员拿着贴有运单的箱子走下安全楼梯，没有遮脸。,隔天10:00，一名穿綠色制服的宅配員拿著貼有託運單的箱子走下逃生梯，沒有遮臉。
-ui.act_end,%s　完,%s 끝,End of %s,%s　完,%s　完
+ui.act_end,"%s
+完","%s
+끝","End of
+%s","%s
+完","%s
+完"
 ui.next_act,次の幕,다음 막,Next Act,下一幕,下一幕
 ui.coming_soon_note,次の事件ファイルは、近日届きます。,다음 사건 파일은 곧 도착합니다.,The next case files arrive soon.,下一份案件档案即将送达。,下一份案件檔案即將送達。
 ui.continue_case,続きから　%s,이어서　%s,Continue: %s,继续　%s,繼續　%s
@@ -489,3 +494,6 @@ index.case09.title,消えた4分間,사라진 4분,The Missing Four Minutes,消�
 index.case09.teaser,エントランスの映像が、毎晩4分だけ消えている。,현관 CCTV 영상이 매일 밤 4분씩 사라진다.,"Every night, four minutes vanish from the entrance footage.",入口的监控录像，每晚都少了4分钟。,入口的監視器錄影，每晚都少了4分鐘。
 index.case10.title,赤い帽子,빨간 모자,The Red Hat,红帽子,紅帽子
 index.case10.teaser,雪の夜、102号室の住人が帰ってこなかった。,"눈 오는 밤, 102호 입주민이 돌아오지 않았다.","On a snowy night, the resident of Room 102 never came home.",雪夜，102室的住户没有回来。,雪夜，102號房的住戶沒有回來。
+ui.opt_share_app,友達に共有,친구에게 공유,Share with Friends,分享给朋友,分享給朋友
+ui.share_app_text,防犯カメラの映像だけを手がかりに、真相を見つけ出す推理ゲーム。一緒に謎を解こう！,CCTV 영상만을 단서로 진실을 찾아내는 추리 게임. 같이 수수께끼를 풀어 보자!,A mystery game where security camera footage is your only clue. Come solve it with me!,只靠监控画面找出真相的推理游戏。一起来解谜吧！,只靠監視器畫面找出真相的推理遊戲。一起來解謎吧！
+ui.share_app_copied,紹介文とリンクをコピーしました。,소개 문구와 링크를 복사했습니다.,Copied the link and a short intro.,已复制介绍和链接。,已複製介紹和連結。

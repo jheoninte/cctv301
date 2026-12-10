@@ -111,8 +111,14 @@ func _run() -> void:
 	await _frames()
 	if Settings.text_size != 1 or main.current_name != "options":
 		return _fail("text size option did not apply")
-	if main.current.find_child("SupportButton", true, false) == null:
-		return _fail("options has no 応援する button")
+	if main.current.find_child("SupportButton", true, false) == null or main.current.find_child("ShareAppButton", true, false) == null:
+		return _fail("options has no support / share-with-friends button")
+	var no_ads_first: Node = main.current.find_child("NoAdsCard", true, false)
+	if not Store.no_ads() and (no_ads_first == null or no_ads_first.get_index() != 0):
+		return _fail("the no-ads offer is not at the top of Options")
+	main.current.share_app()
+	if main.current.share_status != "copied" or not main.current.share_text.ends_with(ShareCard.STORE_URL):
+		return _fail("share with friends did not give the link (%s)" % main.current.share_status)
 	await _shot("1d_options")
 	main.current.set_language("en")
 	await _frames()

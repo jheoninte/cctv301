@@ -10,6 +10,10 @@ const LANG_NAMES := {"ja": "日本語", "ko": "한국어", "en": "English", "zh_
 static var return_to := "title"
 
 var _status: Label
+var _no_ads: Control
+## The last 友達に共有 result: "shared" or "copied" (for the smoke test).
+var share_status := ""
+var share_text := ""
 var _reset_armed := false
 var _reset_button: Button
 
@@ -38,6 +42,13 @@ func _ready() -> void:
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	var v := UiKit.vbox(14)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_status = UiKit.label("", 22, UiKit.HINT)
+	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	# 広告なし＋ヒント無制限 first, until it is bought.
+	if not Store.no_ads():
+		_no_ads = NoAdsCard.build(_status)
+		v.add_child(_no_ads)
+		Store.purchase_finished.connect(_on_purchase_finished)
 	scroll.add_child(v)
 	outer.add_child(scroll)
 
@@ -97,7 +108,14 @@ func _ready() -> void:
 	pro.name = "PrologueButton"
 	pro.pressed.connect(func(): navigate.emit("prologue"))
 	v.add_child(pro)
-	# 応援する: a store review, if the player wants to support the game.
+	# 友達に共有: the app's link and a short introduction, through the share sheet.
+	var tell := UiKit.button(UiText.t("opt_share_app"), 72)
+	tell.name = "ShareAppButton"
+	ConsoleStyle.set_icon(tell, "share", 28, ConsoleStyle.CYAN)
+	tell.add_theme_constant_override("h_separation", 12)
+	tell.pressed.connect(share_app)
+	v.add_child(tell)
+	# 制作チームを応援する: a store review, if the player wants to support the game.
 	var cheer := UiKit.button(UiText.t("opt_support"), 72)
 	cheer.name = "SupportButton"
 	ConsoleStyle.set_icon(cheer, "star", 28, UiKit.HINT)
@@ -118,8 +136,6 @@ func _ready() -> void:
 	_reset_button.pressed.connect(press_reset)
 	v.add_child(_reset_button)
 
-	_status = UiKit.label("", 22, UiKit.HINT)
-	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(_status)
 	var ver := UiKit.label(UiText.t("version") % str(ProjectSettings.get_setting("application/config/version", "1.0")),
 		18, UiKit.TEXT_DIM, false)
@@ -205,3 +221,32 @@ func _all_scripts_font() -> Font:
 			extra.append(load(path))
 	f.fallbacks = extra
 	return f
+
+
+func _on_purchase_finished(_product: String, ok: bool, _message: String) -> void:
+	if not is_inside_tree():
+		return
+	_status.text = UiText.t("purchase_done" if ok else "purchase_failed")
+	if ok and is_instance_valid(_no_ads) and Store.no_ads():
+		_no_ads.get_parent().remove_child(_no_ads)
+		_no_ads.queue_free()
+
+
+## 友達に共有: share sheet with the app icon, a short introduction and the link
+## (off iOS the text goes to the clipboard).
+func share_app() -> void:
+	UiKit.click(self)
+	var text := "%s\n%s\n%s" % [UiText.t("share_app_text"), UiText.t("share_hashtag"), ShareCard.STORE_URL]
+	share_text = text
+	var tex := load("res://assets/icon/icon_1024.png") as Texture2D
+	var icon: Image = tex.get_image() if tex else null
+	Analytics.log_event("share_app", {})
+	if Engine.has_singleton(ShareCard.PLUGIN):
+		share_status = ShareCard.share(icon, text) if icon else "failed"
+		if share_status == "failed":
+			Engine.get_singleton(ShareCard.PLUGIN).share_image("", text)
+			share_status = "shared"
+	else:
+		DisplayServer.clipboard_set(text)
+		share_status = "copied"
+		_status.text = UiText.t("share_app_copied")

@@ -51,6 +51,9 @@ func _rebuild() -> void:
 	for c in _list.get_children():
 		_list.remove_child(c)
 		c.queue_free()
+	# The no-ads offer leads the list.
+	if not Store.no_ads():
+		_list.add_child(NoAdsCard.build(_status))
 	var act := 0
 	for entry in Store.cases:
 		var a := int(entry.get("act", 1))
@@ -58,8 +61,6 @@ func _rebuild() -> void:
 			act = a
 			_list.add_child(_act_header(a))
 		_list.add_child(_case_button(entry))
-	if not Store.no_ads():
-		_list.add_child(_no_ads_card())
 	if Store.has_store():
 		var r := UiKit.button(UiText.t("restore"), 64)
 		r.name = "RestoreButton"
@@ -206,30 +207,8 @@ func _act_header(act: int) -> Control:
 	return box
 
 
-func _no_ads_card() -> Control:
-	var panel := PanelContainer.new()
-	panel.name = "NoAdsCard"
-	var v := UiKit.vbox(10)
-	panel.add_child(UiKit.margin(v, 18))
-	var p := Store.product(Store.NO_ADS)
-	v.add_child(UiKit.story_label(str(p.get("title", "")), 30, UiKit.HINT))
-	v.add_child(UiKit.label(UiText.t("no_ads_desc"), 24, UiKit.TEXT_DIM))
-	var b := UiKit.button(UiText.t("buy_pack") % [p.get("title", ""), Store.price(Store.NO_ADS)], 84)
-	b.name = "Buy_" + Store.NO_ADS
-	b.pressed.connect(func(): buy(Store.NO_ADS))
-	v.add_child(b)
-	return panel
-
-
 func buy(product: String) -> void:
-	_status.text = ""
-	Analytics.log_event("purchase_start", {"product": product})
-	if Store.has_store():
-		Store.buy(product)
-	elif OS.is_debug_build():
-		Store.debug_unlock(product)
-	else:
-		_status.text = UiText.t("store_unavailable")
+	NoAdsCard.buy(product, _status)
 
 
 func _clue_total(path: String) -> int:

@@ -5,11 +5,14 @@ extends RefCounted
 ## Case-specific text lives in case.json.
 
 const JA := {
-	"act_end": "%s　完",
+	"opt_share_app": "友達に共有",
+	"share_app_text": "防犯カメラの映像だけを手がかりに、真相を見つけ出す推理ゲーム。一緒に謎を解こう！",
+	"share_app_copied": "紹介文とリンクをコピーしました。",
+	"act_end": "%s\n完",
 	"next_act": "次の幕",
 	"coming_soon_note": "次の事件ファイルは、近日届きます。",
 	"continue_case": "続きから　%s",
-	"opt_support": "応援する",
+	"opt_support": "制作チームを応援する",
 	"opt_support_note": "App Storeでのレビューが、次の事件を作る力になります。",
 	"slow_on": "0.5倍速で再生中",
 	"hint_point_question": "「%s」\nその手がかりは、%s %s（%s）の映像にある。",
