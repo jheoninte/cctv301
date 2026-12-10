@@ -286,7 +286,7 @@ case.case03.clip.05.desc,無人の外廊下。,아무도 없는 복도.,An empty
 case.case03.clip.06.desc,紺色のジャンパーの男がタバコを消し、吸い殻を携帯灰皿に入れてエレベーターへ向かう。,남색 점퍼를 입은 남자가 담배를 끄고 꽁초를 휴대용 재떨이에 넣은 뒤 엘리베이터로 향한다.,"A man in a navy jacket puts out his cigarette, stores the butt in a portable ashtray, and heads to the elevator.",一名穿深蓝色夹克的男子熄灭香烟，将烟头收进便携烟灰缸后朝电梯走去。,一名穿深藍色夾克的男子熄滅香菸，將菸蒂收進隨身菸灰缸後朝電梯走去。
 case.case03.clip.07.desc,暗いゴミ置き場。誰も近づかない。,어두운 쓰레기장. 아무도 가까이 오지 않는다.,A dark trash area. No one approaches.,昏暗的垃圾站，无人靠近。,昏暗的垃圾站，無人靠近。
 case.case03.clip.08.desc,無人の外廊下。,아무도 없는 복도.,An empty corridor.,空无一人的外走廊。,空無一人的外走廊。
-case.case03.clip.09.desc,スウェットの男がエレベーターから降り、ロビーでタバコに火をつけて歩き回る。,추리닝 차림의 남자가 엘리베이터에서 내려 로비에서 담배에 불을 붙이고 서성인다.,"A man in sweats steps out of the elevator, lights a cigarette in the lobby, and paces around.",一名穿运动服的男子走出电梯，在大厅点了根烟，来回踱步。,一名穿運動服的男子走出電梯，在大廳點了根菸，來回踱步。
+case.case03.clip.09.desc,スウェットの男がエレベーターから降り、ロビーでタバコに火をつけて歩き回る。,추리닝 차림의 남자가 엘리베이터에서 내려 로비에서 담배에 불을 붙이고 서성인다.,"A man in sweats steps out of the elevator, lights a cigarette in the lobby, and paces around.",一名穿运动服的男子走出电梯，在大厅点了根烟，走来走去。,一名穿運動服的男子走出電梯，在大廳點了根菸，來回踱步。
 case.case03.clip.10.desc,手前左のゴミ袋の一つから白い煙が上がり、中で小さな火がちらつく。,앞쪽 왼쪽 쓰레기봉투 중 하나에서 흰 연기가 피어오르고 안에서 작은 불꽃이 어른거린다.,"White smoke rises from one of the front-left trash bags, with a small flame flickering inside.",左前方的一个垃圾袋冒出白烟，里面有小火苗闪烁。,左前方的一個垃圾袋冒出白煙，裡面有小火苗閃爍。
 case.case03.clip.11.desc,無人の外廊下。,아무도 없는 복도.,An empty corridor.,空无一人的外走廊。,空無一人的外走廊。
 case.case03.clip.12.desc,照明の落ちたエントランス。,조명이 꺼진 현관 로비.,A darkened entrance lobby.,熄了灯的入口大厅。,熄了燈的入口大廳。
@@ -464,6 +464,6 @@ case.case01.clue.neighbor_glance.text,03:10、パジャマ姿の住人が隣の�
 case.case02.clue.black_hood.title,黒いフードの男,검은 후드의 남자,Man in a Black Hoodie,黑兜帽男子,黑兜帽男子
 case.case02.clue.black_hood.text,23:50、黒いフードの若い男が、ヘルメットとワイヤーロックを持って入ってくる。エレベーターを待っている。,"23:50, 검은 후드를 쓴 젊은 남자가 헬멧과 와이어 자물쇠를 들고 들어온다. 엘리베이터를 기다리고 있다.",23:50. A young man in a black hoodie walks in with a helmet and a cable lock. He waits for the elevator.,23:50，一名戴黑色兜帽的年轻男子拿着头盔和钢丝锁走进来，在等电梯。,23:50，一名戴黑色兜帽的年輕男子拿著安全帽和鋼絲鎖走進來，在等電梯。
 case.case03.clue.lobby_smoker.title,深夜の喫煙,한밤의 흡연,Late-Night Smoke,深夜抽烟,深夜抽菸
-case.case03.clue.lobby_smoker.text,02:00、スウェットの男がエレベーターから降りてくる。ロビーでタバコに火をつけ、歩き回る。,"02:00, 추리닝 차림의 남자가 엘리베이터에서 내린다. 로비에서 담배에 불을 붙이고 서성인다.","02:00. A man in sweats steps out of the elevator, lights a cigarette in the lobby, and paces.",02:00，一名穿运动服的男子走出电梯，在大厅点了根烟，来回踱步。,02:00，一名穿運動服的男子走出電梯，在大廳點了根菸，來回踱步。
+case.case03.clue.lobby_smoker.text,02:00、スウェットの男がエレベーターから降りてくる。ロビーでタバコに火をつけ、歩き回る。,"02:00, 추리닝 차림의 남자가 엘리베이터에서 내린다. 로비에서 담배에 불을 붙이고 서성인다.","02:00. A man in sweats steps out of the elevator, lights a cigarette in the lobby, and paces.",02:00，一名穿运动服的男子走出电梯，在大厅点了根烟，走来走去。,02:00，一名穿運動服的男子走出電梯，在大廳點了根菸，來回踱步。
 case.case04.clue.uniformed_courier.title,緑の制服の配達員,초록 제복의 택배기사,Courier in Green,绿色制服的快递员,綠色制服的宅配員
 case.case04.clue.uniformed_courier.text,翌日10:00、緑の制服の配達員が、伝票の貼られた箱を持って非常階段を下りていく。顔は隠していない。,"다음 날 10:00, 초록색 제복의 택배기사가 송장이 붙은 상자를 들고 비상계단을 내려간다. 얼굴은 가리지 않았다.","Next day, 10:00. A courier in a green uniform carries a labeled box down the emergency stairs. Face in plain view.",次日10:00，一名穿绿色制服的快递员拿着贴有运单的箱子走下安全楼梯，没有遮脸。,隔天10:00，一名穿綠色制服的宅配員拿著貼有託運單的箱子走下逃生梯，沒有遮臉。
