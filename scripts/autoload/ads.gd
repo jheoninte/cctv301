@@ -5,10 +5,12 @@ extends Node
 ##
 ## iOS only, through the poing-studios AdMob plugin (native singleton
 ## "PoingGodotAdMob") and our ATT plugin (singleton "ATT", ios/plugins/att).
-## Start-up order: consent form if required (UMP) -> App Tracking Transparency
-## prompt -> consent_finished -> MobileAds.initialize -> preload one rewarded ad.
+## Start-up order: consent form if required (UMP) -> consent_finished ->
+## MobileAds.initialize -> preload ads. The App Tracking Transparency prompt is
+## NOT asked at launch: it comes right before the first ad is shown (a hint
+## or the post-case interstitial), so the game opens without a system popup.
 ## The first screen waits for consent_finished so the prologue does not start
-## under the system popups. Off iOS (or without the plugin) it is done at once.
+## under the consent form. Off iOS (or without the plugin) it is done at once.
 ## Debug builds use Google's test unit, release builds the real one.
 ##
 ## show_rewarded(done) always calls done(result) exactly once:
@@ -24,9 +26,8 @@ signal consent_finished
 
 const REWARDED_UNIT := "ca-app-pub-6762072012517736/6178990299"
 const TEST_REWARDED_UNIT := "ca-app-pub-3940256099942544/1712485313"  # Google iOS test unit
-## Interstitial after a solved case. Empty = not set up yet: no interstitial
-## in release builds (debug builds use Google's test unit).
-const INTERSTITIAL_UNIT := ""
+## Interstitial after a solved case (debug builds use Google's test unit).
+const INTERSTITIAL_UNIT := "ca-app-pub-6762072012517736/4514535351"  # cctv301_interstitial_case_solved
 const TEST_INTERSTITIAL_UNIT := "ca-app-pub-3940256099942544/4411468910"  # Google iOS test unit
 const PLUGIN := "PoingGodotAdMob"
 const RETRY_SEC := 30.0
@@ -103,7 +104,7 @@ func show_after_case(done: Callable) -> void:
 		finish.call()
 	ad.full_screen_content_callback = callbacks
 	Analytics.log_event("interstitial_shown")
-	ad.show()
+	ask_tracking_then(func() -> void: ad.show())
 
 
 func show_rewarded(done: Callable) -> void:
@@ -135,7 +136,7 @@ func show_rewarded(done: Callable) -> void:
 	listener.on_user_earned_reward = func(_item: RewardedItem) -> void:
 		earned[0] = true
 	ready_changed.emit()
-	ad.show(listener)
+	ask_tracking_then(func() -> void: ad.show(listener))
 
 
 # --- start-up --------------------------------------------------------------
@@ -143,7 +144,7 @@ func show_rewarded(done: Callable) -> void:
 func _request_consent() -> void:
 	get_tree().create_timer(CONSENT_TIMEOUT_SEC).timeout.connect(func() -> void:
 		if not _form_showing:
-			_request_tracking())
+			_start_ads())
 	var info := UserMessagingPlatform.consent_information
 	info.update(ConsentRequestParameters.new(),
 		func() -> void:
@@ -152,36 +153,43 @@ func _request_consent() -> void:
 				UserMessagingPlatform.load_consent_form(
 					func(form: ConsentForm) -> void:
 						_form_showing = true
-						form.show(func(_error: FormError) -> void: _request_tracking()),
-					func(_error: FormError) -> void: _request_tracking())
+						form.show(func(_error: FormError) -> void: _start_ads()),
+					func(_error: FormError) -> void: _start_ads())
 			else:
-				_request_tracking(),
-		func(_error: FormError) -> void: _request_tracking())
+				_start_ads(),
+		func(_error: FormError) -> void: _start_ads())
 
 
-## App Tracking Transparency prompt (only asked once by iOS), then start ads.
-func _request_tracking() -> void:
+func _start_ads() -> void:
 	if _tracking_started:
 		return
 	_tracking_started = true
-	if Engine.has_singleton("ATT"):
-		var att := Engine.get_singleton("ATT")
-		# iOS ignores the request while the app is not active yet: then the
-		# status stays "not determined" and we ask again a moment later.
-		for attempt in 3:
-			if int(att.get_status()) != 0:
-				break
-			att.request()
-			var waited := 0.0
-			while att.is_requesting() and waited < 300.0:
-				await get_tree().create_timer(0.25).timeout
-				waited += 0.25
-			if int(att.get_status()) == 0:
-				await get_tree().create_timer(1.0).timeout
-	if Engine.has_singleton("ATT"):
-		Analytics.set_ad_personalization(int(Engine.get_singleton("ATT").get_status()) == 3)
 	_finish_consent()
 	_initialize()
+
+
+## App Tracking Transparency prompt, asked once (iOS remembers the answer)
+## right before the first ad, then next() runs. Without the ATT plugin, or
+## when already answered, next() runs at once.
+func ask_tracking_then(next: Callable) -> void:
+	if not Engine.has_singleton("ATT"):
+		next.call()
+		return
+	var att := Engine.get_singleton("ATT")
+	# iOS ignores the request while the app is not active yet: then the
+	# status stays "not determined" and we ask again a moment later.
+	for attempt in 3:
+		if int(att.get_status()) != 0:
+			break
+		att.request()
+		var waited := 0.0
+		while att.is_requesting() and waited < 300.0:
+			await get_tree().create_timer(0.25).timeout
+			waited += 0.25
+		if int(att.get_status()) == 0:
+			await get_tree().create_timer(1.0).timeout
+	Analytics.set_ad_personalization(int(att.get_status()) == 3)
+	next.call()
 
 
 func _finish_consent() -> void:

@@ -1,0 +1,191 @@
+extends ScreenBase
+## オプション: language, sound (on/off, music and effects volume), vibration,
+## text size, prologue replay, restore purchases, reset progress, version.
+## Opened from the title and the case list; "back" returns there.
+
+const LANGS := ["", "ja", "ko", "en", "zh_CN", "zh_TW"]
+## Each language's own name, so a player can find theirs in any UI language.
+const LANG_NAMES := {"ja": "日本語", "ko": "한국어", "en": "English", "zh_CN": "简体中文", "zh_TW": "繁體中文"}
+
+static var return_to := "title"
+
+var _status: Label
+var _reset_armed := false
+var _reset_button: Button
+
+
+func _ready() -> void:
+	Bgm.play("title")
+	var outer := UiKit.vbox(18)
+	add_child(UiKit.screen_margin(outer, 36))
+	var top := HBoxContainer.new()
+	var back := UiKit.button(UiText.t("back"), 64)
+	back.name = "BackButton"
+	back.custom_minimum_size.x = 140
+	back.pressed.connect(func(): navigate.emit(return_to))
+	top.add_child(back)
+	var h := UiKit.story_label(UiText.t("options"), 40, UiKit.ACCENT)
+	h.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	top.add_child(h)
+	var pad := Control.new()
+	pad.custom_minimum_size.x = 140
+	top.add_child(pad)
+	outer.add_child(top)
+
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var v := UiKit.vbox(14)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(v)
+	outer.add_child(scroll)
+
+	# Language
+	v.add_child(_section(UiText.t("opt_language")))
+	var lang := OptionButton.new()
+	lang.name = "LanguagePicker"
+	lang.custom_minimum_size = Vector2(0, 76)
+	lang.add_theme_font_override("font", _all_scripts_font())
+	lang.get_popup().add_theme_font_override("font", _all_scripts_font())
+	for code in LANGS:
+		lang.add_item(UiText.t("opt_lang_auto") if code == "" else LANG_NAMES[code])
+	lang.select(maxi(0, LANGS.find(Settings.language)))
+	lang.item_selected.connect(func(i: int): set_language(LANGS[i]))
+	v.add_child(lang)
+
+	# Sound
+	v.add_child(_section(UiText.t("opt_sound")))
+	var sound := _toggle("SoundButton", func(): return UiText.t("sound_on" if Settings.sound_on else "sound_off"),
+		func(): Settings.set_sound_on(not Settings.sound_on))
+	v.add_child(sound)
+	v.add_child(_slider("BgmSlider", UiText.t("opt_bgm"), Settings.bgm_volume, Settings.set_bgm_volume))
+	v.add_child(_slider("SeSlider", UiText.t("opt_se"), Settings.se_volume, func(x: float):
+		Settings.set_se_volume(x)
+		Sfx.play("click")))
+
+	# Vibration
+	v.add_child(_section(UiText.t("opt_vibration")))
+	v.add_child(_toggle("HapticsButton", func(): return UiText.t("haptics_on" if Settings.haptics_on else "haptics_off"),
+		func():
+			Settings.set_haptics_on(not Settings.haptics_on)
+			Haptics.play("shutter")))
+
+	# Text size
+	v.add_child(_section(UiText.t("opt_text_size")))
+	var sizes := HBoxContainer.new()
+	sizes.add_theme_constant_override("separation", 12)
+	var size_buttons: Array[Button] = []
+	for i in 3:
+		var b := UiKit.button(UiText.t("opt_size_%d" % i), 72)
+		b.name = "TextSize%d" % i
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.toggle_mode = true
+		b.button_pressed = Settings.text_size == i
+		var idx := i
+		b.pressed.connect(func(): set_text_size(idx))
+		sizes.add_child(b)
+		size_buttons.append(b)
+	v.add_child(sizes)
+	var sample := UiKit.story_label(UiText.t("opt_size_sample"), 19, UiKit.TEXT_DIM)
+	sample.name = "SizeSample"
+	v.add_child(sample)
+
+	# Other
+	v.add_child(_section(UiText.t("opt_others")))
+	var pro := UiKit.button(UiText.t("prologue"), 72)
+	pro.name = "PrologueButton"
+	pro.pressed.connect(func(): navigate.emit("prologue"))
+	v.add_child(pro)
+	if Store.has_store():
+		var r := UiKit.button(UiText.t("restore"), 72)
+		r.name = "RestoreButton"
+		r.pressed.connect(Store.restore)
+		v.add_child(r)
+	_reset_button = UiKit.button(UiText.t("opt_reset"), 72)
+	_reset_button.name = "ResetButton"
+	_reset_button.add_theme_color_override("font_color", UiKit.ALERT)
+	_reset_button.pressed.connect(press_reset)
+	v.add_child(_reset_button)
+
+	_status = UiKit.label("", 22, UiKit.HINT)
+	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(_status)
+	var ver := UiKit.label(UiText.t("version") % str(ProjectSettings.get_setting("application/config/version", "1.0")),
+		18, UiKit.TEXT_DIM, false)
+	ver.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(ver)
+	var copy := UiKit.label(UiText.t("copyright"), 16, Color(UiKit.TEXT_DIM, 0.75), false)
+	copy.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(copy)
+
+
+## Switch language, rebuild the theme and this screen in it.
+func set_language(code: String) -> void:
+	Settings.set_language(code)
+	var main := get_parent() as Control
+	if main:
+		main.theme = UiKit.make_theme()
+	Analytics.log_event("option_language", {"lang": L10n.current()})
+	navigate.emit("options")
+
+
+func set_text_size(i: int) -> void:
+	Settings.set_text_size(i)
+	navigate.emit("options")  # rebuild so the sample (and every label) uses it
+
+
+## Two taps: the first arms, the second wipes progress (purchases stay).
+func press_reset() -> void:
+	if not _reset_armed:
+		_reset_armed = true
+		_reset_button.text = UiText.t("opt_reset_confirm")
+		return
+	_reset_armed = false
+	Settings.reset_progress()
+	_reset_button.text = UiText.t("opt_reset")
+	_status.text = UiText.t("opt_reset_done")
+	Haptics.play("stamp")
+
+
+func _section(text: String) -> Control:
+	var l := ConsoleStyle.heading(text, 26)
+	return l
+
+
+func _toggle(node_name: String, label_fn: Callable, action: Callable) -> Button:
+	var b := UiKit.button(str(label_fn.call()), 72)
+	b.name = node_name
+	b.pressed.connect(func():
+		action.call()
+		b.text = str(label_fn.call()))
+	return b
+
+
+func _slider(node_name: String, text: String, value: float, on_change: Callable) -> Control:
+	var box := UiKit.vbox(6)
+	box.add_child(UiKit.label(text, 22, UiKit.TEXT_DIM))
+	var s := HSlider.new()
+	s.name = node_name
+	s.min_value = 0.0
+	s.max_value = 1.0
+	s.step = 0.05
+	s.value = value
+	s.custom_minimum_size = Vector2(0, 56)
+	s.value_changed.connect(func(x: float): on_change.call(x))
+	box.add_child(s)
+	return box
+
+
+## UI font with every language's script behind it, for the language names.
+func _all_scripts_font() -> Font:
+	var base := UiKit.ui_font()
+	var f := FontVariation.new()
+	f.base_font = base
+	var extra: Array[Font] = []
+	for path in ["res://assets/fonts/NotoSansJP-Subset.ttf", "res://assets/fonts/NotoSansKR-Subset.ttf",
+			"res://assets/fonts/NotoSansSC-Subset.ttf", "res://assets/fonts/NotoSansTC-Subset.ttf"]:
+		if ResourceLoader.exists(path):
+			extra.append(load(path))
+	f.fallbacks = extra
+	return f

@@ -225,8 +225,20 @@ func _ready() -> void:
 	root.add_child(grid)
 	_slots_grid = grid
 
-	# Evidence board
-	root.add_child(ConsoleStyle.heading(UiText.t("board"), 28))
+	# Evidence board. The heading row carries a "↓ N more" badge while cards
+	# are below the fold (outside the list, so it never covers a card).
+	var board_head := HBoxContainer.new()
+	var heading := ConsoleStyle.heading(UiText.t("board"), 28)
+	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	board_head.add_child(heading)
+	_board_more = UiKit.label("", 20, ConsoleStyle.CYAN, false)
+	_board_more.name = "BoardMore"
+	_board_more.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_board_more.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_board_more.add_theme_stylebox_override("normal", ConsoleStyle.panel(ConsoleStyle.CYAN, 0.25, Color(0.03, 0.07, 0.09, 0.92), 14, 6))
+	_board_more.visible = false
+	board_head.add_child(_board_more)
+	root.add_child(board_head)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -234,23 +246,7 @@ func _ready() -> void:
 	_board.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(_board)
 	_board_scroll = scroll
-	# The board scrolls; show how many cards are below the fold so it doesn't
-	# look like only the first few were kept.
-	var board_box := Control.new()
-	board_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	board_box.clip_contents = true
-	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	board_box.add_child(scroll)
-	_board_more = UiKit.label("", 20, ConsoleStyle.CYAN, false)
-	_board_more.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_board_more.add_theme_stylebox_override("normal", ConsoleStyle.panel(ConsoleStyle.CYAN, 0.25, Color(0.03, 0.07, 0.09, 0.92), 14, 6))
-	_board_more.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	_board_more.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_board_more.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_board_more.offset_bottom = -8
-	_board_more.visible = false
-	board_box.add_child(_board_more)
-	root.add_child(board_box)
+	root.add_child(scroll)
 	scroll.get_v_scroll_bar().value_changed.connect(func(_v): _update_board_more())
 	scroll.get_v_scroll_bar().changed.connect(_update_board_more)
 
@@ -559,6 +555,7 @@ func _refresh_board() -> void:
 	var c := GameState.case_data
 	_count_label.text = UiText.t("evidence_count") % GameState.found_clues.size()
 	for child in _board.get_children():
+		_board.remove_child(child)  # now, so counts below never see old cards
 		child.queue_free()
 	if GameState.found_clues.is_empty():
 		_board.add_child(UiKit.label(UiText.t("board_empty"), 22, UiKit.TEXT_DIM))
@@ -623,14 +620,14 @@ func _refresh_board() -> void:
 	_update_board_more.call_deferred()
 
 
-## "↓ N more" badge while cards are hidden below the board's bottom edge.
+## "↓ N more" badge: cards whose top is below the visible part of the board.
 func _update_board_more() -> void:
 	if _board_more == null or _board_scroll == null:
 		return
 	var bottom := _board_scroll.scroll_vertical + _board_scroll.size.y
 	var hidden := 0
 	for card in _board.get_children():
-		if card is Button and card.position.y + card.size.y * 0.5 > bottom:
+		if card is Button and not card.is_queued_for_deletion() and card.position.y + 24.0 > bottom:
 			hidden += 1
 	_board_more.visible = hidden > 0
 	if hidden > 0:

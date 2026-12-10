@@ -16,7 +16,9 @@ Xcode 프로젝트를 내보내고 Archive → App Store Connect(TestFlight) 업
 
 - AdMob 앱 ID는 `project.godot`의 `admob/general/ios/app_id` → 내보낼 때 Info.plist `GADApplicationIdentifier`, `SKAdNetworkItems`가 자동으로 들어간다.
 - 리워드 광고 단위: 디버그 빌드는 Google 테스트 단위, 릴리스 빌드는 실제 단위 (`scripts/autoload/ads.gd`). **TestFlight는 릴리스 빌드라 실제 광고가 나온다.** 테스트 중 광고를 많이 누르지 않는다.
-- 첫 화면 전에: UMP 동의(필요한 지역만) → ATT 동의 창(`NSUserTrackingUsageDescription`, `ios/plugins/att/att.gdip`)에 답할 때까지 프롤로그·타이틀을 띄우지 않는다(`Ads.consent_finished`). 그다음 광고 SDK 초기화 → 리워드 광고 1개 미리 로드.
+- 첫 화면 전에: UMP 동의(필요한 지역만)에 답할 때까지 프롤로그·타이틀을 띄우지 않는다(`Ads.consent_finished`). 그다음 광고 SDK 초기화 → 리워드·전면 광고 미리 로드.
+- ATT 동의 창(`NSUserTrackingUsageDescription`, `ios/plugins/att/att.gdip`)은 실행 시에 묻지 않고, 첫 광고(힌트 광고 또는 사건 해결 후 전면 광고)를 보여주기 직전에 묻는다(`Ads.ask_tracking_then`).
+- 전면 광고는 사건 해결 후 판정 화면을 나갈 때만(`Ads.show_after_case`). 단위 ID는 `scripts/autoload/ads.gd`의 `INTERSTITIAL_UNIT`. 「広告なし＋ヒント無制限」(`jp.interest.cctv301.noads`)을 사면 전면 광고 없음, 힌트 무료.
 - 힌트: 조사 화면의 「ヒント」(동영상 광고 아이콘). 광고를 끝까지 봐야만 아직 못 찾은 필요한 단서의 카메라·시간대에 ★. 광고가 없거나 실패하면 힌트 없이 "다시 시도" 안내를 띄우고 새 광고를 불러온다. 디버그 빌드에서 광고 플러그인이 없으면(에디터·스모크 테스트) 바로 보상 처리. 고르는 규칙은 `scripts/core/hint.gd`.
 - 일본어 줄바꿈: 내보낼 때 ICU 데이터를 넣는다(`internationalization/locale/include_text_server_data=true`). 없으면 iOS·Android에서 「。」가 줄 맨 앞에 온다.
 
@@ -64,6 +66,6 @@ xcodebuild -exportArchive -archivePath build/ios/CCTV301.xcarchive \
 
 ## 5. 확인할 것 (실기기 TestFlight)
 
-- 첫 실행 1초 뒤 ATT 창, 거부해도 게임과 힌트가 동작하는지
+- 첫 실행 때 ATT 창이 뜨지 않고, 첫 힌트 광고 직전에 뜨는지. 거부해도 게임과 힌트가 동작하는지
 - 힌트 → 광고 → ★ 표시, 광고를 중간에 닫으면 힌트 없음 안내
 - 케이스 팩 구매·복원 (샌드박스 계정) — R09

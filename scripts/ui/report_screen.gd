@@ -56,7 +56,8 @@ func _ready() -> void:
 			ev.disabled = true
 			ev.add_theme_icon_override("arrow", ImageTexture.create_from_image(Image.create(1, 1, false, Image.FORMAT_RGBA8)))
 		for clue_id in GameState.found_clues:
-			ev.add_item(str(c.clue(clue_id).get("title", clue_id)))
+			# "Title  (CAM-01 22:10)" so similar clues are easy to tell apart.
+			ev.add_item(UiText.t("evidence_where") % [str(c.clue(clue_id).get("title", clue_id)), c.clue_where(clue_id)])
 			ev.set_item_metadata(ev.item_count - 1, clue_id)
 		if not GameState.found_clues.is_empty():
 			ev.get_popup().set_item_disabled(0, true)

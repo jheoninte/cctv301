@@ -24,8 +24,10 @@ var _tweens: Array[Tween] = [null, null]
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	Settings.ensure_buses()
 	for i in 2:
 		var p := AudioStreamPlayer.new()
+		p.bus = "BGM"
 		p.volume_db = SILENT_DB
 		add_child(p)
 		_players.append(p)

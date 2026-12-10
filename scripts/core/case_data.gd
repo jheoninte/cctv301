@@ -131,6 +131,15 @@ func clue(clue_id: String) -> Dictionary:
 	return clues.get(clue_id, {})
 
 
+## Where a clue was filmed, e.g. "CAM-01 22:10".
+func clue_where(clue_id: String) -> String:
+	var clip := clip_by_id(str(clue(clue_id).get("clip", "")))
+	if clip.is_empty():
+		return ""
+	var cam := camera(str(clip.get("camera", "")))
+	return "%s %s" % [cam.get("label", ""), slot_time(int(clip.get("slot", -1)))]
+
+
 func slot_time(slot: int) -> String:
 	if slot < 0 or slot >= slots.size():
 		return "--:--"

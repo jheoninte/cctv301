@@ -40,6 +40,7 @@ func _test_case_loads() -> void:
 	var c := _case()
 	check(c.is_valid(), "case01 valid: %s" % "; ".join(c.load_errors))
 	check(c.clips.size() == c.cameras.size() * c.slots.size(), "every camera has a clip for every slot")
+	check(c.clue_where("small_bag") == "CAM-01 22:10", "clue_where names camera and time")
 	for cam in c.cameras:
 		for s in c.slots.size():
 			check(not c.clip_at(str(cam["id"]), s).is_empty(), "clip exists for %s/%d" % [cam["id"], s])
@@ -119,6 +120,10 @@ func _test_hint() -> void:
 	var ev: Dictionary = c.raw["solution"]["evidence"]
 	# Nothing found: point at the first clue of the first question.
 	var first := Hint.next_clue(c, [])
+	var first_clip := str(c.clue(first).get("clip", ""))
+	var other := Hint.next_clue(c, [], [], [first_clip])
+	check(other != "" and str(c.clue(other).get("clip", "")) != first_clip,
+		"a paid hint skips a clip that already has a free ★")
 	check(first == str(ev["what"][0]), "first hint is the first listed clue (got %s)" % first)
 	check(not c.clip_by_id(str(c.clue(first).get("clip", ""))).is_empty(), "hint clue has a clip")
 	# A question already covered is skipped in favour of one with no evidence.
@@ -259,4 +264,6 @@ func _test_keep_tail() -> void:
 	var s := L10n.keep_tail("あなたは、映像解析を請け負う調査員。")
 	check(s.replace("\u2060", "") == "あなたは、映像解析を請け負う調査員。", "keep_tail keeps the text")
 	check(s.ends_with("調\u2060査\u2060員\u2060。") and s.contains("う\u2060調"), "keep_tail glues the last characters (ja)")
-	check(L10n.keep_tail("短い。") == "短い。", "keep_tail leaves short lines alone")
+	check(L10n.keep_tail("短い") == "短い", "keep_tail leaves short lines alone")
+	check(L10n.keep_tail("黒いショルダーバッグだけを持って帰宅した。").contains("ダ\u2060ー"), "kinsoku: ー never starts a line")
+	check(L10n.keep_tail("黒いショルダーバッグだけを持って帰宅した。").contains("シ\u2060ョ\u2060ル"), "katakana words stay whole")

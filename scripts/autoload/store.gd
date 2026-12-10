@@ -42,6 +42,12 @@ func _ready() -> void:
 		_iap.restore_purchases()
 
 
+## After a language change: titles in the case list follow the new language.
+func reload_index() -> void:
+	_load_index()
+	products_changed.emit()
+
+
 func _load_index() -> void:
 	var f := FileAccess.open(INDEX_PATH, FileAccess.READ)
 	if f == null:

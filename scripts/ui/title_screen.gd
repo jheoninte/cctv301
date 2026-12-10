@@ -78,28 +78,16 @@ func _ready() -> void:
 		Sfx.play("click")
 		navigate.emit("prologue"))
 	row.add_child(pro)
-	var sound := UiKit.button("", 64)
-	sound.name = "SoundButton"
-	sound.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sound.add_theme_color_override("font_color", UiKit.TEXT_DIM)
-	var refresh := func(): sound.text = UiText.t("sound_on" if Settings.sound_on else "sound_off")
-	refresh.call()
-	sound.pressed.connect(func():
-		Settings.set_sound_on(not Settings.sound_on)
-		refresh.call())
-	row.add_child(sound)
-	var vib := UiKit.button("", 64)
-	vib.name = "HapticsButton"
-	vib.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	vib.add_theme_color_override("font_color", UiKit.TEXT_DIM)
-	var refresh_vib := func(): vib.text = UiText.t("haptics_on" if Settings.haptics_on else "haptics_off")
-	refresh_vib.call()
-	vib.pressed.connect(func():
-		Settings.set_haptics_on(not Settings.haptics_on)
-		refresh_vib.call()
-		Haptics.play("shutter"))
-	row.add_child(vib)
-	for b in [pro, sound, vib]:
+	var opts := UiKit.button(UiText.t("options"), 64)
+	opts.name = "OptionsButton"
+	opts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	opts.add_theme_color_override("font_color", UiKit.TEXT_DIM)
+	opts.pressed.connect(func():
+		Sfx.play("click")
+		load("res://scripts/ui/options_screen.gd").return_to = "title"
+		navigate.emit("options"))
+	row.add_child(opts)
+	for b in [pro, opts]:
 		b.add_theme_font_size_override("font_size", 22)
 	var copy := UiKit.label(UiText.t("copyright"), 18, Color(UiKit.TEXT_DIM, 0.75), false)
 	copy.name = "Copyright"

@@ -17,8 +17,10 @@ func _ready() -> void:
 		var path: String = DIR % n
 		if ResourceLoader.exists(path):
 			_streams[n] = load(path)
+	Settings.ensure_buses()
 	for i in VOICES:
 		var p := AudioStreamPlayer.new()
+		p.bus = "SE"
 		p.volume_db = -6.0
 		add_child(p)
 		_players.append(p)

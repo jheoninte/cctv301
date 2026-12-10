@@ -144,7 +144,7 @@ func submit_report(answers: Dictionary, evidence: Dictionary) -> Dictionary:
 
 ## Hint button: the clue to point at next ("" when nothing is left to find).
 func next_hint_clue() -> String:
-	return Hint.next_clue(case_data, found_clues, hinted_clues)
+	return Hint.next_clue(case_data, found_clues, hinted_clues, hint_clips)
 
 
 ## Give the hint: remember it and put a ★ on the clue's clip. Returns the clip.

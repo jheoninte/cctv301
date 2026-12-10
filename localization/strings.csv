@@ -2,6 +2,24 @@ keys,ja,ko,en,zh_CN,zh_TW
 ui.app_title,301号室,301호,Room 301,301号监控室,301號房
 ui.app_title_kicker,防犯カメラ,CCTV,CCTV,-,監視器
 ui.copyright,Interest LLC. & COMINO Inc. All Rights Reserved.,Interest LLC. & COMINO Inc. All Rights Reserved.,Interest LLC. & COMINO Inc. All Rights Reserved.,Interest LLC. & COMINO Inc. All Rights Reserved.,Interest LLC. & COMINO Inc. All Rights Reserved.
+ui.evidence_where,%s（%s）,%s (%s),%s (%s),%s（%s）,%s（%s）
+ui.options,オプション,옵션,Options,选项,選項
+ui.opt_language,言語,언어,Language,语言,語言
+ui.opt_lang_auto,自動（端末の言語）,자동 (기기 언어),Automatic (device language),自动（设备语言）,自動（裝置語言）
+ui.opt_sound,サウンド,사운드,Sound,声音,聲音
+ui.opt_bgm,BGMの音量,배경음 볼륨,Music Volume,背景音乐音量,背景音樂音量
+ui.opt_se,効果音の音量,효과음 볼륨,Sound Effects Volume,音效音量,音效音量
+ui.opt_vibration,振動,진동,Vibration,振动,震動
+ui.opt_text_size,文字の大きさ,글자 크기,Text Size,文字大小,文字大小
+ui.opt_size_0,標準,보통,Normal,标准,標準
+ui.opt_size_1,大,크게,Large,大,大
+ui.opt_size_2,特大,아주 크게,Extra Large,特大,特大
+ui.opt_size_sample,証拠の説明や評価の基準が、この大きさで表示されます。,증거 설명과 평가 기준이 이 크기로 표시됩니다.,Evidence notes and rank rules will look like this.,证据说明和评价标准将以此大小显示。,證據說明和評價標準將以此大小顯示。
+ui.opt_others,その他,기타,Other,其他,其他
+ui.opt_reset,進行状況をリセット,진행 상황 초기화,Reset Progress,重置进度,重置進度
+ui.opt_reset_confirm,もう一度押すとリセットします（購入は残ります）,한 번 더 누르면 초기화됩니다 (구매는 유지),Tap again to reset (purchases are kept),再按一次即重置（购买内容保留）,再按一次即重置（購買內容保留）
+ui.opt_reset_done,進行状況をリセットしました。,진행 상황을 초기화했습니다.,Progress has been reset.,进度已重置。,進度已重置。
+ui.version,バージョン %s,버전 %s,Version %s,版本 %s,版本 %s
 ui.app_subtitle,防犯カメラ映像から、真相を見つけ出せ。,CCTV 영상 속에서 진상을 밝혀내라.,Find the truth in the security footage.,从监控录像中找出真相。,從監視器畫面中找出真相。
 ui.start,調査を始める,조사 시작,Start Investigation,开始调查,開始調查
 ui.briefing_header,依頼,의뢰,Request,委托,委託

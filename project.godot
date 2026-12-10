@@ -17,6 +17,7 @@ general/ios/app_id="ca-app-pub-6762072012517736~2622888667"
 
 config/name="CCTV 301"
 config/description="CCTV footage mystery investigation game (MVP)"
+config/version="1.0"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 boot_splash/bg_color=Color(0.0470588, 0.0627451, 0.0588235, 1)

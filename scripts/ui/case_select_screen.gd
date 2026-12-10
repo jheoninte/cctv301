@@ -20,9 +20,14 @@ func _ready() -> void:
 	h.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	top.add_child(h)
-	var pad := Control.new()
-	pad.custom_minimum_size.x = 140
-	top.add_child(pad)
+	var opts := UiKit.button(UiText.t("options"), 64)
+	opts.name = "OptionsButton"
+	opts.custom_minimum_size.x = 140
+	opts.add_theme_font_size_override("font_size", 20)
+	opts.pressed.connect(func():
+		load("res://scripts/ui/options_screen.gd").return_to = "cases"
+		navigate.emit("options"))
+	top.add_child(opts)
 	v.add_child(top)
 
 	var scroll := ScrollContainer.new()
@@ -58,7 +63,7 @@ func _rebuild() -> void:
 		_list.add_child(r)
 
 
-func _case_button(entry: Dictionary) -> Button:
+func _case_button(entry: Dictionary) -> Control:
 	var id := str(entry.get("id", ""))
 	var installed := Store.case_installed(entry)
 	var unlocked := Store.case_unlocked(entry)
@@ -73,20 +78,66 @@ func _case_button(entry: Dictionary) -> Button:
 			state += "　" + UiText.t("rank") % Settings.ranks[id]
 	else:
 		state = UiText.t("case_new")
-	var b := UiKit.button("%s  %s\n%s" % [entry.get("number", ""), entry.get("title", ""), state], 120)
+	# Card: keyframe thumbnail + number/title, state, and a one-line synopsis
+	# (the briefing's key line), shown for locked cases too.
+	# A PanelContainer sizes itself to the text; a flat Button on top takes taps.
+	var card := PanelContainer.new()
+	card.name = "Card_" + id
+	card.add_theme_stylebox_override("panel", ConsoleStyle.panel(ConsoleStyle.EDGE, 0.0, ConsoleStyle.PANEL, 6, 12))
+	var b := Button.new()
 	b.name = "Case_" + id
-	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	if UiKit.story_font():
-		b.add_theme_font_override("font", UiKit.story_font())
-	b.add_theme_font_size_override("font_size", 30)
-	# Locked cases stay tappable (dimmed) and point at the case pack.
+	b.flat = true
+	b.focus_mode = Control.FOCUS_NONE
+	var hover := ConsoleStyle.panel(ConsoleStyle.CYAN, 0.35, Color(0, 0, 0, 0), 6, 0)
+	b.add_theme_stylebox_override("hover", hover)
+	b.add_theme_stylebox_override("pressed", hover)
+	b.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
+	b.add_theme_stylebox_override("disabled", StyleBoxEmpty.new())
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 16)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var data := CaseData.load_from_file(str(entry.get("path", ""))) if installed else null
+	var pic := TextureRect.new()
+	pic.custom_minimum_size = Vector2(176, 99)
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	if data and not data.cameras.is_empty():
+		var kf := data.keyframe_path(str(data.cameras[0].get("id", "")))
+		if kf != "":
+			pic.texture = load(kf)
+	if not unlocked:
+		pic.modulate = Color(0.55, 0.6, 0.62)
+	row.add_child(pic)
+	var text := UiKit.vbox(4)
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var solved := Settings.solved.has(id)
+	var title := UiKit.story_label("%s  %s" % [entry.get("number", ""), entry.get("title", "")], 28,
+		UiKit.ACCENT if solved else ConsoleStyle.TEXT)
+	text.add_child(title)
+	var st := UiKit.label(state, 20, UiKit.HINT if not unlocked else UiKit.TEXT_DIM, false)
+	st.name = "State"
+	text.add_child(st)
+	if data:
+		var brief: Array = data.raw.get("briefing", [])
+		if brief.size() > 1:
+			text.add_child(UiKit.story_label(str(brief[1]), 19, UiKit.TEXT_DIM))
+	for c in text.get_children():
+		(c as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(text)
+	card.add_child(row)
+	card.add_child(b)
+	# Locked cases stay tappable (dimmed) and say how to open them.
 	b.disabled = unlocked and not installed
 	if not unlocked:
-		b.modulate = Color(1, 1, 1, 0.55)
-	if Settings.solved.has(id):
-		b.add_theme_color_override("font_color", UiKit.ACCENT)
-	b.pressed.connect(func(): open_case(id))
-	return b
+		card.modulate = Color(1, 1, 1, 0.75)
+		b.modulate = card.modulate
+	b.pressed.connect(func():
+		UiKit.click(b)
+		open_case(id))
+	return card
 
 
 func _no_ads_card() -> Control:
@@ -139,7 +190,7 @@ func _locked_tap(id: String) -> void:
 	for e in Store.cases:
 		if str(e.get("id", "")) == id:
 			break
-		prev = _list.find_child("Case_" + str(e.get("id", "")), true, false) as Control
+		prev = _list.find_child("Card_" + str(e.get("id", "")), true, false) as Control
 	if prev == null:
 		return
 	prev.pivot_offset = prev.size / 2.0

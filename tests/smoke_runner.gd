@@ -6,9 +6,11 @@ extends Node
 
 var main: Node
 var shots_dir := ""
+var _start_lang := ""
 
 
 func _ready() -> void:
+	_start_lang = L10n.current()
 	main = get_parent()
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--shots="):
@@ -97,6 +99,27 @@ func _run() -> void:
 	if not Store.no_ads() or main.current.find_child("Buy_noads", true, false) != null:
 		return _fail("debug purchase did not remove ads")
 	Store.debug_reset()
+	await _frames()
+	# Options: text size and language switch rebuild the screen.
+	main.go("options")
+	await _frames()
+	main.current.set_text_size(1)
+	await _frames()
+	if Settings.text_size != 1 or main.current_name != "options":
+		return _fail("text size option did not apply")
+	await _shot("1d_options")
+	main.current.set_language("en")
+	await _frames()
+	if L10n.current() != "en" or main.current.find_child("BackButton", true, false).text != "Back":
+		return _fail("language option did not switch to English")
+	main.current.set_language("")
+	L10n.set_lang(_start_lang)
+	UiKit.reset_fonts()
+	main.theme = UiKit.make_theme()
+	Store.reload_index()
+	main.current.set_text_size(0)
+	await _frames()
+	main.go("cases")
 	await _frames()
 	main.current.open_case("case01")
 	await _frames()

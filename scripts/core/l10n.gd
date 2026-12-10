@@ -32,6 +32,12 @@ static func pick(os_locale: String) -> String:
 ## Chooses the language once at startup (autoload Loc calls this).
 static func setup() -> void:
 	var chosen := pick(OS.get_locale())
+	# A language picked in オプション wins over the OS (read before autoloads).
+	var cfg := ConfigFile.new()
+	if cfg.load("user://settings.cfg") == OK:
+		var saved := str(cfg.get_value("general", "language", ""))
+		if saved in SUPPORTED:
+			chosen = saved
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--lang="):
 			chosen = a.trim_prefix("--lang=")
@@ -66,12 +72,19 @@ static func t(key: String, fallback: String) -> String:
 const TAIL_KEEP := 6
 
 
+## Characters that must not start a line (kinsoku): the long-vowel mark, small
+## kana and closing punctuation. ICU's default rules allow a break before
+## ー and small kana (「ショルダ/ーバッグ」), so they get glued to the character before.
+const NO_LINE_START := "ー々ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ、。，．・：；？！）」』】〕〉》”"
+
+
 static func keep_tail(s: String) -> String:
 	if not (current() in ["ja", "zh_CN", "zh_TW"]):
 		return s
+	s = s.replace("\u2060", "")  # idempotent: start from the plain text
 	var out := PackedStringArray()
 	for para in s.split("\n"):
-		if para.length() < TAIL_KEEP * 2 or para.right(TAIL_KEEP).contains(" ") or para.contains("\u2060"):
+		if para.length() < TAIL_KEEP * 2 or para.right(TAIL_KEEP).contains(" "):
 			out.append(para)
 			continue
 		var head := para.left(para.length() - TAIL_KEEP)
@@ -82,7 +95,24 @@ static func keep_tail(s: String) -> String:
 			if i < tail.length() - 1:
 				glued += "\u2060"
 		out.append(head + glued)
-	return "\n".join(out)
+	return _glue_no_start("\n".join(out))
+
+
+static func _glue_no_start(s: String) -> String:
+	var out := ""
+	for i in s.length():
+		var ch := s[i]
+		if i > 0 and not (s[i - 1] in [" ", "\n", "\u2060"]):
+			# Kinsoku characters, and katakana words (「ショルダーバッグ」) kept whole.
+			if NO_LINE_START.contains(ch) or (_is_katakana(ch) and _is_katakana(s[i - 1])):
+				out += "\u2060"
+		out += ch
+	return out
+
+
+static func _is_katakana(ch: String) -> bool:
+	var c := ch.unicode_at(0)
+	return c >= 0x30A1 and c <= 0x30FC and c != 0x30FB  # not the middle dot ・
 
 
 ## Korean wraps between words, not between syllables: put a WORD JOINER

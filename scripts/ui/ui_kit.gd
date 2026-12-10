@@ -148,10 +148,32 @@ static func box(color: Color, radius: int = 10, pad: int = 12) -> StyleBoxFlat:
 	return sb
 
 
+## オプション > 文字の大きさ: body text (sizes up to 30) grows; headings stay.
+const TEXT_SCALES := [1.0, 1.15, 1.3]
+
+
+static func text_px(size: int) -> int:
+	if size > 30:
+		return size
+	# Looked up at run time: unit tests (--script) compile UiKit without autoloads.
+	var tree := Engine.get_main_loop() as SceneTree
+	var settings: Node = tree.root.get_node_or_null("Settings") if tree else null
+	if settings == null:
+		return size
+	return roundi(size * float(TEXT_SCALES[clampi(int(settings.get("text_size")), 0, 2)]))
+
+
+## Drop cached fonts after a language change (they pick per-language files).
+static func reset_fonts() -> void:
+	_ui_font = null
+	_mono_font = null
+	_story_font = null
+
+
 static func label(text: String, size: int = 26, color: Color = TEXT, wrap: bool = true) -> Label:
 	var l := Label.new()
 	l.text = L10n.keep_tail(text) if wrap else text
-	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_font_size_override("font_size", text_px(size))
 	l.add_theme_color_override("font_color", color)
 	if wrap:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
