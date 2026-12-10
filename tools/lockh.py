@@ -26,21 +26,34 @@ for f in frames:
 C=np.float32([[0,0],[W,0],[W,H],[0,H]]).reshape(-1,1,2)
 P=np.array([cv2.perspectiveTransform(C,h/h[2,2]).reshape(-1) for h in Hs])
 k=7; pad=np.pad(P,((k//2,k//2),(0,0)),mode='edge'); S=np.array([pad[i:i+k].mean(0) for i in range(len(P))])
-print(f"inliers min={min(inl)} median={int(np.median(inl))}")
+disp=np.abs(S-C.reshape(-1)).reshape(len(S),4,2); 
+print(f"inliers min={min(inl)} median={int(np.median(inl))} corner_disp max={disp.max():.0f}px med={np.median(disp.max(axis=(1,2))):.0f}px")
 vc=['-c:v','libtheora','-q:v','7','-c:a','libvorbis','-q:a','3'] if dst.endswith('.ogv') else ['-c:v','libx264','-crf','16','-pix_fmt','yuv420p','-c:a','aac']
 p=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r',str(fps),'-i','-','-i',src,'-map','0:v','-map','1:a?']+vc+[dst],stdin=subprocess.PIPE)
-ones=np.full((H,W),255,np.uint8); kff=KF.astype(np.float32)
+fills=[]; ones=np.full((H,W),255,np.uint8); kff=KF.astype(np.float32)
+# warp every frame first, so uncovered borders can be filled from the nearest frame (in time) that saw them
+WF=[]; WM=[]
 for f,s in zip(frames,S):
     Hm=cv2.getPerspectiveTransform(C.reshape(-1,2),s.reshape(-1,2).astype(np.float32))
-    w=cv2.warpPerspective(f,Hm,(W,H)).astype(np.float32)
-    m=cv2.warpPerspective(ones,Hm,(W,H),flags=cv2.INTER_NEAREST)
-    mb=m>0
-    base=kff.copy()
-    if mb.sum()>1000:
-        for c in range(3):
-            a=w[...,c][mb]; b=kff[...,c][mb]
-            base[...,c]=(kff[...,c]-b.mean())/(b.std()+1e-3)*a.std()+a.mean()
-    mm=cv2.GaussianBlur(cv2.erode(m,np.ones((9,9),np.uint8)),(21,21),0).astype(np.float32)[...,None]/255
-    out=w*mm+np.clip(base,0,255)*(1-mm)
+    WF.append(cv2.warpPerspective(f,Hm,(W,H))); WM.append(cv2.erode(cv2.warpPerspective(ones,Hm,(W,H),flags=cv2.INTER_NEAREST),np.ones((9,9),np.uint8)))
+n=len(WF)
+for i in range(n):
+    w=WF[i].astype(np.float32); m=WM[i]; fills.append(1-(m>0).mean())
+    base=w.copy(); have=(m>0)
+    for d in range(1,n):
+        if have.all(): break
+        for j in (i-d,i+d):
+            if 0<=j<n:
+                add=(WM[j]>0)&~have
+                if add.any(): base[add]=WF[j][add]; have|=add
+    if not have.all():
+        mb=m>0; kb=kff.copy()
+        if mb.sum()>1000:
+            for c in range(3):
+                a=w[...,c][mb]; b=kff[...,c][mb]; kb[...,c]=(kff[...,c]-b.mean())/(b.std()+1e-3)*a.std()+a.mean()
+        base[~have]=np.clip(kb,0,255)[~have]
+    mm=cv2.GaussianBlur(m,(21,21),0).astype(np.float32)[...,None]/255
+    out=w*mm+base*(1-mm)
     p.stdin.write(out.astype(np.uint8).tobytes())
 p.stdin.close(); p.wait()
+print(f"fill max={max(fills):.2f}")
