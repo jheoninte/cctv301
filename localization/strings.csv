@@ -497,3 +497,76 @@ index.case10.teaser,雪の夜、102号室の住人が帰ってこなかった。
 ui.opt_share_app,友達に共有,친구에게 공유,Share with Friends,分享给朋友,分享給朋友
 ui.share_app_text,防犯カメラの映像だけを手がかりに、真相を見つけ出す推理ゲーム。一緒に謎を解こう！,CCTV 영상만을 단서로 진실을 찾아내는 추리 게임. 같이 수수께끼를 풀어 보자!,A mystery game where security camera footage is your only clue. Come solve it with me!,只靠监控画面找出真相的推理游戏。一起来解谜吧！,只靠監視器畫面找出真相的推理遊戲。一起來解謎吧！
 ui.share_app_copied,紹介文とリンクをコピーしました。,소개 문구와 링크를 복사했습니다.,Copied the link and a short intro.,已复制介绍和链接。,已複製介紹和連結。
+case.case05.title,真夜中の足音,한밤의 발소리,Footsteps at Midnight,午夜的脚步声,午夜的腳步聲
+case.case05.briefing.0,管理会社からの依頼です。,관리사무소의 의뢰입니다.,The building's management company has a request.,这是来自物业管理公司的委托。,這是管委會的委託。
+case.case05.briefing.1,昨夜1時5分ごろから30分以上、ドン、ドンという音が響いたと、203号室の住人から苦情がありました。,"어젯밤 1시 5분쯤부터 30분 넘게 쿵, 쿵 하는 소리가 울렸다고 203호 입주민이 민원을 넣었습니다.",The resident of Room 203 complained that a thudding noise went on for over 30 minutes from about 1:05 last night.,203室的住户投诉，昨晚1点5分左右起，砰、砰的声音响了30多分钟。,203號房的住戶投訴，昨晚1點5分左右起，咚、咚的聲音響了30多分鐘。
+case.case05.briefing.2,隣の204号室の男性が疑われていますが、本人は「その時間はまだ外にいた」と話しています。,"옆집 204호 남성이 의심받고 있지만, 본인은 ""그 시간엔 아직 밖에 있었다""고 말합니다.","Suspicion has fallen on the man next door in Room 204, but he says he was still out at that time.",隔壁204室的男子受到怀疑，但他本人说「那个时间我还在外面」。,隔壁204號房的男子受到懷疑，但他本人說「那個時間我還在外面」。
+case.case05.briefing.3,ところが2階外廊下のカメラには、01:03に204号室へ帰る姿が映っています。音の正体を確かめてください。,그런데 2층 복도 카메라에는 01:03에 204호로 들어가는 모습이 찍혀 있습니다. 소리의 정체를 확인해 주세요.,Yet the 2nd-floor corridor camera shows him going into Room 204 at 01:03. Find out what the noise really was.,然而2楼外走廊的摄像头拍到他在01:03回到204室。请查明声音的真相。,然而2F外走廊的監視器拍到他在01:03回到204號房。請查明聲音的真相。
+case.case05.camera.C1.name,1F エントランス,1층 현관 로비,1F Entrance,1楼 入口大厅,1F 入口大廳
+case.case05.camera.C7.name,2F 外廊下,2층 복도,2F Corridor,2楼 外走廊,2F 外走廊
+case.case05.camera.C2.name,3F 外廊下,3층 복도,3F Corridor,3楼 外走廊,3F 外走廊
+case.case05.clip.01.desc,配達員二人が、走る人の絵が描かれた大きな箱をエントランスに運び込む。,택배기사 둘이 달리는 사람 그림이 그려진 큰 상자를 현관으로 들여온다.,Two delivery workers carry a big box with a picture of a running person into the entrance.,两名快递员把一个印着跑步人图案的大箱子搬进入口大厅。,兩名宅配員把一個印著跑步人圖案的大箱子搬進入口大廳。
+case.case05.clip.02.desc,コートの男性が204号室から出て鍵をかけ、エレベーターの方へ歩いていく。,코트 차림의 남성이 204호에서 나와 문을 잠그고 엘리베이터 쪽으로 걸어간다.,"A man in a coat leaves Room 204, locks the door and walks toward the elevator.",穿大衣的男子从204室出来，锁上门，朝电梯走去。,穿大衣的男子從204號房出來，鎖上門，朝電梯走去。
+case.case05.clip.03.desc,大きな箱が304号室に運び込まれ、若い男性が伝票にサインする。,"큰 상자가 304호로 들어가고, 젊은 남성이 송장에 서명한다.",The big box goes into Room 304 and a young man signs for it.,大箱子被搬进304室，一名年轻男子在单据上签字。,大箱子被搬進304號房，一名年輕男子在單據上簽名。
+case.case05.clip.04.desc,紺色のジャンパーの男性が、タバコの箱を手にエレベーターから降り、外へ出ていく。,남색 점퍼 차림의 남성이 담뱃갑을 들고 엘리베이터에서 내려 밖으로 나간다.,A man in a navy jacket steps out of the elevator holding a pack of cigarettes and goes outside.,穿藏青色夹克的男子拿着烟盒走出电梯，到外面去了。,穿深藍色夾克的男子拿著菸盒走出電梯，到外面去了。
+case.case05.clip.05.desc,203号室のドアが開き、女性が天井を見上げて顔をしかめる。隣の204号室の窓は暗い。,"203호 문이 열리고, 여성이 천장을 올려다보며 얼굴을 찡그린다. 옆 204호 창문은 어둡다.",Room 203's door opens and a woman frowns up at the ceiling. The window of Room 204 next door is dark.,203室的门打开，女子抬头望着天花板皱起眉头。隔壁204室的窗户是暗的。,203號房的門打開，女子抬頭望著天花板皺起眉頭。隔壁204號房的窗戶是暗的。
+case.case05.clip.06.desc,304号室のドアの横に、走る人の絵の大きな段ボールがたたんで立てかけてある。,304호 문 옆에 달리는 사람 그림의 큰 골판지가 접힌 채 세워져 있다.,A big flattened cardboard box with a running-person picture leans beside Room 304's door.,304室门旁立着一个折好的大纸箱，上面印着跑步人图案。,304號房門旁立著一個折好的大紙箱，上面印著跑步人圖案。
+case.case05.clip.07.desc,コートの男性が外から鍵でオートロックを開けて入り、エレベーターへ向かう。,코트 차림의 남성이 밖에서 열쇠로 오토록을 열고 들어와 엘리베이터로 향한다.,A man in a coat unlocks the auto-lock door from outside with a key and heads for the elevator.,穿大衣的男子从外面用钥匙打开自动门锁进来，走向电梯。,穿大衣的男子從外面用鑰匙打開自動門鎖進來，走向電梯。
+case.case05.clip.08.desc,コートの男性がエレベーターの方から歩いてきて、204号室に入る。,코트 차림의 남성이 엘리베이터 쪽에서 걸어와 204호로 들어간다.,A man in a coat walks over from the elevator and goes into Room 204.,穿大衣的男子从电梯方向走来，进了204室。,穿大衣的男子從電梯方向走來，進了204號房。
+case.case05.clip.09.desc,304号室から、首にタオルをかけた運動着の若い男性が出てくる。汗をぬぐい、深呼吸して部屋に戻る。,304호에서 목에 수건을 건 운동복 차림의 젊은 남성이 나온다. 땀을 닦고 심호흡한 뒤 방으로 돌아간다.,"A young man in workout clothes with a towel round his neck steps out of Room 304, wipes his sweat, takes a deep breath and goes back in.",一名脖子上挂着毛巾、穿运动服的年轻男子从304室出来，擦了擦汗，深呼吸后回到房间。,一名脖子上掛著毛巾、穿運動服的年輕男子從304號房出來，擦了擦汗，深呼吸後回到房間。
+case.case05.clip.10.desc,無人のエントランス。,아무도 없는 현관 로비.,An empty entrance lobby.,空无一人的入口大厅。,空無一人的入口大廳。
+case.case05.clip.11.desc,無人の外廊下。,아무도 없는 복도.,An empty corridor.,空无一人的外走廊。,空無一人的外走廊。
+case.case05.clip.12.desc,無人の外廊下。,아무도 없는 복도.,An empty corridor.,空无一人的外走廊。,空無一人的外走廊。
+case.case05.clue.enters_0109.title,01:09の帰宅,01:09의 귀가,Home at 01:09,01:09回家,01:09回家
+case.case05.clue.enters_0109.text,01:09、コートの男性が外から鍵でオートロックを開けて入り、エレベーターへ向かう。,"01:09, 코트 차림의 남성이 밖에서 열쇠로 오토록을 열고 들어와 엘리베이터로 향한다.",01:09. A man in a coat unlocks the auto-lock door from outside with a key and heads for the elevator.,01:09，穿大衣的男子从外面用钥匙打开自动门锁进来，走向电梯。,01:09，穿大衣的男子從外面用鑰匙打開自動門鎖進來，走向電梯。
+case.case05.clue.arrives_2f.title,204号室へ,204호로,Into Room 204,走进204室,走進204號房
+case.case05.clue.arrives_2f.text,01:03、コートの男性がエレベーターの方から歩いてきて、204号室に入る。,"01:03, 코트 차림의 남성이 엘리베이터 쪽에서 걸어와 204호로 들어간다.",01:03. A man in a coat walks over from the elevator and goes into Room 204.,01:03，穿大衣的男子从电梯方向走来，进了204室。,01:03，穿大衣的男子從電梯方向走來，進了204號房。
+case.case05.clue.leaves_204.title,出かける男性,외출하는 남성,Heading Out,出门的男子,出門的男子
+case.case05.clue.leaves_204.text,18:53、コートの男性が204号室から出て鍵をかけ、エレベーターの方へ歩いていく。,"18:53, 코트 차림의 남성이 204호에서 나와 문을 잠그고 엘리베이터 쪽으로 걸어간다.","18:53. A man in a coat leaves Room 204, locks the door and walks toward the elevator.",18:53，穿大衣的男子从204室出来，锁上门，朝电梯走去。,18:53，穿大衣的男子從204號房出來，鎖上門，朝電梯走去。
+case.case05.clue.looks_up.title,見上げる住人,올려다보는 입주민,Looking Up,抬头的住户,抬頭的住戶
+case.case05.clue.looks_up.text,00:58、203号室の女性がドアを開け、天井を見上げて顔をしかめる。隣の204号室の窓は暗い。,"00:58, 203호 여성이 문을 열고 천장을 올려다보며 얼굴을 찡그린다. 옆 204호 창문은 어둡다.",00:58. The woman in Room 203 opens her door and frowns up at the ceiling. The window of Room 204 next door is dark.,00:58，203室的女子打开门，抬头望着天花板皱起眉头。隔壁204室的窗户是暗的。,00:58，203號房的女子打開門，抬頭望著天花板皺起眉頭。隔壁204號房的窗戶是暗的。
+case.case05.clue.big_box.title,大きな荷物,커다란 짐,A Big Delivery,大件包裹,大件包裹
+case.case05.clue.big_box.text,19:00、配達員二人が、走る人の絵が描かれた大きな箱をエントランスに運び込む。,"19:00, 택배기사 둘이 달리는 사람 그림이 그려진 큰 상자를 현관으로 들여온다.",19:00. Two delivery workers carry a big box with a picture of a running person into the entrance.,19:00，两名快递员把一个印着跑步人图案的大箱子搬进入口大厅。,19:00，兩名宅配員把一個印著跑步人圖案的大箱子搬進入口大廳。
+case.case05.clue.box_304.title,304号室の荷物,304호의 짐,Delivery to 304,304室的包裹,304號房的包裹
+case.case05.clue.box_304.text,19:00、大きな箱が304号室に運び込まれる。受け取った若い男性が伝票にサインする。,"19:00, 큰 상자가 304호로 들어간다. 받은 젊은 남성이 송장에 서명한다.",19:00. The big box goes into Room 304. The young man who receives it signs the slip.,19:00，大箱子被搬进304室。收货的年轻男子在单据上签字。,19:00，大箱子被搬進304號房。收貨的年輕男子在單據上簽名。
+case.case05.clue.flat_box.title,たたまれた段ボール,접힌 골판지,Flattened Box,折好的纸箱,折好的紙箱
+case.case05.clue.flat_box.text,01:05、304号室のドアの横に、走る人の絵の段ボールがたたんで立てかけてある。,"01:05, 304호 문 옆에 달리는 사람 그림의 골판지가 접힌 채 세워져 있다.",01:05. A flattened cardboard box with a running-person picture leans beside Room 304's door.,01:05，304室门旁立着一个折好的纸箱，上面印着跑步人图案。,01:05，304號房門旁立著一個折好的紙箱，上面印著跑步人圖案。
+case.case05.clue.sweaty.title,汗だくの住人,땀범벅인 입주민,Drenched in Sweat,满身大汗的住户,滿身大汗的住戶
+case.case05.clue.sweaty.text,01:09、304号室から運動着の若い男性が出てくる。首にタオル。汗をぬぐい、深呼吸して部屋に戻る。,"01:09, 304호에서 운동복 차림의 젊은 남성이 나온다. 목에 수건. 땀을 닦고 심호흡한 뒤 방으로 돌아간다.","01:09. A young man in workout clothes steps out of Room 304, a towel round his neck. He wipes his sweat, takes a deep breath and goes back in.",01:09，一名穿运动服的年轻男子从304室出来，脖子上挂着毛巾。他擦了擦汗，深呼吸后回到房间。,01:09，一名穿運動服的年輕男子從304號房出來，脖子上掛著毛巾。他擦了擦汗，深呼吸後回到房間。
+case.case05.clue.smoker_out.title,深夜の外出,한밤의 외출,Out in the Night,深夜外出,深夜外出
+case.case05.clue.smoker_out.text,01:05、紺色のジャンパーの男性が、タバコの箱を手にエレベーターから降り、外へ出ていく。,"01:05, 남색 점퍼 차림의 남성이 담뱃갑을 들고 엘리베이터에서 내려 밖으로 나간다.",01:05. A man in a navy jacket steps out of the elevator holding a pack of cigarettes and goes outside.,01:05，穿藏青色夹克的男子拿着烟盒走出电梯，到外面去了。,01:05，穿深藍色夾克的男子拿著菸盒走出電梯，到外面去了。
+case.case05.clue.time_skip.title,飛んだ時刻,건너뛴 시각,The Skipped Minutes,跳过的时间,跳過的時間
+case.case05.clue.time_skip.text,02:13:59のあと、エントランスの画面の時刻が02:18:00に飛ぶ。,"02:13:59 다음, 현관 화면의 시각이 02:18:00으로 건너뛴다.","After 02:13:59, the entrance camera's clock jumps to 02:18:00.",02:13:59之后，入口画面的时间跳到了02:18:00。,02:13:59之後，入口畫面的時間跳到了02:18:00。
+case.case05.question.clock.prompt,2F外廊下カメラ(CAM-07)の時刻は？,2층 복도 카메라(CAM-07)의 시각은?,What about the clock on the 2F camera (CAM-07)?,2楼外走廊摄像头(CAM-07)的时间是？,2F外走廊監視器(CAM-07)的時間是？
+case.case05.question.clock.option.exact,正確,정확하다,It's accurate,准确,準確
+case.case05.question.clock.option.slow,実際より遅れている,실제보다 늦다,It runs behind real time,比实际时间慢,比實際時間慢
+case.case05.question.clock.option.fast,実際より進んでいる,실제보다 빠르다,It runs ahead of real time,比实际时间快,比實際時間快
+case.case05.question.clock.miss,同じ男性がエントランスを通った時刻と、2階の廊下に現れた時刻を並べてみよう。,같은 남성이 현관을 지난 시각과 2층 복도에 나타난 시각을 나란히 놓아 보자.,Put the time the same man passed the entrance next to the time he appeared in the 2F corridor.,把同一名男子经过入口的时间，和他出现在2楼走廊的时间放在一起比较。,把同一名男子經過入口的時間，和他出現在2F走廊的時間放在一起比較。
+case.case05.question.home.prompt,音が始まった01:05、204号室の男性はどこにいた？,"소리가 시작된 01:05, 204호 남성은 어디에 있었나?","When the noise began at 01:05, where was the man from Room 204?",声音开始的01:05，204室的男子在哪里？,聲音開始的01:05，204號房的男子在哪裡？
+case.case05.question.home.option.in_room,204号室の中,204호 안,Inside Room 204,204室里,204號房裡
+case.case05.question.home.option.outside,まだ建物の外,아직 건물 밖,Still outside the building,还在大楼外,還在大樓外
+case.case05.question.home.option.elevator,エレベーターの中,엘리베이터 안,In the elevator,电梯里,電梯裡
+case.case05.question.home.miss,男性がオートロックを開けて入ってきたのは何時だったか。エントランスの映像を見直そう。,남성이 오토록을 열고 들어온 건 몇 시였나. 현관 영상을 다시 보자.,What time did he open the auto-lock and come in? Check the entrance footage again.,男子打开自动门锁进来是几点？再看一遍入口的录像。,男子打開自動門鎖進來是幾點？再看一遍入口的影像。
+case.case05.question.cause.prompt,ドン、ドンという音の正体は？,"쿵, 쿵 하는 소리의 정체는?",What was the thudding noise?,砰、砰的声音是什么？,咚、咚的聲音是什麼？
+case.case05.question.cause.option.r204,204号室の男性の足音,204호 남성의 발소리,Footsteps of the man in 204,204室男子的脚步声,204號房男子的腳步聲
+case.case05.question.cause.option.treadmill,304号室のランニングマシン,304호의 러닝머신,A treadmill in Room 304,304室的跑步机,304號房的跑步機
+case.case05.question.cause.option.r205,205号室の男性,205호 남성,The man in Room 205,205室的男子,205號房的男子
+case.case05.question.cause.miss,前の晩、304号室に何が届いたか。そして深夜の304号室の様子を見直そう。,전날 밤 304호에 무엇이 배달됐나. 그리고 한밤의 304호 모습을 다시 보자.,What was delivered to Room 304 that evening? And look again at Room 304 late at night.,前一晚304室收到了什么？再看看深夜304室的情况。,前一晚304號房收到了什麼？再看看深夜304號房的情況。
+case.case05.recon.0,前の晩。304号室宛てに、ランニングマシンが届く。,전날 밤. 304호 앞으로 러닝머신이 배달된다.,The evening before. A treadmill is delivered to Room 304.,前一晚。一台跑步机送到了304室。,前一晚。一台跑步機送到了304號房。
+case.case05.recon.1,204号室の男性は、夜の街へ出かけていった。,204호 남성은 밤거리로 나갔다.,The man in Room 204 heads out into the night.,204室的男子出门去了夜晚的街头。,204號房的男子出門去了夜晚的街頭。
+case.case05.recon.2,01:05。音が響き始める。真上の304号室で、若者が走り始めていた。,01:05. 소리가 울리기 시작한다. 바로 위 304호에서 젊은이가 달리기 시작한 것이다.,"01:05. The noise begins. Directly above, in Room 304, the young man has started running.",01:05。声音开始响起。正上方的304室里，年轻人开始跑步了。,01:05。聲音開始響起。正上方的304號房裡，年輕人開始跑步了。
+case.case05.recon.3,01:09。204号室の男性が、ようやく建物に入る。,01:09. 204호 남성이 이제야 건물에 들어온다.,01:09. The man from Room 204 finally enters the building.,01:09。204室的男子这才走进大楼。,01:09。204號房的男子這才走進大樓。
+case.case05.recon.4,2階のカメラは01:03と記録した。だがその時計は、7分遅れていた。,2층 카메라는 01:03이라고 기록했다. 하지만 그 시계는 7분 늦었다.,The 2F camera logged 01:03. But its clock was seven minutes behind.,2楼摄像头记录的是01:03。但它的时钟慢了7分钟。,2F監視器記錄的是01:03。但它的時鐘慢了7分鐘。
+case.case05.recon.5,304号室の若者は、汗をぬぐってまた部屋に戻る。音は、それから30分続いた。,304호 젊은이는 땀을 닦고 다시 방으로 돌아간다. 소리는 그 뒤로 30분 이어졌다.,The young man in 304 wipes his sweat and goes back inside. The noise went on for another 30 minutes.,304室的年轻人擦了擦汗，又回到房间。声音又持续了30分钟。,304號房的年輕人擦了擦汗，又回到房間。聲音又持續了30分鐘。
+case.case05.epilogue.0,翌日、304号室の若者は菓子折りを持って、203号室と204号室を回った。,"다음 날, 304호 젊은이는 과자 선물을 들고 203호와 204호를 찾아갔다.","The next day, the young man from 304 called on Rooms 203 and 204 with a box of sweets.",第二天，304室的年轻人带着点心礼盒，去203室和204室赔礼。,第二天，304號房的年輕人帶著點心禮盒，去203號房和204號房賠禮。
+case.case05.epilogue.1,ランニングマシンの下には厚い防振マットが敷かれ、走るのは夜10時までと決めたという。,"러닝머신 밑에는 두꺼운 방진 매트가 깔렸고, 달리는 건 밤 10시까지로 정했다고 한다.","A thick anti-vibration mat went under the treadmill, and he promised to run only until 10 p.m.",跑步机下铺上了厚厚的防震垫，他还决定只在晚上10点前跑步。,跑步機下鋪上了厚厚的防震墊，他還決定只在晚上10點前跑步。
+case.case05.epilogue.2,2階のカメラの時計は、管理人の手で合わせ直された。,2층 카메라의 시계는 관리인이 다시 맞췄다.,The caretaker set the 2F camera's clock right.,2楼摄像头的时钟由管理员重新校准了。,2F監視器的時鐘由管理員重新校準了。
+case.case05.epilogue.3,その夜の記録に、もう一つ時刻の飛んだ箇所があることを、気にする者はまだいなかった。,"그날 밤 기록에 시각이 건너뛴 곳이 하나 더 있다는 걸, 아직 아무도 신경 쓰지 않았다.",No one yet cared that the night's footage had one more place where the clock skipped ahead.,那晚的录像里还有一处时间跳过的地方，但还没有人在意。,那晚的影像裡還有一處時間跳過的地方，但還沒有人在意。
+case.case05.verdict.correct.title,真相解明,진상 규명,Truth Uncovered,真相大白,真相大白
+case.case05.verdict.correct.text,調べると、2階外廊下のカメラの時計は7分遅れていた。204号室の男性が建物に入ったのは01:09、音が始まった後だ。音の正体は、204号室の真上、304号室に前の晩届いたランニングマシンだった。,"확인해 보니 2층 복도 카메라의 시계는 7분 늦었다. 204호 남성이 건물에 들어온 건 01:09, 소리가 시작된 뒤다. 소리의 정체는 204호 바로 위, 304호에 전날 밤 배달된 러닝머신이었다.","On checking, the 2F corridor camera's clock was seven minutes slow. The man from 204 entered the building at 01:09, after the noise began. The noise came from Room 304, right above 204: a treadmill delivered the evening before.",经过核查，2楼外走廊摄像头的时钟慢了7分钟。204室的男子进入大楼是在01:09，声音开始之后。声音的真相，是204室正上方的304室前一晚送到的跑步机。,經過查證，2F外走廊監視器的時鐘慢了7分鐘。204號房的男子進入大樓是在01:09，聲音開始之後。聲音的真相，是204號房正上方的304號房前一晚送到的跑步機。
+case.case05.verdict.partial.title,一部正解,일부 정답,Not Quite,部分正确,部分正確
+case.case05.verdict.partial.text,いくつかは突き止めた。だが、まだ食い違っているところがある。,몇 가지는 밝혀냈다. 하지만 아직 어긋나는 곳이 있다.,You've worked some of it out. But something still doesn't fit.,你查明了一部分。但仍有对不上的地方。,你查明了一部分。但仍有對不上的地方。
+case.case05.verdict.partial_evidence.title,証拠不足,증거 부족,Weak Evidence,证据不足,證據不足
+case.case05.verdict.partial_evidence.text,結論は合っている。だが、選んだ証拠ではそれを裏付けられない。,결론은 맞았다. 하지만 선택한 증거로는 이를 뒷받침할 수 없다.,"Your conclusion is right, but the evidence you selected doesn't back it up.",结论是正确的，但所选证据不足以支撑这一结论。,結論是正確的，但所選證據不足以支撐這一結論。
+case.case05.verdict.wrong.title,結論に誤り,결론 오류,Wrong Conclusion,结论有误,結論有誤
+case.case05.verdict.wrong.text,画面に映る時刻を、そのまま信じていいのだろうか。同じ人物を、別のカメラでも確かめよう。,화면에 찍힌 시각을 그대로 믿어도 될까. 같은 인물을 다른 카메라로도 확인해 보자.,Can you trust the time on the screen as it is? Check the same person on another camera.,画面上的时间，真的可以照单全收吗？用另一台摄像头再确认一下同一个人。,畫面上的時間，真的可以照單全收嗎？用另一台監視器再確認一下同一個人。

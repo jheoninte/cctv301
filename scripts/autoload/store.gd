@@ -121,7 +121,11 @@ func next_open_case() -> Dictionary:
 
 
 ## A case can be played when its file exists and the case before it is solved.
+## A case marked "wip" in index.json (footage not finished) stays 準備中 in release
+## builds; run with `-- --wip` to play it during development.
 func case_installed(entry: Dictionary) -> bool:
+	if entry.get("wip", false) and not OS.get_cmdline_user_args().has("--wip"):
+		return false
 	return FileAccess.file_exists(str(entry.get("path", "")))
 
 

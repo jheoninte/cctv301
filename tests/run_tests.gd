@@ -97,7 +97,9 @@ func _test_verdicts() -> void:
 	check(r.result == "partial_evidence", "one clue where two are asked -> partial_evidence (got %s)" % r.result)
 	check(Verdict.picks("small_bag") == ["small_bag"], "an old save with one clue still loads")
 	# Every case: answers exist, each question accepts 2+ clues that are real, reconstruction clips exist.
-	for n in range(1, 5):
+	for n in range(1, 11):
+		if not FileAccess.file_exists("res://data/cases/case%02d/case.json" % n):
+			continue
 		var cc := CaseData.load_from_file("res://data/cases/case%02d/case.json" % n)
 		var sol: Dictionary = cc.raw["solution"]
 		for q in cc.raw["report"]["questions"]:
@@ -122,6 +124,24 @@ func _test_timestamp() -> void:
 	u = ClipPlayer._compute_base_unix("2026/12/06", "22:10")
 	dt = Time.get_datetime_dict_from_unix_time(u)
 	check(dt.day == 6 and dt.hour == 22, "evening slot is case date")
+	u = ClipPlayer._compute_base_unix("2027/01/02", "01:10:05")
+	dt = Time.get_datetime_dict_from_unix_time(u)
+	check(dt.day == 3 and dt.hour == 1 and dt.minute == 10 and dt.second == 5, "HH:MM:SS start")
+	# Camera clock offset, per-clip start and a clock jump.
+	var p := ClipPlayer.new()
+	p.set_clip({"id": "x", "duration": 8.0, "start": "01:10:05"}, {"clock_offset": -420},
+		"01:09", "2027/01/02", "", "", false)
+	dt = Time.get_datetime_dict_from_unix_time(p.clock_unix())
+	check(dt.hour == 1 and dt.minute == 3 and dt.second == 5, "slow camera clock shows 01:03:05 (got %02d:%02d:%02d)" % [dt.hour, dt.minute, dt.second])
+	p.set_clip({"id": "y", "duration": 8.0, "start": "02:13:53", "time_jump": {"at": 6.5, "to": "02:18:00"}}, {},
+		"02:12", "2027/01/02", "", "", false)
+	p.seek(6.2)
+	dt = Time.get_datetime_dict_from_unix_time(p.clock_unix())
+	check(dt.minute == 13 and dt.second == 59, "clock before the jump reads 02:13:59")
+	p.seek(7.6)
+	dt = Time.get_datetime_dict_from_unix_time(p.clock_unix())
+	check(dt.minute == 18 and dt.second == 1, "clock after the jump reads 02:18:01")
+	p.free()
 
 
 func _test_case_index() -> void:
