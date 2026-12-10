@@ -46,17 +46,18 @@ func _ready() -> void:
 	if not record:
 		v.add_child(UiKit.label(UiText.t("attempts") % GameState.attempts, 24, UiKit.TEXT_DIM))
 	v.add_child(UiKit.story_label(str(r.get("title", "")), 56, UiKit.ACCENT if solved else UiKit.HINT))
-	var panel := PanelContainer.new()
-	panel.add_child(UiKit.story_label(str(r.get("text", "")), 28))
-	v.add_child(panel)
-	if not solved and not GameState.hint_clips.is_empty():
-		v.add_child(UiKit.label(UiText.t("hint_label"), 26, UiKit.HINT))
-		for clip_id in r.get("hint_clips", []):
-			var clip := GameState.case_data.clip_by_id(str(clip_id))
-			var cam := GameState.case_data.camera(str(clip.get("camera", "")))
-			var line := "★ %s %s  %s" % [cam.get("label", ""), cam.get("name", ""),
-				GameState.case_data.slot_time(int(clip.get("slot", -1)))]
-			v.add_child(UiKit.label(line, 26, UiKit.HINT))
+	if str(r.get("result", "")).begins_with("partial"):
+		# Partly right: say a little more with each try (or all of it after a hint).
+		_partial = UiKit.vbox(18)
+		_partial.name = "PartialDetail"
+		v.add_child(_partial)
+		_build_partial()
+	else:
+		var panel := PanelContainer.new()
+		panel.add_child(UiKit.story_label(str(r.get("text", "")), 28))
+		v.add_child(panel)
+		if not solved:
+			_add_star_clips(v)
 	if solved:
 		_add_epilogue(v)
 		if Reconstruction.has_steps(GameState.case_data):
@@ -109,6 +110,89 @@ func _ready() -> void:
 
 	if solved and not record and not again:
 		_play_recap.call_deferred()
+
+
+var _partial: VBoxContainer
+
+
+func _build_partial() -> void:
+	for c in _partial.get_children():
+		_partial.remove_child(c)
+		c.queue_free()
+	var r := GameState.last_verdict
+	var stage := GameState.verdict_stage()
+	var evidence_only := str(r.get("result", "")) == "partial_evidence"
+	var off: Array = r.get("weak_questions" if evidence_only else "wrong_questions", [])
+	var panel := PanelContainer.new()
+	var box := UiKit.vbox(12)
+	panel.add_child(box)
+	var count_key := "partial_evidence_count" if evidence_only else "partial_count"
+	var count := UiKit.story_label(UiText.t(count_key) % [off.size(), int(r.get("question_count", 0))], 28)
+	count.name = "PartialCount"
+	box.add_child(count)
+	if stage >= 2:
+		# Which questions, and the first one's own advice.
+		for qid in off:
+			var line := UiKit.story_label("・" + Verdict.question_prompt(GameState.case_data, str(qid)), 24, UiKit.HINT)
+			line.name = "OffQuestion"
+			box.add_child(line)
+		box.add_child(UiKit.story_label(str(r.get("text", "")), 24, UiKit.TEXT_DIM))
+	else:
+		box.add_child(UiKit.story_label(UiText.t("partial_keep_looking"), 24, UiKit.TEXT_DIM))
+	_partial.add_child(panel)
+	if stage >= 3:
+		_add_star_clips(_partial)
+	else:
+		# A hint tells it all now: free with 広告なし＋ヒント無制限, else one rewarded ad.
+		var hint := UiKit.button(UiText.t("verdict_hint"), 80)
+		hint.name = "VerdictHint"
+		hint.add_theme_color_override("font_color", UiKit.HINT)
+		if Store.no_ads():
+			ConsoleStyle.set_icon(hint, "star", 30, UiKit.HINT)
+		else:
+			hint.icon = UiKit.ad_icon(30)
+		hint.add_theme_constant_override("h_separation", 12)
+		hint.pressed.connect(_on_verdict_hint)
+		_partial.add_child(hint)
+		_partial.add_child(UiKit.label(UiText.t("verdict_hint_note"), 20, UiKit.TEXT_DIM))
+
+
+func _on_verdict_hint() -> void:
+	if Store.no_ads():
+		reveal()
+		return
+	Analytics.log_event("hint_requested", {"case_id": GameState.case_id, "where": "verdict"})
+	Ads.show_rewarded(func(result: String):
+		if not is_inside_tree():
+			return
+		if result == "rewarded":
+			Analytics.log_event("hint_rewarded", {"case_id": GameState.case_id, "where": "verdict"})
+			reveal()
+		else:
+			Ads.preload_ad())
+
+
+## Show everything about this partly right report (also used by the smoke test).
+func reveal() -> void:
+	GameState.reveal_verdict()
+	Sfx.play("card")
+	Haptics.play("switch")
+	_build_partial()
+
+
+func _add_star_clips(v: VBoxContainer) -> void:
+	var clips: Array = GameState.last_verdict.get("hint_clips", [])
+	if clips.is_empty():
+		return
+	v.add_child(UiKit.label(UiText.t("hint_label"), 26, UiKit.HINT))
+	for clip_id in clips:
+		var clip := GameState.case_data.clip_by_id(str(clip_id))
+		var cam := GameState.case_data.camera(str(clip.get("camera", "")))
+		var line := "★ %s %s  %s" % [cam.get("label", ""), cam.get("name", ""),
+			GameState.case_data.slot_time(int(clip.get("slot", -1)))]
+		var l := UiKit.label(line, 26, UiKit.HINT)
+		l.name = "StarClip"
+		v.add_child(l)
 
 
 ## 「その後」: a few quiet lines on what happened next.

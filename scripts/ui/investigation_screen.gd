@@ -273,9 +273,20 @@ func _ready() -> void:
 		if all_found():
 			_celebrate_all_found.call_deferred())
 	_refresh_board()
-	select(str(c.cameras[0].get("id", "")), 0)
+	# Back from options / the report: the same camera, time slot and moment.
+	if GameState.view.get("case", "") == GameState.case_id and _camera_buttons.has(str(GameState.view.get("camera", ""))):
+		select(str(GameState.view["camera"]), int(GameState.view.get("slot", 0)))
+		player.seek(float(GameState.view.get("time", 0.0)))
+	else:
+		select(str(c.cameras[0].get("id", "")), 0)
 	if not Settings.tutorial_done and not "--smoke" in OS.get_cmdline_user_args():
 		start_guide.call_deferred()
+
+
+## Remember where in the clip we were, for when this screen comes back.
+func _exit_tree() -> void:
+	if GameState.view.get("case", "") == GameState.case_id and player:
+		GameState.view["time"] = player.get_time()
 
 
 func _case_number() -> String:
@@ -347,6 +358,7 @@ func select(camera_id: String, slot: int) -> void:
 	_seek.max_value = player.get_length()
 	_camera_buttons[camera_id].button_pressed = true
 	_refresh_slots()
+	GameState.view = {"case": GameState.case_id, "camera": camera_id, "slot": slot, "time": 0.0}
 	_markers.queue_redraw()
 	_refresh_play_button()
 

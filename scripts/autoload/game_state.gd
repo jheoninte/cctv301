@@ -21,6 +21,10 @@ var hint_clips: Array[String] = []
 var hinted_clues: Array[String] = []  # clues the hint button pointed at
 var wrong_marks := 0
 var attempts := 0
+## Reports judged partly right. The verdict tells more each time (see verdict_stage).
+var partial_reports := 0
+## The player used a hint on this verdict: show what was missed and where.
+var verdict_revealed := false
 var last_verdict: Dictionary = {}
 var report_answers: Dictionary = {}  # question id -> answer id (draft report)
 var report_evidence: Dictionary = {}  # question id -> clue id (draft report)
@@ -52,9 +56,12 @@ func start_case(path: String = DEFAULT_CASE) -> bool:
 	hinted_clues.clear()
 	wrong_marks = 0
 	attempts = 0
+	partial_reports = 0
+	verdict_revealed = false
 	last_verdict = {}
 	record_mode = false
 	verdict_seen = false
+	view = {}
 	report_answers.clear()
 	report_evidence.clear()
 	if not case_data.is_valid():
@@ -145,15 +152,42 @@ func submit_report(answers: Dictionary, evidence: Dictionary) -> Dictionary:
 	Analytics.log_event("report_submit", {"case_id": case_id,
 		"result": str(last_verdict.get("result", "")),
 		"correct": str(last_verdict.get("result", "")) == "correct", "attempt": attempts})
-	for clip_id in last_verdict.get("hint_clips", []):
-		if not hint_clips.has(str(clip_id)):
-			hint_clips.append(str(clip_id))
-	if str(last_verdict.get("result", "")) == "correct":
+	verdict_revealed = false
+	var result := str(last_verdict.get("result", ""))
+	if result.begins_with("partial"):
+		partial_reports += 1
+	# A wrong conclusion points at the footage at once; a partly right report
+	# keeps its ★ clips back until the third try or a hint (verdict_stage).
+	if result == "wrong" or (result.begins_with("partial") and verdict_stage() >= 3):
+		_star_verdict_clips()
+	if result == "correct":
 		clear_progress(case_id)  # solved: replaying starts fresh
 	else:
 		save_progress()
 	hints_changed.emit()
 	return last_verdict
+
+
+## How much a partly right verdict tells: 1 = only how many questions are off,
+## 2 = also which ones and what to rethink, 3 = also the ★ clips to rewatch.
+func verdict_stage() -> int:
+	if verdict_revealed:
+		return 3
+	return clampi(partial_reports, 1, 3)
+
+
+## A hint on the verdict screen: tell everything about this report now.
+func reveal_verdict() -> void:
+	verdict_revealed = true
+	_star_verdict_clips()
+	save_progress()
+	hints_changed.emit()
+
+
+func _star_verdict_clips() -> void:
+	for clip_id in last_verdict.get("hint_clips", []):
+		if not hint_clips.has(str(clip_id)):
+			hint_clips.append(str(clip_id))
 
 
 ## Hint button: the clue to point at next ("" when nothing is left to find).
@@ -188,6 +222,7 @@ func save_progress() -> void:
 	cfg.set_value(case_id, "hinted_clues", hinted_clues.duplicate())
 	cfg.set_value(case_id, "wrong_marks", wrong_marks)
 	cfg.set_value(case_id, "attempts", attempts)
+	cfg.set_value(case_id, "partial_reports", partial_reports)
 	cfg.set_value(case_id, "report_answers", report_answers.duplicate())
 	cfg.set_value(case_id, "report_evidence", report_evidence.duplicate())
 	cfg.save(save_path)
@@ -231,6 +266,7 @@ func _load_progress() -> void:
 		hinted_clues.append(str(c))
 	wrong_marks = int(cfg.get_value(case_id, "wrong_marks", 0))
 	attempts = int(cfg.get_value(case_id, "attempts", 0))
+	partial_reports = int(cfg.get_value(case_id, "partial_reports", 0))
 	var ra = cfg.get_value(case_id, "report_answers", {})
 	if ra is Dictionary:
 		report_answers = ra
@@ -251,6 +287,8 @@ func saved_found_count(id: String) -> int:
 
 ## Solved case shown again from the case list: the true verdict, no new rank.
 var record_mode := false
+## Camera / time slot / position on screen, so options or the report bring you back to them.
+var view := {}
 ## The verdict screen already played its stamp / counted the solve for last_verdict.
 var verdict_seen := false
 

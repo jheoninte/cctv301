@@ -130,12 +130,14 @@ func _run() -> void:
 	GameState.found_clues.clear()
 	main.go("report")
 	await _frames()
-	for qid in main.current._evidence_pickers:
-		if main.current._evidence_pickers[qid].size() != 2:
+	for qid in main.current._slots:
+		if main.current._slots[qid].size() != 2:
 			return _fail("question %s does not ask for two clues" % qid)
-		for ev in main.current._evidence_pickers[qid]:
-			if not ev.disabled or ev.get_item_text(0) != UiText.t("no_evidence_yet"):
-				return _fail("evidence picker usable with no evidence")
+		for slot in main.current._slots[qid]:
+			if not slot.disabled or slot.text != UiText.t("no_evidence_yet"):
+				return _fail("evidence slot usable with no evidence")
+	if main.current._slots.size() < 3:
+		return _fail("report has fewer than 3 questions")
 	await _shot("4b_report_empty")
 	main.go("investigation")
 	await _frames(3)
@@ -272,6 +274,8 @@ func _run() -> void:
 	if main.current_name != "investigation" or GameState.found_clues.size() != had:
 		return _fail("back from options did not resume the case")
 	inv = main.current
+	if inv.current_camera != "C3" or inv.current_slot != 1 or absf(inv.player.get_time() - float(GameState.found_at["courier_stairs"])) > 0.6:
+		return _fail("back from options lost the camera / time slot being watched (%s %d)" % [inv.current_camera, inv.current_slot])
 	if inv.all_found() != (had == GameState.case_data.clues.size()) or inv.find_child("AllFound", true, false).visible != inv.all_found():
 		return _fail("all-found badge out of step with the board")
 	if had == GameState.case_data.clues.size():
@@ -289,22 +293,31 @@ func _run() -> void:
 	var rep = main.current
 	rep.fill({"what": "abducted"}, {"what": ["bigger_bag"]})
 	await _frames()
-	var ans_color: Color = rep._answer_pickers["what"].get_theme_color("font_color")
-	var empty_color: Color = rep._answer_pickers["courier"].get_theme_color("font_color")
-	if ans_color != UiKit.ACCENT or empty_color != UiKit.TEXT_DIM:
-		return _fail("chosen and empty report fields look the same")
+	var chosen_btn: Button = rep._answer_buttons["what"]["abducted"]
+	var other_btn: Button = rep._answer_buttons["what"]["left"]
+	if not chosen_btn.button_pressed or other_btn.button_pressed \
+			or chosen_btn.get_theme_color("font_color") != UiKit.ACCENT:
+		return _fail("chosen answer is not marked")
 	if shots_dir != "":
 		await get_tree().create_timer(0.6).timeout
 	await _shot("4a_report_partial")
-	# The same clue cannot back one question twice: the other picker greys it out.
-	var ev_a: OptionButton = rep._evidence_pickers["what"][0]
-	var ev_b: OptionButton = rep._evidence_pickers["what"][1]
-	var used_i := -1
-	for i in ev_b.item_count:
-		if str(ev_b.get_item_metadata(i)) == "bigger_bag":
-			used_i = i
-	if str(ev_a.get_item_metadata(ev_a.selected)) != "bigger_bag" or used_i < 0 or not ev_b.get_popup().is_item_disabled(used_i):
-		return _fail("a clue picked once is still offered in the other picker")
+	# Evidence comes from a photo grid; a clue already in the other slot is greyed out.
+	rep.open_picker("what", 1)
+	await _frames()
+	var grid = rep.find_child("EvidenceGrid", true, false)
+	if grid == null:
+		return _fail("evidence grid did not open")
+	var used_card: Button = grid.find_child("Pick_bigger_bag", true, false)
+	var free_card: Button = grid.find_child("Pick_small_bag", true, false)
+	if used_card == null or not used_card.disabled or free_card == null or free_card.disabled:
+		return _fail("a clue picked once is still offered for the other slot")
+	if shots_dir != "":
+		await get_tree().create_timer(0.4).timeout
+	await _shot("4c_report_grid")
+	free_card.pressed.emit()
+	await _frames()
+	if rep.find_child("EvidenceGrid", true, false) != null or rep._evidence["what"] != ["bigger_bag", "small_bag"]:
+		return _fail("picking from the grid did not fill the slot")
 	main.current.fill({"what": "abducted", "when": "t0310", "box": "resident_took", "courier": "third_party"},
 		{"what": ["bigger_bag", "small_bag"], "when": ["white_sneakers", "door_closing"],
 		"box": ["box_gone", "courier_stairs"], "courier": ["courier_return", "no_label_box"]})
@@ -330,7 +343,18 @@ func _run() -> void:
 	await _frames()
 	if GameState.last_verdict.get("result") != "partial":
 		return _fail("wrong time judged %s" % GameState.last_verdict.get("result"))
+	# First partly right report: only how many are off, no ★ clips yet.
+	var pv = main.current
+	if pv.find_child("PartialCount", true, false) == null or pv.find_child("OffQuestion", true, false) != null \
+			or pv.find_child("StarClip", true, false) != null or pv.find_child("VerdictHint", true, false) == null:
+		return _fail("first partial verdict tells too much or too little")
 	await _shot("5b_verdict_partial")
+	pv.reveal()
+	await _frames()
+	if pv.find_child("OffQuestion", true, false) == null or pv.find_child("StarClip", true, false) == null \
+			or pv.find_child("VerdictHint", true, false) != null or GameState.hint_clips.is_empty():
+		return _fail("verdict hint did not reveal the questions and clips")
+	await _shot("5c_verdict_revealed")
 	main.go("report")
 	await _frames()
 	main.current.fill({"what": "left", "when": "t0310"}, {})

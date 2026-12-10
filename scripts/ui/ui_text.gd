@@ -5,6 +5,13 @@ extends RefCounted
 ## Case-specific text lives in case.json.
 
 const JA := {
+	"choose_evidence_short": "証拠を選ぶ",
+	"clear_choice": "選択をはずす",
+	"partial_count": "%d問の結論が、映像と食い違っている。（全%d問）",
+	"partial_evidence_count": "結論はすべて合っている。だが、%d問で根拠が足りない。（全%d問）",
+	"partial_keep_looking": "どの問いが違うのか。映像を見直して、もう一度考えよう。",
+	"verdict_hint": "ヒント：どこが違うかを見る",
+	"verdict_hint_note": "報告を重ねるごとに、わかることが少しずつ増えていく。",
 	"menu_title": "メニュー",
 	"menu_saved": "ここまでの証拠は保存されています。",
 	"menu_resume": "捜査に戻る",

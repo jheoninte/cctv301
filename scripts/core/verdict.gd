@@ -42,17 +42,27 @@ static func evaluate(case_data: CaseData, answers: Dictionary, evidence: Diction
 		if str(answers.get(qid, "")) == str(wrong_if[qid]):
 			result = "wrong"
 
+	# Every question answered wrong (not only the first), in report order.
+	var wrong_qs: Array[String] = []
+	var questions: Array = case_data.raw.get("report", {}).get("questions", [])
 	if result == "correct":
-		for q in case_data.raw.get("report", {}).get("questions", []):
+		for q in questions:
 			var qid := str(q.get("id", ""))
 			if expected.has(qid) and str(answers.get(qid, "")) != str(expected[qid]):
-				result = "partial"
-				missed = q
-				break
+				wrong_qs.append(qid)
+				if missed.is_empty():
+					missed = q
+		if not wrong_qs.is_empty():
+			result = "partial"
 
+	# Answers all right: which questions are not backed by their clues.
+	var weak_qs: Array[String] = []
 	if result == "correct":
 		var valid: Dictionary = solution.get("evidence", {})
-		for qid in valid:
+		for q in questions:
+			var qid := str(q.get("id", ""))
+			if not valid.has(qid):
+				continue
 			var picked := picks(evidence.get(qid, []))
 			var allowed: Array = valid[qid]
 			var unique := {}
@@ -63,7 +73,9 @@ static func evaluate(case_data: CaseData, answers: Dictionary, evidence: Diction
 				if not allowed.has(p):
 					ok = false
 			if not ok:
-				result = "partial_evidence"
+				weak_qs.append(qid)
+		if not weak_qs.is_empty():
+			result = "partial_evidence"
 
 	var verdict_text: Dictionary = case_data.raw.get("verdicts", {}).get(result, {})
 	var hints: Array = case_data.raw.get("hints", {}).get(result, [])
@@ -79,4 +91,15 @@ static func evaluate(case_data: CaseData, answers: Dictionary, evidence: Diction
 		"title": str(verdict_text.get("title", result)),
 		"text": text,
 		"hint_clips": hints.duplicate(),
+		"wrong_questions": wrong_qs,
+		"weak_questions": weak_qs,
+		"question_count": questions.size(),
 	}
+
+
+## The prompt of a report question, for naming it on the verdict.
+static func question_prompt(case_data: CaseData, qid: String) -> String:
+	for q in case_data.raw.get("report", {}).get("questions", []):
+		if str(q.get("id", "")) == qid:
+			return str(q.get("prompt", ""))
+	return ""
