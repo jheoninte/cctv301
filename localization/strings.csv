@@ -40,23 +40,25 @@ ui.epilogue_header,その後,그 후,Afterward,后来,後來
 ui.next_case,次の事件へ,다음 사건으로,Next Case,前往下一个案件,前往下一個案件
 ui.rank_detail,提出 %d回 ／ 誤マーク %d回 → 評価 %s,제출 %d회 / 오답 마크 %d회 → 평가 %s,Reports: %d / Wrong marks: %d → Rank %s,提交 %d 次 / 误标记 %d 次 → 评价 %s,提交 %d 次 / 誤標記 %d 次 → 評價 %s
 ui.rank_rule,評価 S：1回目の提出で正解・誤マーク2回以内\n評価 A：提出2回以内・誤マーク6回以内,평가 S: 첫 제출에 정답·오답 마크 2회 이내\n평가 A: 제출 2회 이내·오답 마크 6회 이내,"Rank S: solved on the 1st report, up to 2 wrong marks\nRank A: up to 2 reports, up to 6 wrong marks",评价 S：首次提交即正确·误标记2次以内\n评价 A：提交2次以内·误标记6次以内,評價 S：首次提交即正確·誤標記2次以內\n評價 A：提交2次以內·誤標記6次以內
-ui.locked_tap,この事件は「%s」で解放されます。,이 사건은 '%s'에서 해금됩니다.,"Unlock this case with ""%s"".",购买“%s”即可解锁此案件。,購買「%s」即可解鎖此案件。
+ui.locked_tap,前の事件を解決すると解放されます。,이전 사건을 해결하면 해금됩니다.,Solve the previous case to unlock this one.,解决上一个案件后即可解锁。,解決上一個案件後即可解鎖。
 ui.cases_header,事件ファイル,사건 파일,Case Files,案件档案,案件檔案
 ui.case_solved,解決済み,해결됨,Solved,已解决,已解決
 ui.case_new,未解決,미해결,Unsolved,未解决,未解決
-ui.case_locked,未購入,미구매,Locked,未购买,未購買
+ui.case_locked,未解放,잠김,Locked,未解锁,未解鎖
 ui.case_coming,準備中,준비 중,Soon,敬请期待,敬請期待
 ui.buy_pack,%s を購入（%s）,%s 구매 (%s),Buy %s (%s),购买 %s（%s）,購買 %s（%s）
-ui.pack_desc,新しい事件3件（CASE 02〜04）が遊べるようになります。,새로운 사건 3건(CASE 02~04)을 플레이할 수 있습니다.,Unlocks 3 new cases (CASE 02–04).,解锁 3 个新案件（CASE 02～04）。,解鎖 3 個新案件（CASE 02～04）。
+ui.no_ads_desc,事件解決後の広告が表示されなくなり、ヒントも広告なしで何度でも使えます。,"사건 해결 후 광고가 표시되지 않으며, 힌트도 광고 없이 몇 번이든 사용할 수 있습니다.","No more ads after solved cases, and unlimited hints without watching ads.",解决案件后不再显示广告，提示也无需观看广告，可无限使用。,解決案件後不再顯示廣告，提示也無需觀看廣告，可無限使用。
 ui.restore,購入を復元,구매 복원,Restore Purchases,恢复购买,恢復購買
 ui.store_unavailable,ストアに接続できません。時間をおいて再度お試しください。,스토어에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.,Unable to connect to the store. Please try again later.,无法连接至商店，请稍后再试。,無法連線至商店，請稍後再試。
 ui.purchase_failed,購入できませんでした。,구매에 실패했습니다.,Purchase failed.,购买失败。,購買失敗。
-ui.purchase_done,購入ありがとうございます。新しい事件が追加されました。,구매해 주셔서 감사합니다. 새로운 사건이 추가되었습니다.,Thank you for your purchase. New cases have been added.,感谢您的购买，新案件已添加。,感謝您的購買，新案件已新增。
+ui.purchase_done,購入ありがとうございます。広告が表示されなくなりました。,구매해 주셔서 감사합니다. 이제 광고가 표시되지 않습니다.,Thank you for your purchase. Ads have been removed.,感谢您的购买，广告已移除。,感謝您的購買，廣告已移除。
 ui.placeholder,仮映像,임시 영상,Temp Clip,临时录像,臨時畫面
 ui.hint,ヒント,힌트,Hint,提示,提示
 ui.hint_title,ヒント,힌트,Hint,提示,提示
 ui.hint_offer,広告を見ると、まだ見つけていない証拠の場所を1つ教えます。,광고를 시청하면 아직 찾지 못한 증거 위치 1곳을 알려줍니다.,Watch an ad to reveal the location of 1 unfound piece of evidence.,观看广告即可获取 1 处尚未发现的证据位置。,觀看廣告即可取得 1 處尚未發現的證據位置。
 ui.hint_watch_ad,動画広告を見てヒントを得る,동영상 광고 보고 힌트 받기,Watch Ad for Hint,观看视频广告获取提示,觀看影片廣告取得提示
+ui.hint_offer_free,まだ見つけていない証拠の場所を1つ教えます。,아직 찾지 못한 증거 위치 1곳을 알려줍니다.,Reveals the location of 1 piece of evidence you have not found.,告诉你1处尚未发现的证据位置。,告訴你1處尚未發現的證據位置。
+ui.hint_show,ヒントを見る,힌트 보기,Show Hint,查看提示,查看提示
 ui.hint_no_ad,広告を読み込めませんでした。\nしばらくしてからもう一度お試しください。,광고를 불러오지 못했습니다.\n잠시 후 다시 시도해 주세요.,Failed to load ad.\nPlease try again later.,无法加载广告。\n请稍后再试。,無法載入廣告。\n請稍後再試。
 ui.hint_point,%s %s（%s）\nこの映像に、まだ見つけていない証拠がある。,%s %s의 %s 영상에\n아직 찾지 못한 증거가 있다.,Check %s %s at %s —\nthere is still unfound evidence.,在 %s %s %s 的录像中，\n还有尚未发现的证据。,在 %s %s %s 的畫面中，\n還有尚未發現的證據。
 ui.hint_none,必要な証拠はすべて見つけている。\n「報告書」で真相を答えよう。,필요한 증거는 모두 찾았다.\n'보고서'에서 진상을 밝히자.,You've found all the evidence.\nSubmit your findings in the Report.,所有必要证据均已找到。\n前往“报告书”回答真相吧。,所有必要證據均已找到。\n前往「報告書」回答真相吧。
@@ -102,7 +104,7 @@ ios.NSMicrophoneUsageDescription,このアプリはマイクを使用しませ�
 ios.NSPhotoLibraryUsageDescription,このアプリは写真ライブラリを使用しません。,이 앱은 사진 보관함을 사용하지 않습니다.,This app does not use the photo library.,本应用不使用照片图库。,本應用程式不使用照片圖庫。
 ios.NSUserTrackingUsageDescription,ヒント用の広告をお客様に合った内容で表示するために使用します。許可しなくてもすべての機能を利用できます。,힌트용 광고를 사용자에게 맞춤 제공하기 위해 사용됩니다. 허용하지 않아도 모든 기능을 이용할 수 있습니다.,Used to deliver personalized ads for hints. You can still use all app features even if you do not allow tracking.,用于为您展示更贴合需求的提示广告。即使不允许，您仍可使用本应用的全部功能。,用於為您顯示更符合需求的提示廣告。即使不允許，您仍可使用本應用程式的全部功能。
 ios.CFBundleDisplayName,防犯カメラ301,CCTV 301호,CCTV Room 301,301号监控室,監視器301號房
-index.product.casepack1.title,事件ファイル 第1弾,사건 파일 제1탄,Case Files Vol. 1,案件档案 第1弹,案件檔案 第1彈
+index.product.noads.title,広告なし＋ヒント無制限,광고 제거 + 힌트 무제한,No Ads + Unlimited Hints,去广告＋无限提示,移除廣告＋無限提示
 index.case01.title,301号室の宅配便,301호의 택배,Delivery at Room 301,301室的快递,301室的快遞
 index.case02.title,消えた自転車,사라진 자전거,The Missing Bicycle,消失的自行车,消失的腳踏車
 index.case03.title,ゴミ置き場の煙,쓰레기장의 연기,Smoke in the Trash Area,垃圾站的烟雾,垃圾站的煙霧

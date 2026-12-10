@@ -1,5 +1,7 @@
 extends Node
-## Autoload "Ads": the rewarded ad behind the investigation hint button.
+## Autoload "Ads": the rewarded ad behind the investigation hint button, and
+## one interstitial shown only after a case is solved (never mid-investigation).
+## Players who bought 広告なし＋ヒント無制限 (Store.no_ads()) see neither.
 ##
 ## iOS only, through the poing-studios AdMob plugin (native singleton
 ## "PoingGodotAdMob") and our ATT plugin (singleton "ATT", ios/plugins/att).
@@ -22,6 +24,10 @@ signal consent_finished
 
 const REWARDED_UNIT := "ca-app-pub-6762072012517736/6178990299"
 const TEST_REWARDED_UNIT := "ca-app-pub-3940256099942544/1712485313"  # Google iOS test unit
+## Interstitial after a solved case. Empty = not set up yet: no interstitial
+## in release builds (debug builds use Google's test unit).
+const INTERSTITIAL_UNIT := ""
+const TEST_INTERSTITIAL_UNIT := "ca-app-pub-3940256099942544/4411468910"  # Google iOS test unit
 const PLUGIN := "PoingGodotAdMob"
 const RETRY_SEC := 30.0
 const CONSENT_TIMEOUT_SEC := 8.0  # give up on a slow consent check (not on a visible form)
@@ -34,6 +40,9 @@ var _initialized := false
 var _loading := false
 var _ad: RewardedAd = null
 var _loader: RewardedAdLoader = null
+var _inter: InterstitialAd = null
+var _inter_loader: InterstitialAdLoader = null
+var _inter_loading := false
 
 
 func _ready() -> void:
@@ -64,6 +73,37 @@ func is_ready() -> bool:
 ## Start loading an ad now if none is loaded or loading (e.g. after a failure).
 func preload_ad() -> void:
 	_load()
+
+
+func interstitial_unit() -> String:
+	return TEST_INTERSTITIAL_UNIT if OS.is_debug_build() else INTERSTITIAL_UNIT
+
+
+## After a solved case: show one interstitial, then done(). Calls done() at
+## once when there is nothing to show (bought no-ads, no ad loaded, no unit).
+func show_after_case(done: Callable) -> void:
+	if Store.no_ads() or _inter == null:
+		Analytics.log_event("interstitial_skipped", {"reason": "no_ads" if Store.no_ads() else "not_loaded"})
+		done.call()
+		_load_interstitial()
+		return
+	var ad := _inter
+	_inter = null
+	var finished := [false]
+	var finish := func() -> void:
+		if finished[0]:
+			return
+		finished[0] = true
+		ad.destroy()
+		done.call()
+		_load_interstitial()
+	var callbacks := FullScreenContentCallback.new()
+	callbacks.on_ad_dismissed_full_screen_content = finish
+	callbacks.on_ad_failed_to_show_full_screen_content = func(_error: AdError) -> void:
+		finish.call()
+	ad.full_screen_content_callback = callbacks
+	Analytics.log_event("interstitial_shown")
+	ad.show()
 
 
 func show_rewarded(done: Callable) -> void:
@@ -159,6 +199,7 @@ func _initialize() -> void:
 	var on_init := OnInitializationCompleteListener.new()
 	on_init.on_initialization_complete = func(_status: InitializationStatus) -> void:
 		_load()
+		_load_interstitial()
 	MobileAds.initialize(on_init)
 
 
@@ -178,3 +219,19 @@ func _load() -> void:
 		ready_changed.emit()
 		get_tree().create_timer(RETRY_SEC).timeout.connect(_load)
 	_loader.load(unit_id(), AdRequest.new(), callback)
+
+
+func _load_interstitial() -> void:
+	if not _initialized or _inter_loading or _inter != null or Store.no_ads() or interstitial_unit() == "":
+		return
+	_inter_loading = true
+	if _inter_loader == null:
+		_inter_loader = InterstitialAdLoader.new()
+	var callback := InterstitialAdLoadCallback.new()
+	callback.on_ad_loaded = func(ad: InterstitialAd) -> void:
+		_inter_loading = false
+		_inter = ad
+	callback.on_ad_failed_to_load = func(_error: LoadAdError) -> void:
+		_inter_loading = false
+		get_tree().create_timer(RETRY_SEC).timeout.connect(_load_interstitial)
+	_inter_loader.load(interstitial_unit(), AdRequest.new(), callback)

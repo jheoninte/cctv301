@@ -154,7 +154,7 @@ func _ready() -> void:
 	hint_btn.name = "HintButton"
 	hint_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ConsoleStyle.style_button(hint_btn, ConsoleStyle.angled(ConsoleStyle.PANEL_HI, ConsoleStyle.EDGE, 0.0))
-	ConsoleStyle.set_icon(hint_btn, "video_ad", 36, ConsoleStyle.GOLD)
+	ConsoleStyle.set_icon(hint_btn, "star" if Store.no_ads() else "video_ad", 36, ConsoleStyle.GOLD)
 	hint_btn.add_theme_font_size_override("font_size", 28)
 	hint_btn.add_theme_color_override("font_color", ConsoleStyle.GOLD)
 	hint_btn.add_theme_color_override("font_pressed_color", ConsoleStyle.GOLD)
@@ -690,7 +690,7 @@ func _close_detail() -> void:
 # --- Hint (rewarded ad) ----------------------------------------------------
 # The hint points at one clue the solution needs that the player has not found:
 # its camera tab and time slot get a ★, like the hints after a wrong report.
-# It always costs one rewarded ad watched to the end. With no ad loaded the
+# It costs one rewarded ad watched to the end (free with 広告なし＋ヒント無制限). With no ad loaded the
 # dialog says so and a new ad starts loading for the next try.
 
 func open_hint() -> void:
@@ -700,6 +700,16 @@ func open_hint() -> void:
 	var clue_id := GameState.next_hint_clue()
 	if clue_id == "":
 		box.add_child(UiKit.story_label(UiText.t("hint_none"), 26))
+	elif Store.no_ads():
+		# 広告なし＋ヒント無制限: the hint is free.
+		box.add_child(UiKit.story_label(UiText.t("hint_offer_free"), 26))
+		var free_btn := UiKit.button(UiText.t("hint_show"), 88)
+		free_btn.name = "HintGoButton"
+		free_btn.add_theme_color_override("font_color", UiKit.HINT)
+		free_btn.pressed.connect(func():
+			Analytics.log_event("hint_free", {"case_id": GameState.case_id, "clue_id": clue_id})
+			give_hint(clue_id))
+		box.add_child(free_btn)
 	elif not Ads.is_ready():
 		Ads.preload_ad()
 		box.add_child(UiKit.story_label(UiText.t("hint_no_ad"), 26))

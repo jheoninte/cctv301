@@ -1,5 +1,6 @@
 extends ScreenBase
-## Case list ("事件ファイル"): pick a case, buy the case pack, restore purchases.
+## Case list ("事件ファイル"): pick a case (they open in order), buy
+## 広告なし＋ヒント無制限, restore purchases.
 
 var _list: VBoxContainer
 var _status: Label
@@ -45,13 +46,10 @@ func _rebuild() -> void:
 	for c in _list.get_children():
 		_list.remove_child(c)
 		c.queue_free()
-	var shown_packs := {}
 	for entry in Store.cases:
-		var product := str(entry.get("product", ""))
-		if product != "" and not Store.is_owned(product) and not shown_packs.has(product):
-			shown_packs[product] = true
-			_list.add_child(_pack_card(product))
 		_list.add_child(_case_button(entry))
+	if not Store.no_ads():
+		_list.add_child(_no_ads_card())
 	if Store.has_store():
 		var r := UiKit.button(UiText.t("restore"), 64)
 		r.name = "RestoreButton"
@@ -91,16 +89,17 @@ func _case_button(entry: Dictionary) -> Button:
 	return b
 
 
-func _pack_card(product: String) -> Control:
+func _no_ads_card() -> Control:
 	var panel := PanelContainer.new()
+	panel.name = "NoAdsCard"
 	var v := UiKit.vbox(10)
 	panel.add_child(UiKit.margin(v, 18))
-	var p := Store.product(product)
+	var p := Store.product(Store.NO_ADS)
 	v.add_child(UiKit.story_label(str(p.get("title", "")), 30, UiKit.HINT))
-	v.add_child(UiKit.label(UiText.t("pack_desc"), 24, UiKit.TEXT_DIM))
-	var b := UiKit.button(UiText.t("buy_pack") % [p.get("title", ""), Store.price(product)], 84)
-	b.name = "Buy_" + product
-	b.pressed.connect(func(): buy(product))
+	v.add_child(UiKit.label(UiText.t("no_ads_desc"), 24, UiKit.TEXT_DIM))
+	var b := UiKit.button(UiText.t("buy_pack") % [p.get("title", ""), Store.price(Store.NO_ADS)], 84)
+	b.name = "Buy_" + Store.NO_ADS
+	b.pressed.connect(func(): buy(Store.NO_ADS))
 	v.add_child(b)
 	return panel
 
@@ -123,7 +122,7 @@ func open_case(id: String) -> void:
 				if GameState.start_case(str(entry["path"])):
 					navigate.emit("briefing")
 			elif not Store.case_unlocked(entry):
-				_point_to_pack(str(entry.get("product", "")))
+				_locked_tap(id)
 			return
 
 
@@ -131,17 +130,20 @@ func _on_purchase_finished(_product: String, ok: bool, _message: String) -> void
 	_status.text = UiText.t("purchase_done" if ok else "purchase_failed")
 
 
-## Tapped a locked case: say which pack unlocks it and pulse its buy button.
-func _point_to_pack(product: String) -> void:
+## Tapped a locked case: cases open in order, so point at the one to solve.
+func _locked_tap(id: String) -> void:
 	Sfx.play("click")
 	Haptics.play("tick")
-	_status.text = UiText.t("locked_tap") % str(Store.product(product).get("title", ""))
-	var b := _list.find_child("Buy_" + product, true, false) as Control
-	if b == null:
+	_status.text = UiText.t("locked_tap")
+	var prev: Control = null
+	for e in Store.cases:
+		if str(e.get("id", "")) == id:
+			break
+		prev = _list.find_child("Case_" + str(e.get("id", "")), true, false) as Control
+	if prev == null:
 		return
-	(_list.get_parent() as ScrollContainer).ensure_control_visible(b)
-	b.pivot_offset = b.size / 2.0
+	prev.pivot_offset = prev.size / 2.0
 	var tw := create_tween()
 	for i in 2:
-		tw.tween_property(b, "scale", Vector2(1.05, 1.05), 0.12)
-		tw.tween_property(b, "scale", Vector2.ONE, 0.12)
+		tw.tween_property(prev, "scale", Vector2(1.03, 1.03), 0.12)
+		tw.tween_property(prev, "scale", Vector2.ONE, 0.12)

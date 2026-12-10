@@ -1,5 +1,8 @@
 extends Node
-## Autoload "Store": owned products (case packs) and the purchase flow.
+## Autoload "Store": owned products and the purchase flow.
+## All cases are free and open in order (solve one to open the next). The one
+## product, "noads" (広告なし＋ヒント無制限), removes the post-case ads and
+## makes hints free.
 ##
 ## On iOS it talks to the StoreKit plugin singleton "InAppStore" (godot-ios-plugins
 ## API: request_product_info / purchase / restore_purchases + pending events).
@@ -72,13 +75,29 @@ func is_owned(id: String) -> bool:
 	return id == "" or owned.has(id)
 
 
-## A case can be played when its file exists and its product (if any) is owned.
+const NO_ADS := "noads"
+
+
+## Bought 広告なし＋ヒント無制限.
+func no_ads() -> bool:
+	return owned.has(NO_ADS)
+
+
+## A case can be played when its file exists and the case before it is solved.
 func case_installed(entry: Dictionary) -> bool:
 	return FileAccess.file_exists(str(entry.get("path", "")))
 
 
 func case_unlocked(entry: Dictionary) -> bool:
-	return is_owned(str(entry.get("product", "")))
+	if not is_owned(str(entry.get("product", ""))):
+		return false
+	var i := -1
+	for j in cases.size():
+		if str(cases[j].get("id", "")) == str(entry.get("id", "")):
+			i = j
+	if i <= 0:
+		return true
+	return Settings.solved.has(str(cases[i - 1].get("id", "")))
 
 
 func buy(id: String) -> void:

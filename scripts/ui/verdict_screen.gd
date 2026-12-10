@@ -54,17 +54,17 @@ func _ready() -> void:
 			# Lead straight into the next case (or to the case pack if it is locked).
 			next_button = UiKit.button(UiText.t("next_case"), 100)
 			ConsoleStyle.primary(next_button, "next")
-			next_button.pressed.connect(func(): _go_next(nxt))
+			next_button.pressed.connect(func(): _after_ad(_go_next.bind(nxt)))
 			var files := UiKit.button(UiText.t("to_cases"), 72)
 			files.name = "FilesButton"
-			files.pressed.connect(func(): navigate.emit("cases"))
+			files.pressed.connect(func(): _after_ad(navigate.emit.bind("cases")))
 			v.add_child(next_button)
 			next_button.name = "NextButton"
 			v.add_child(files)
 		else:
 			next_button = UiKit.button(UiText.t("to_cases"), 100)
 			ConsoleStyle.primary(next_button, "folder")
-			next_button.pressed.connect(func(): navigate.emit("cases"))
+			next_button.pressed.connect(func(): _after_ad(navigate.emit.bind("cases")))
 	else:
 		next_button = UiKit.button(UiText.t("reinvestigate"), 100)
 		ConsoleStyle.primary(next_button, "search")
@@ -103,11 +103,23 @@ func next_case() -> Dictionary:
 	return {}
 
 
+## The only forced ad in the game: once, when leaving a solved case.
+var _ad_shown := false
+
+
+func _after_ad(then: Callable) -> void:
+	if _ad_shown:
+		then.call()
+		return
+	_ad_shown = true
+	Ads.show_after_case(then)
+
+
 func _go_next(entry: Dictionary) -> void:
 	if Store.case_unlocked(entry) and Store.case_installed(entry) and GameState.start_case(str(entry["path"])):
 		navigate.emit("briefing")
 	else:
-		navigate.emit("cases")  # the case pack card is at the top there
+		navigate.emit("cases")
 
 
 ## Clues the solution relies on that the player actually found, in finding order.

@@ -74,26 +74,28 @@ func _run() -> void:
 	if main.current_name != "cases":
 		return _fail("start did not open the case list")
 	await _shot("1b_cases")
-	# Case pack: locked until bought; debug builds unlock without a store.
+	# Cases are free and open in order: case02 is locked until case01 is solved.
 	Store.debug_reset()
+	Settings.solved.clear()
+	main.current._rebuild()
 	await _frames()
-	if Store.is_owned("casepack1"):
-		return _fail("case pack owned after reset")
-	if main.current.find_child("Buy_casepack1", true, false) == null:
-		return _fail("no buy button for the case pack")
+	if Store.no_ads():
+		return _fail("no-ads owned after reset")
+	if main.current.find_child("Buy_noads", true, false) == null:
+		return _fail("no buy button for no-ads")
 	var locked: Button = main.current.find_child("Case_case02", true, false)
 	if locked == null or locked.modulate.a > 0.9:
-		return _fail("pack case not shown as locked")
-	# Tapping a locked case points at the pack instead of doing nothing.
+		return _fail("case02 not shown as locked before case01 is solved")
+	# Tapping a locked case says how to open it instead of doing nothing.
 	main.current.open_case("case02")
 	await _frames()
 	if main.current_name != "cases" or main.current._status.text == "":
 		return _fail("locked case tap gave no feedback")
 	await _shot("1c_locked_tap")
-	main.current.buy("casepack1")
+	main.current.buy("noads")
 	await _frames(3)
-	if not Store.is_owned("casepack1") or main.current.find_child("Buy_casepack1", true, false) != null:
-		return _fail("debug purchase did not unlock the pack")
+	if not Store.no_ads() or main.current.find_child("Buy_noads", true, false) != null:
+		return _fail("debug purchase did not remove ads")
 	Store.debug_reset()
 	await _frames()
 	main.current.open_case("case01")
@@ -279,6 +281,8 @@ func _run() -> void:
 		return _fail("solved verdict has no epilogue / rank detail")
 	if verdict.next_case().get("id", "") != "case02":
 		return _fail("no next case after case01")
+	if not Store.case_unlocked(verdict.next_case()):
+		return _fail("case02 not unlocked after solving case01")
 	if shots_dir != "" and DisplayServer.get_name() != "headless":
 		await get_tree().create_timer(verdict.recap_clues().size() * 1.1 + 1.0).timeout
 		await _shot("6a_recap_stamp")
