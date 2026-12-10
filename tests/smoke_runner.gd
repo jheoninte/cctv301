@@ -131,9 +131,11 @@ func _run() -> void:
 	main.go("report")
 	await _frames()
 	for qid in main.current._evidence_pickers:
-		var ev: OptionButton = main.current._evidence_pickers[qid]
-		if not ev.disabled or ev.get_item_text(0) != UiText.t("no_evidence_yet"):
-			return _fail("evidence picker usable with no evidence")
+		if main.current._evidence_pickers[qid].size() != 2:
+			return _fail("question %s does not ask for two clues" % qid)
+		for ev in main.current._evidence_pickers[qid]:
+			if not ev.disabled or ev.get_item_text(0) != UiText.t("no_evidence_yet"):
+				return _fail("evidence picker usable with no evidence")
 	await _shot("4b_report_empty")
 	main.go("investigation")
 	await _frames(3)
@@ -254,6 +256,27 @@ func _run() -> void:
 	if absf(inv.player.get_time() - float(GameState.found_at["courier_stairs"])) > 0.5:
 		return _fail("jump did not seek to the marked time")
 
+	# ≡ menu: options and back keeps the case and its evidence.
+	var had := GameState.found_clues.size()
+	inv.open_menu()
+	await _frames()
+	if inv.find_child("MenuCases", true, false) == null or inv.find_child("MenuTitle", true, false) == null:
+		return _fail("investigation menu has no way out")
+	await _shot("3d_menu")
+	inv._menu_go("options")
+	await _frames()
+	if main.current_name != "options":
+		return _fail("menu did not open options")
+	main.current.find_child("BackButton", true, false).pressed.emit()
+	await _frames(3)
+	if main.current_name != "investigation" or GameState.found_clues.size() != had:
+		return _fail("back from options did not resume the case")
+	inv = main.current
+	if inv.all_found() != (had == GameState.case_data.clues.size()) or inv.find_child("AllFound", true, false).visible != inv.all_found():
+		return _fail("all-found badge out of step with the board")
+	if had == GameState.case_data.clues.size():
+		await _shot("3e_all_found")
+
 	# First-run tutorial pages through and is remembered.
 	inv._show_tutorial()
 	await _frames()
@@ -264,7 +287,7 @@ func _run() -> void:
 	main.go("report")
 	await _frames()
 	var rep = main.current
-	rep.fill({"what": "abducted"}, {"what": "bigger_bag"})
+	rep.fill({"what": "abducted"}, {"what": ["bigger_bag"]})
 	await _frames()
 	var ans_color: Color = rep._answer_pickers["what"].get_theme_color("font_color")
 	var empty_color: Color = rep._answer_pickers["courier"].get_theme_color("font_color")
@@ -273,7 +296,18 @@ func _run() -> void:
 	if shots_dir != "":
 		await get_tree().create_timer(0.6).timeout
 	await _shot("4a_report_partial")
-	main.current.fill({"what": "abducted", "courier": "third_party"}, {"what": "bigger_bag", "courier": "courier_return"})
+	# The same clue cannot back one question twice: the other picker greys it out.
+	var ev_a: OptionButton = rep._evidence_pickers["what"][0]
+	var ev_b: OptionButton = rep._evidence_pickers["what"][1]
+	var used_i := -1
+	for i in ev_b.item_count:
+		if str(ev_b.get_item_metadata(i)) == "bigger_bag":
+			used_i = i
+	if str(ev_a.get_item_metadata(ev_a.selected)) != "bigger_bag" or used_i < 0 or not ev_b.get_popup().is_item_disabled(used_i):
+		return _fail("a clue picked once is still offered in the other picker")
+	main.current.fill({"what": "abducted", "when": "t0310", "box": "resident_took", "courier": "third_party"},
+		{"what": ["bigger_bag", "small_bag"], "when": ["white_sneakers", "door_closing"],
+		"box": ["box_gone", "courier_stairs"], "courier": ["courier_return", "no_label_box"]})
 	await _shot("4_report")
 	if main.current._submit.disabled:
 		return _fail("submit disabled after filling report")
@@ -290,7 +324,16 @@ func _run() -> void:
 	await _frames()
 	if not main.current.is_picker_chosen("what") or not main.current.is_picker_chosen("courier", true):
 		return _fail("report answers were cleared after reinvestigating")
-	main.current.fill({"what": "left", "courier": "third_party"}, {"what": "white_sneakers", "courier": "no_label_box"})
+	# A wrong time alone: partial, with that question's own advice.
+	main.current.fill({"what": "left", "when": "t0400"}, {})
+	main.current._on_submit()
+	await _frames()
+	if GameState.last_verdict.get("result") != "partial":
+		return _fail("wrong time judged %s" % GameState.last_verdict.get("result"))
+	await _shot("5b_verdict_partial")
+	main.go("report")
+	await _frames()
+	main.current.fill({"what": "left", "when": "t0310"}, {})
 	main.current._on_submit()
 	await _frames()
 	if GameState.last_verdict.get("result") != "correct":
@@ -312,13 +355,61 @@ func _run() -> void:
 	verdict.skip_recap()
 	await get_tree().create_timer(0.7).timeout
 	await _shot("6_verdict_correct")
+	# Reconstruction: steps play in order, and closing it comes back to the same verdict.
+	var rec_btn: Button = verdict.find_child("ReconButton", true, false)
+	if rec_btn == null:
+		return _fail("solved verdict has no reconstruction button")
+	var solved_count := Analytics.recent.filter(func(e): return e["name"] == "case_solved").size()
+	rec_btn.pressed.emit()
+	await _frames(3)
+	if main.current_name != "reconstruction" or main.current.step != 0:
+		return _fail("reconstruction did not open at step 1")
+	await get_tree().create_timer(0.8).timeout
+	await _shot("6b_reconstruction")
+	main.current.go_step(3)
+	await _frames()
+	if main.current.step != 3:
+		return _fail("reconstruction step did not change")
+	main.current.go_step(99)
+	await _frames()
+	main.current._next.pressed.emit()
+	await _frames(3)
+	if main.current_name != "verdict" or main.current.find_child("Recap", true, false) != null:
+		return _fail("closing the reconstruction did not return to the verdict quietly")
+	if Analytics.recent.filter(func(e): return e["name"] == "case_solved").size() != solved_count:
+		return _fail("returning to the verdict counted the solve twice")
 	for ev in ["prologue_skip", "case_start", "clue_found", "hint_requested", "hint_rewarded",
 			"report_submit", "case_solved", "purchase_start"]:
 		if Analytics.last(ev).is_empty():
 			return _fail("analytics event %s was not logged" % ev)
 	if Analytics.last("case_solved")["params"].get("case_id") != "case01":
 		return _fail("case_solved has no case id")
-	print("SMOKE OK (%d clues, %d attempts)" % [GameState.found_clues.size(), GameState.attempts])
+	var clues_found := GameState.found_clues.size()
+	var attempts := GameState.attempts
+	# A solved case in the list asks: look at the record, or investigate again.
+	main.go("cases")
+	await _frames()
+	main.current.open_case("case01")
+	await _frames()
+	if main.current.find_child("SolvedChoice", true, false) == null:
+		return _fail("tapping a solved case did not offer record / replay")
+	await _shot("7_solved_choice")
+	main.current.find_child("ViewRecord", true, false).pressed.emit()
+	await _frames(3)
+	if main.current_name != "verdict" or not GameState.record_mode or main.current.find_child("ReconButton", true, false) == null:
+		return _fail("case record did not open")
+	if main.current.find_child("RankDetail", true, false) != null:
+		return _fail("case record recomputed the rank")
+	await _shot("7b_case_record")
+	main.go("cases")
+	await _frames()
+	main.current.open_case("case01")
+	await _frames()
+	main.current.find_child("ReplayCase", true, false).pressed.emit()
+	await _frames()
+	if main.current_name != "briefing" or not GameState.found_clues.is_empty() or Settings.ranks.get("case01", "") == "":
+		return _fail("replaying a solved case did not start fresh with the rank kept")
+	print("SMOKE OK (%d clues, %d attempts)" % [clues_found, attempts])
 	# Let the verdict jingle finish so its stream is released before quitting.
 	await get_tree().create_timer(1.2).timeout
 	get_tree().quit(0)

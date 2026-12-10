@@ -133,6 +133,10 @@ for cid in sorted(os.listdir(os.path.join(ROOT, "data/cases"))):
         for o in q["options"]:
             mark = " ※정답" if o["id"] == ans else ""
             add(f"{K}.question.{q['id']}.option.{o['id']}", f, f"보고서 답 선택지 (드롭다운){mark}", 30, o["label"])
+        if q.get("miss"):
+            add(f"{K}.question.{q['id']}.miss", f, "이 질문을 틀렸을 때 판정 문구 (어디를 다시 볼지)", 0, q["miss"])
+    for i, st in enumerate(d.get("reconstruction", [])):
+        add(f"{K}.recon.{i}", f, "해결 후 「사건 재구성」 한 장면 설명 (명조체)", 0, st["text"])
     for i, line in enumerate(d.get("epilogue", [])):
         add(f"{K}.epilogue.{i}", f, "정답 후 에필로그 「その後」 (명조체 한 줄)", 0, line)
     for vk, v in d.get("verdicts", {}).items():

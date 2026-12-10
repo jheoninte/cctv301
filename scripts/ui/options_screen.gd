@@ -123,6 +123,7 @@ func _ready() -> void:
 ## Switch language, rebuild the theme and this screen in it.
 func set_language(code: String) -> void:
 	Settings.set_language(code)
+	GameState.relocalize()  # a case opened from its ≡ menu continues in the new language
 	var main := get_parent() as Control
 	if main:
 		main.theme = UiKit.make_theme()
@@ -132,6 +133,9 @@ func set_language(code: String) -> void:
 
 func set_text_size(i: int) -> void:
 	Settings.set_text_size(i)
+	var main := get_parent() as Control
+	if main:
+		main.theme = UiKit.make_theme()  # buttons and pickers take the size from the theme
 	navigate.emit("options")  # rebuild so the sample (and every label) uses it
 
 
@@ -143,6 +147,8 @@ func press_reset() -> void:
 		return
 	_reset_armed = false
 	Settings.reset_progress()
+	if return_to == "investigation":
+		return_to = "title"  # the open case's progress is gone too
 	_reset_button.text = UiText.t("opt_reset")
 	_status.text = UiText.t("opt_reset_done")
 	Haptics.play("stamp")

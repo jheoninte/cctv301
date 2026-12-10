@@ -100,7 +100,7 @@ static func story_label(text: String, size: int = 28, color: Color = TEXT, wrap:
 
 static func make_theme() -> Theme:
 	var th := Theme.new()
-	th.default_font_size = 26
+	th.default_font_size = text_px(26)  # buttons, pickers: follow オプション > 文字の大きさ
 	if ui_font():
 		th.default_font = ui_font()
 	th.set_color("font_color", "Label", TEXT)
@@ -126,7 +126,7 @@ static func make_theme() -> Theme:
 	hov.bg_color = Color(0.07, 0.24, 0.27, 1.0)
 	hov.set_corner_radius_all(6)
 	th.set_stylebox("hover", "PopupMenu", hov)
-	th.set_font_size("font_size", "PopupMenu", 28)
+	th.set_font_size("font_size", "PopupMenu", text_px(28))
 	th.set_color("font_color", "PopupMenu", ConsoleStyle.TEXT)
 	th.set_color("font_hover_color", "PopupMenu", Color.WHITE)
 	th.set_color("font_disabled_color", "PopupMenu", ConsoleStyle.TEXT_DIM)

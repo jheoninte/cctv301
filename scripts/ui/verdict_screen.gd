@@ -15,18 +15,36 @@ var _recap_done := false
 func _ready() -> void:
 	var r := GameState.last_verdict
 	solved = str(r.get("result", "")) == "correct"
-	if solved:
+	var record := GameState.record_mode
+	# Back from the reconstruction: same verdict, no second stamp, sound or count.
+	var again := GameState.verdict_seen
+	GameState.verdict_seen = true
+	if record:
+		rank = str(Settings.ranks.get(GameState.case_id, ""))
+		Bgm.play("solved", 1.0)
+	elif solved:
 		rank = Rank.compute(GameState.attempts, GameState.wrong_marks)
-		Settings.set_solved(GameState.case_id, rank)
-		Analytics.log_event("case_solved", {"case_id": GameState.case_id, "rank": rank,
-			"attempts": GameState.attempts, "hints": GameState.hinted_clues.size()})
+		if not again:
+			Settings.set_solved(GameState.case_id, rank)
+			Analytics.log_event("case_solved", {"case_id": GameState.case_id, "rank": rank,
+				"attempts": GameState.attempts, "hints": GameState.hinted_clues.size()})
 		Bgm.play("solved", 2.5)
-	Sfx.play("verdict_correct" if solved else "verdict_wrong")
-	Haptics.play("correct" if solved else "wrong")
+	if not again and not record:
+		Sfx.play("verdict_correct" if solved else "verdict_wrong")
+		Haptics.play("correct" if solved else "wrong")
 
+	var outer := UiKit.vbox(0)
+	add_child(UiKit.screen_margin(outer, 44))
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	outer.add_child(scroll)
 	var v := UiKit.vbox(24)
-	add_child(UiKit.screen_margin(v, 44))
-	v.add_child(UiKit.label(UiText.t("attempts") % GameState.attempts, 24, UiKit.TEXT_DIM))
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.add_child(v)
+	if not record:
+		v.add_child(UiKit.label(UiText.t("attempts") % GameState.attempts, 24, UiKit.TEXT_DIM))
 	v.add_child(UiKit.story_label(str(r.get("title", "")), 56, UiKit.ACCENT if solved else UiKit.HINT))
 	var panel := PanelContainer.new()
 	panel.add_child(UiKit.story_label(str(r.get("text", "")), 28))
@@ -41,8 +59,24 @@ func _ready() -> void:
 			v.add_child(UiKit.label(line, 26, UiKit.HINT))
 	if solved:
 		_add_epilogue(v)
+		if Reconstruction.has_steps(GameState.case_data):
+			var rec := UiKit.button(UiText.t("recon_open"), 84)
+			rec.name = "ReconButton"
+			ConsoleStyle.style_button(rec, ConsoleStyle.angled(ConsoleStyle.PANEL_HI, ConsoleStyle.GOLD, 0.2))
+			ConsoleStyle.set_icon(rec, "timeline", 32, ConsoleStyle.GOLD)
+			rec.add_theme_color_override("font_color", ConsoleStyle.GOLD)
+			if UiKit.story_font():
+				rec.add_theme_font_override("font", UiKit.story_font())
+			rec.pressed.connect(func(): navigate.emit("reconstruction"))
+			v.add_child(rec)
 	v.add_child(UiKit.spacer())
-	if solved:
+	if record:
+		if rank != "":
+			v.add_child(UiKit.story_label("%s　%s" % [UiText.t("case_closed"), UiText.t("rank") % rank], 32, UiKit.ACCENT))
+		next_button = UiKit.button(UiText.t("to_cases"), 100)
+		ConsoleStyle.primary(next_button, "folder")
+		next_button.pressed.connect(func(): navigate.emit("cases"))
+	elif solved:
 		var closed := UiKit.story_label("%s　%s" % [UiText.t("case_closed"), UiText.t("rank") % rank], 32, UiKit.ACCENT)
 		v.add_child(closed)
 		var detail := UiKit.label(UiText.t("rank_detail") % [GameState.attempts, GameState.wrong_marks, rank], 22, UiKit.TEXT_DIM)
@@ -73,7 +107,7 @@ func _ready() -> void:
 		next_button.name = "NextButton"
 		v.add_child(next_button)
 
-	if solved:
+	if solved and not record and not again:
 		_play_recap.call_deferred()
 
 

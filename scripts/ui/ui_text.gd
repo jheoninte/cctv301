@@ -5,6 +5,23 @@ extends RefCounted
 ## Case-specific text lives in case.json.
 
 const JA := {
+	"menu_title": "メニュー",
+	"menu_saved": "ここまでの証拠は保存されています。",
+	"menu_resume": "捜査に戻る",
+	"all_found": "全証拠発見",
+	"all_found_toast": "すべての証拠がそろった。報告書へ進もう。",
+	"evidence_of": "証拠 %d/%d",
+	"case_in_progress": "捜査中",
+	"view_record": "事件の記録を見る",
+	"continue_replay": "捜査を続ける",
+	"replay_case": "もう一度捜査する",
+	"restart_case": "最初から捜査し直す",
+	"replay_note": "最高評価は消えずに残ります。",
+	"recon_open": "事件を再構成する",
+	"recon_title": "事件の再構成",
+	"recon_done": "記録を閉じる",
+	"evidence_label_n": "根拠となる証拠（%d つ）",
+	"report_guide": "質問ごとに、答えと根拠になる証拠を2つ選ぼう。",
 	"app_title": "301号室",
 	"app_title_kicker": "防犯カメラ",  # Japanese logo only (CCTV is not a common word in Japan)
 	"options": "オプション",

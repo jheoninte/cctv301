@@ -4,7 +4,7 @@ extends RefCounted
 ##
 ## The solution lists, per question, the clues that count as valid evidence.
 ## A hint goes to a clue the player has not found yet, preferring:
-##   1. a question that still has no valid evidence found,
+##   1. a question that still lacks the clues its report asks for (two each),
 ##   2. a clue that was not hinted before and whose clip has no ★ yet
 ##      (a ★ from a wrong report already points there for free),
 ##   3. the order the clues are listed in the solution.
@@ -13,17 +13,17 @@ extends RefCounted
 
 static func next_clue(case_data: CaseData, found: Array, hinted: Array = [], starred_clips: Array = []) -> String:
 	var evidence: Dictionary = case_data.raw.get("solution", {}).get("evidence", {})
-	var missing: Array[String] = []  # questions with no valid clue found yet
+	var missing: Array[String] = []  # questions still short of valid clues
 	var all_valid: Array[String] = []
 	for qid in evidence:
-		var has_one := false
+		var have := 0
 		for clue_id in evidence[qid]:
 			var id := str(clue_id)
 			if found.has(id):
-				has_one = true
+				have += 1
 			if not all_valid.has(id):
 				all_valid.append(id)
-		if not has_one:
+		if have < Verdict.picks_needed(case_data, str(qid)):
 			missing.append(str(qid))
 
 	var candidates: Array[String] = []

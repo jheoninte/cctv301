@@ -12,6 +12,7 @@ const PHOTO_DIR := "user://photos"
 
 var case_data: CaseData
 var case_id := ""
+var case_path := ""
 var found_clues: Array[String] = []
 var found_at: Dictionary = {}  # clue id -> seconds into its clip where it was marked
 var clue_photos: Dictionary = {}  # clue id -> Texture2D snapshot of the frame where it was found
@@ -42,6 +43,7 @@ func _ready() -> void:
 func start_case(path: String = DEFAULT_CASE) -> bool:
 	case_data = CaseData.load_from_file(path)
 	case_id = case_data.id
+	case_path = path
 	found_clues.clear()
 	found_at.clear()
 	clue_photos.clear()
@@ -51,6 +53,8 @@ func start_case(path: String = DEFAULT_CASE) -> bool:
 	wrong_marks = 0
 	attempts = 0
 	last_verdict = {}
+	record_mode = false
+	verdict_seen = false
 	report_answers.clear()
 	report_evidence.clear()
 	if not case_data.is_valid():
@@ -60,6 +64,15 @@ func start_case(path: String = DEFAULT_CASE) -> bool:
 		_load_progress()
 	Analytics.log_event("case_start", {"case_id": case_id})
 	return true
+
+
+## Reload the case text in the current language, keeping all progress.
+func relocalize() -> void:
+	if case_path == "":
+		return
+	var fresh := CaseData.load_from_file(case_path)
+	if fresh.is_valid():
+		case_data = fresh
 
 
 ## Snapshot for an evidence card: the captured frame, else the camera keyframe.
@@ -128,6 +141,7 @@ func clip_has_found_clue(clip: Dictionary) -> bool:
 func submit_report(answers: Dictionary, evidence: Dictionary) -> Dictionary:
 	attempts += 1
 	last_verdict = Verdict.evaluate(case_data, answers, evidence)
+	verdict_seen = false
 	Analytics.log_event("report_submit", {"case_id": case_id,
 		"result": str(last_verdict.get("result", "")),
 		"correct": str(last_verdict.get("result", "")) == "correct", "attempt": attempts})
@@ -223,6 +237,29 @@ func _load_progress() -> void:
 	var re = cfg.get_value(case_id, "report_evidence", {})
 	if re is Dictionary:
 		report_evidence = re
+
+
+## Clues found so far in a case's saved (unsolved) progress, -1 when there is none.
+func saved_found_count(id: String) -> int:
+	if not persist:
+		return -1
+	var cfg := ConfigFile.new()
+	if cfg.load(save_path) != OK or not cfg.has_section(id):
+		return -1
+	return (cfg.get_value(id, "found_clues", []) as Array).size()
+
+
+## Solved case shown again from the case list: the true verdict, no new rank.
+var record_mode := false
+## The verdict screen already played its stamp / counted the solve for last_verdict.
+var verdict_seen := false
+
+
+func open_record() -> void:
+	var v: Dictionary = case_data.raw.get("verdicts", {}).get("correct", {})
+	last_verdict = {"result": "correct", "title": str(v.get("title", "")), "text": str(v.get("text", "")), "hint_clips": []}
+	record_mode = true
+	verdict_seen = false
 
 
 func has_progress() -> bool:

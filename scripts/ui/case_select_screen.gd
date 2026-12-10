@@ -78,6 +78,13 @@ func _case_button(entry: Dictionary) -> Control:
 			state += "　" + UiText.t("rank") % Settings.ranks[id]
 	else:
 		state = UiText.t("case_new")
+	if unlocked and installed:
+		# Saved progress: how far along the board is (「捜査中　証拠 4/11」).
+		var found := GameState.saved_found_count(id)
+		var total := _clue_total(str(entry.get("path", "")))
+		if found >= 0 and total > 0:
+			var line := UiText.t("evidence_of") % [found, total]
+			state = (state + "　" + line) if Settings.solved.has(id) else (UiText.t("case_in_progress") + "　" + line)
 	# Card: keyframe thumbnail + number/title, state, and a one-line synopsis
 	# (the briefing's key line), shown for locked cases too.
 	# A PanelContainer sizes itself to the text; a flat Button on top takes taps.
@@ -166,11 +173,20 @@ func buy(product: String) -> void:
 		_status.text = UiText.t("store_unavailable")
 
 
+func _clue_total(path: String) -> int:
+	if not FileAccess.file_exists(path):
+		return 0
+	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	return (d.get("clues", []) as Array).size() if d is Dictionary else 0
+
+
 func open_case(id: String) -> void:
 	for entry in Store.cases:
 		if str(entry.get("id", "")) == id:
 			if Store.case_unlocked(entry) and Store.case_installed(entry):
-				if GameState.start_case(str(entry["path"])):
+				if Settings.solved.has(id):
+					_solved_choice(entry)
+				elif GameState.start_case(str(entry["path"])):
 					navigate.emit("briefing")
 			elif not Store.case_unlocked(entry):
 				_locked_tap(id)
@@ -179,6 +195,74 @@ func open_case(id: String) -> void:
 
 func _on_purchase_finished(_product: String, ok: bool, _message: String) -> void:
 	_status.text = UiText.t("purchase_done" if ok else "purchase_failed")
+
+
+## A solved case: look back at the ending, or investigate again
+## (continue a replay in progress, or start it over).
+var _choice: Control
+
+
+func _solved_choice(entry: Dictionary) -> void:
+	close_choice()
+	var id := str(entry.get("id", ""))
+	var path := str(entry.get("path", ""))
+	var box := UiKit.vbox(16)
+	box.add_child(UiKit.story_label("%s  %s" % [entry.get("number", ""), entry.get("title", "")], 30, UiKit.ACCENT))
+	var rank := str(Settings.ranks.get(id, ""))
+	box.add_child(UiKit.label(UiText.t("case_solved") + ("　" + UiText.t("rank") % rank if rank != "" else ""), 22, UiKit.TEXT_DIM))
+	var record := UiKit.button(UiText.t("view_record"), 80)
+	record.name = "ViewRecord"
+	ConsoleStyle.primary(record, "report")
+	record.pressed.connect(func():
+		close_choice()
+		if GameState.start_case(path):
+			GameState.open_record()
+			navigate.emit("verdict"))
+	box.add_child(record)
+	var has_replay := GameState.saved_found_count(id) >= 0
+	if has_replay:
+		var cont := UiKit.button(UiText.t("continue_replay"), 72)
+		cont.name = "ContinueReplay"
+		cont.pressed.connect(func():
+			close_choice()
+			if GameState.start_case(path):
+				navigate.emit("investigation"))
+		box.add_child(cont)
+	var again := UiKit.button(UiText.t("restart_case" if has_replay else "replay_case"), 72)
+	again.name = "ReplayCase"
+	again.pressed.connect(func():
+		close_choice()
+		GameState.clear_progress(id)
+		if GameState.start_case(path):
+			navigate.emit("briefing"))
+	box.add_child(again)
+	box.add_child(UiKit.label(UiText.t("replay_note"), 20, UiKit.TEXT_DIM))
+	var close := UiKit.button(UiText.t("close"), 64)
+	close.pressed.connect(close_choice)
+	box.add_child(close)
+	var layer := Control.new()
+	layer.name = "SolvedChoice"
+	layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.6)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(dim)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(center)
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size.x = 600
+	panel.add_theme_stylebox_override("panel", ConsoleStyle.panel(ConsoleStyle.CYAN_DIM, 0.35, Color(0.04, 0.1, 0.12, 0.97), 8, 28))
+	panel.add_child(box)
+	center.add_child(panel)
+	add_child(layer)
+	_choice = layer
+
+
+func close_choice() -> void:
+	if is_instance_valid(_choice):
+		_choice.queue_free()
+	_choice = null
 
 
 ## Tapped a locked case: cases open in order, so point at the one to solve.

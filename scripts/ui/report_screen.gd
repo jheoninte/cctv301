@@ -1,8 +1,8 @@
 extends ScreenBase
-## Report: one answer + one supporting clue per question, then submit.
+## Report: per question, an answer and two different supporting clues; then submit.
 
 var _answer_pickers := {}  # question id -> OptionButton
-var _evidence_pickers := {}  # question id -> OptionButton
+var _evidence_pickers := {}  # question id -> Array[OptionButton] (one per supporting clue)
 var _submit: Button
 
 
@@ -12,6 +12,7 @@ func _ready() -> void:
 	var outer := UiKit.vbox(18)
 	add_child(UiKit.screen_margin(outer, 32))
 	outer.add_child(UiKit.story_label(UiText.t("report_header"), 40, UiKit.ACCENT))
+	outer.add_child(UiKit.label(UiText.t("report_guide"), 22, UiKit.TEXT_DIM))
 
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -44,26 +45,16 @@ func _ready() -> void:
 		pv.add_child(answer)
 		_answer_pickers[qid] = answer
 
-		pv.add_child(UiKit.label(UiText.t("evidence_label"), 22, UiKit.TEXT_DIM))
-		var ev := OptionButton.new()
-		_limit_popup(ev)
-		ev.custom_minimum_size = Vector2(0, 76)
-		ev.add_item(UiText.t("choose_evidence"))
-		ev.set_item_metadata(0, "")
-		if GameState.found_clues.is_empty():
-			# Nothing to pick yet: say so in the field instead of opening an empty list.
-			ev.set_item_text(0, UiText.t("no_evidence_yet"))
-			ev.disabled = true
-			ev.add_theme_icon_override("arrow", ImageTexture.create_from_image(Image.create(1, 1, false, Image.FORMAT_RGBA8)))
-		for clue_id in GameState.found_clues:
-			# "Title  (CAM-01 22:10)" so similar clues are easy to tell apart.
-			ev.add_item(UiText.t("evidence_where") % [str(c.clue(clue_id).get("title", clue_id)), c.clue_where(clue_id)])
-			ev.set_item_metadata(ev.item_count - 1, clue_id)
-		if not GameState.found_clues.is_empty():
-			ev.get_popup().set_item_disabled(0, true)
-		ev.item_selected.connect(func(_i): _refresh())
-		pv.add_child(ev)
-		_evidence_pickers[qid] = ev
+		# Supporting clues: two different ones per question (fewer if the case accepts fewer).
+		var need := Verdict.picks_needed(c, qid)
+		pv.add_child(UiKit.label(UiText.t("evidence_label_n") % need if need > 1 else UiText.t("evidence_label"), 22, UiKit.TEXT_DIM))
+		var list: Array[OptionButton] = []
+		for n in need:
+			var ev := _evidence_picker(c)
+			ev.name = "Evidence_%s_%d" % [qid, n]
+			pv.add_child(ev)
+			list.append(ev)
+		_evidence_pickers[qid] = list
 		v.add_child(panel)
 
 	var row := HBoxContainer.new()
@@ -85,8 +76,39 @@ func _ready() -> void:
 			_select_by_meta(_answer_pickers[qid], str(GameState.report_answers[qid]))
 	for qid in GameState.report_evidence:
 		if _evidence_pickers.has(qid):
-			_select_by_meta(_evidence_pickers[qid], str(GameState.report_evidence[qid]))
+			var saved := Verdict.picks(GameState.report_evidence[qid])
+			for n in mini(saved.size(), _evidence_pickers[qid].size()):
+				_select_by_meta(_evidence_pickers[qid][n], saved[n])
 	_refresh()
+
+
+func _evidence_picker(c: CaseData) -> OptionButton:
+	var ev := OptionButton.new()
+	_limit_popup(ev)
+	ev.custom_minimum_size = Vector2(0, 76)
+	ev.add_item(UiText.t("choose_evidence"))
+	ev.set_item_metadata(0, "")
+	if GameState.found_clues.is_empty():
+		# Nothing to pick yet: say so in the field instead of opening an empty list.
+		ev.set_item_text(0, UiText.t("no_evidence_yet"))
+		ev.disabled = true
+		ev.add_theme_icon_override("arrow", ImageTexture.create_from_image(Image.create(1, 1, false, Image.FORMAT_RGBA8)))
+	for clue_id in GameState.found_clues:
+		# "Title  (CAM-01 22:10)" so similar clues are easy to tell apart.
+		ev.add_item(UiText.t("evidence_where") % [str(c.clue(clue_id).get("title", clue_id)), c.clue_where(clue_id)])
+		ev.set_item_metadata(ev.item_count - 1, clue_id)
+	if not GameState.found_clues.is_empty():
+		ev.get_popup().set_item_disabled(0, true)
+	ev.item_selected.connect(func(_i): _refresh())
+	return ev
+
+
+## The clues picked for one question ("" for an empty picker).
+func _picked(qid: String) -> Array:
+	var out := []
+	for ev in _evidence_pickers[qid]:
+		out.append(_selected(ev))
+	return out
 
 
 func _selected(picker: OptionButton) -> String:
@@ -94,19 +116,32 @@ func _selected(picker: OptionButton) -> String:
 
 
 func _refresh() -> void:
-	for qid in _answer_pickers:
-		_style_picker(_answer_pickers[qid])
-		_style_picker(_evidence_pickers[qid])
 	var ready := true
 	for qid in _answer_pickers:
-		if _selected(_answer_pickers[qid]) == "" or _selected(_evidence_pickers[qid]) == "":
+		_style_picker(_answer_pickers[qid])
+		if _selected(_answer_pickers[qid]) == "":
 			ready = false
+		# A clue already used for this question is greyed out in its other picker.
+		var picked := _picked(qid)
+		var pickers: Array = _evidence_pickers[qid]
+		for n in pickers.size():
+			var ev: OptionButton = pickers[n]
+			_style_picker(ev)
+			if picked[n] == "":
+				ready = false
+			for i in range(1, ev.item_count):
+				var id := str(ev.get_item_metadata(i))
+				var used := false
+				for m in pickers.size():
+					if m != n and picked[m] == id:
+						used = true
+				ev.get_popup().set_item_disabled(i, used)
 	_submit.disabled = not ready
 	var answers := {}
 	var evidence := {}
 	for qid in _answer_pickers:
 		answers[qid] = _selected(_answer_pickers[qid])
-		evidence[qid] = _selected(_evidence_pickers[qid])
+		evidence[qid] = _picked(qid)
 	if answers != GameState.report_answers or evidence != GameState.report_evidence:
 		GameState.set_report_draft(answers, evidence)
 
@@ -128,7 +163,9 @@ func _style_picker(picker: OptionButton) -> void:
 
 
 func is_picker_chosen(qid: String, evidence: bool = false) -> bool:
-	return _selected((_evidence_pickers if evidence else _answer_pickers)[qid]) != ""
+	if evidence:
+		return not _picked(qid).has("")
+	return _selected(_answer_pickers[qid]) != ""
 
 
 ## Also used by the smoke test.
@@ -136,7 +173,9 @@ func fill(answers: Dictionary, evidence: Dictionary) -> void:
 	for qid in answers:
 		_select_by_meta(_answer_pickers[qid], answers[qid])
 	for qid in evidence:
-		_select_by_meta(_evidence_pickers[qid], evidence[qid])
+		var ids := Verdict.picks(evidence[qid])
+		for n in mini(ids.size(), _evidence_pickers[qid].size()):
+			_select_by_meta(_evidence_pickers[qid][n], ids[n])
 	_refresh()
 
 
@@ -152,7 +191,7 @@ func _on_submit() -> void:
 	var evidence := {}
 	for qid in _answer_pickers:
 		answers[qid] = _selected(_answer_pickers[qid])
-		evidence[qid] = _selected(_evidence_pickers[qid])
+		evidence[qid] = _picked(qid)
 	GameState.submit_report(answers, evidence)
 	navigate.emit("verdict")
 

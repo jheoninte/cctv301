@@ -20,6 +20,8 @@ var _slot_buttons: Array[Button] = []
 var _board: VBoxContainer
 var _board_scroll: ScrollContainer
 var _board_more: Label
+var _all_found: Label
+var _count_box: PanelContainer
 var _seeking := false
 var _markers: Control
 var _detail: Control
@@ -47,6 +49,13 @@ func _ready() -> void:
 	# Header: case number + title, evidence count, report
 	var header := HBoxContainer.new()
 	header.add_theme_constant_override("separation", 10)
+	# ≡ menu: leave the case (progress is saved) for the case list, options or title.
+	var menu_btn := _transport_button("menu")
+	menu_btn.name = "MenuButton"
+	menu_btn.custom_minimum_size = Vector2(64, 64)
+	menu_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	menu_btn.pressed.connect(open_menu)
+	header.add_child(menu_btn)
 	var titles := VBoxContainer.new()
 	titles.add_theme_constant_override("separation", -2)
 	titles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -72,6 +81,8 @@ func _ready() -> void:
 	_count_label = UiKit.label("", 24, ConsoleStyle.CYAN, false)
 	count_row.add_child(_count_label)
 	count_box.add_child(count_row)
+	count_box.name = "EvidenceCount"
+	_count_box = count_box
 	header.add_child(count_box)
 	var report_btn := UiKit.button(UiText.t("to_report"), 64)
 	report_btn.name = "ReportButton"
@@ -179,7 +190,7 @@ func _ready() -> void:
 		var cam_text := "%s\n%s" % [cam.get("label", ""), cam.get("name", "")]
 		var cam_id := str(cam.get("id", ""))
 		var b := UiKit.button(cam_text, 170)
-		b.add_theme_font_size_override("font_size", 19)
+		b.add_theme_font_size_override("font_size", UiKit.text_px(19))
 		b.toggle_mode = true
 		b.button_group = group
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -215,7 +226,7 @@ func _ready() -> void:
 	for i in c.slots.size():
 		var b := UiKit.button(c.slot_time(i), 64)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.add_theme_font_size_override("font_size", 26)
+		b.add_theme_font_size_override("font_size", UiKit.text_px(26))
 		if UiKit.mono_font():
 			b.add_theme_font_override("font", UiKit.mono_font())
 		var slot := i
@@ -231,6 +242,12 @@ func _ready() -> void:
 	var heading := ConsoleStyle.heading(UiText.t("board"), 28)
 	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	board_head.add_child(heading)
+	_all_found = UiKit.label(UiText.t("all_found"), 20, ConsoleStyle.GOLD, false)
+	_all_found.name = "AllFound"
+	_all_found.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_all_found.add_theme_stylebox_override("normal", ConsoleStyle.panel(ConsoleStyle.GOLD, 0.3, Color(0.12, 0.09, 0.02, 0.92), 14, 6))
+	_all_found.visible = false
+	board_head.add_child(_all_found)
 	_board_more = UiKit.label("", 20, ConsoleStyle.CYAN, false)
 	_board_more.name = "BoardMore"
 	_board_more.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -252,7 +269,9 @@ func _ready() -> void:
 
 	GameState.clue_found.connect(func(_id):
 		_refresh_board()
-		_markers.queue_redraw())
+		_markers.queue_redraw()
+		if all_found():
+			_celebrate_all_found.call_deferred())
 	_refresh_board()
 	select(str(c.cameras[0].get("id", "")), 0)
 	if not Settings.tutorial_done and not "--smoke" in OS.get_cmdline_user_args():
@@ -553,7 +572,11 @@ func _refresh_slots() -> void:
 
 func _refresh_board() -> void:
 	var c := GameState.case_data
-	_count_label.text = UiText.t("evidence_count") % GameState.found_clues.size()
+	_count_label.text = "%d/%d" % [GameState.found_clues.size(), c.clues.size()]
+	var done := all_found()
+	_count_label.add_theme_color_override("font_color", ConsoleStyle.GOLD if done else ConsoleStyle.CYAN)
+	_count_box.add_theme_stylebox_override("panel", ConsoleStyle.angled(ConsoleStyle.PANEL_HI, ConsoleStyle.GOLD if done else ConsoleStyle.EDGE))
+	_all_found.visible = done
 	for child in _board.get_children():
 		_board.remove_child(child)  # now, so counts below never see old cards
 		child.queue_free()
@@ -618,6 +641,30 @@ func _refresh_board() -> void:
 		_board.add_child(card)
 	_board_scroll.scroll_vertical = 0
 	_update_board_more.call_deferred()
+
+
+## Every clue in the case (red herrings too) is on the board.
+func all_found() -> bool:
+	var c := GameState.case_data
+	return c != null and not c.clues.is_empty() and GameState.found_clues.size() >= c.clues.size()
+
+
+## The last clue was just found: a short gold moment, then on to the report.
+func _celebrate_all_found() -> void:
+	await get_tree().create_timer(1.2).timeout  # after the photo has landed
+	if not is_inside_tree():
+		return
+	_show_toast(UiText.t("all_found_toast"), ConsoleStyle.GOLD)
+	Sfx.play("stamp")
+	Haptics.play("correct")
+	_all_found.pivot_offset = _all_found.size / 2.0
+	var tw := create_tween()
+	tw.tween_property(_all_found, "scale", Vector2(1.25, 1.25), 0.15).set_trans(Tween.TRANS_BACK)
+	tw.tween_property(_all_found, "scale", Vector2.ONE, 0.2)
+	if is_instance_valid(_report_btn):
+		var rt := create_tween().set_loops(3)
+		rt.tween_property(_report_btn, "modulate", Color(1.4, 1.4, 1.4), 0.3)
+		rt.tween_property(_report_btn, "modulate", Color.WHITE, 0.3)
 
 
 ## "↓ N more" badge: cards whose top is below the visible part of the board.
@@ -783,6 +830,53 @@ func _close_hint() -> void:
 	if is_instance_valid(_hint):
 		_hint.queue_free()
 	_hint = null
+
+
+## ≡ menu. Everything found so far is already saved, so leaving loses nothing.
+var _menu: Control
+
+
+func open_menu() -> void:
+	close_menu()
+	player.pause()
+	_refresh_play_button()
+	var box := UiKit.vbox(16)
+	box.add_child(UiKit.story_label(UiText.t("menu_title"), 32, UiKit.ACCENT))
+	box.add_child(UiKit.label(UiText.t("menu_saved"), 22, UiKit.TEXT_DIM))
+	var items := [
+		["MenuResume", "menu_resume", ""],
+		["MenuCases", "to_cases", "cases"],
+		["MenuOptions", "options", "options"],
+		["MenuTitle", "to_title", "title"],
+	]
+	for it in items:
+		var b := UiKit.button(UiText.t(it[1]), 80 if it[2] == "" else 72)
+		b.name = it[0]
+		if it[2] == "":
+			ConsoleStyle.primary(b, "play")
+		var target: String = it[2]
+		b.pressed.connect(func(): _menu_go(target))
+		box.add_child(b)
+	_menu = _modal(box)
+	_menu.name = "Menu"
+
+
+func close_menu() -> void:
+	if is_instance_valid(_menu):
+		_menu.queue_free()
+	_menu = null
+
+
+func _menu_go(target: String) -> void:
+	close_menu()
+	if target == "":
+		player.play()
+		_refresh_play_button()
+		return
+	GameState.save_progress()
+	if target == "options":
+		load("res://scripts/ui/options_screen.gd").return_to = "investigation"
+	navigate.emit(target)
 
 
 ## First-run walkthrough: three short pages over the investigation screen.

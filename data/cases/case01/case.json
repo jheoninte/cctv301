@@ -60,6 +60,28 @@
         ]
       },
       {
+        "id": "when",
+        "prompt": "住人がマンションを出たのはいつ？",
+        "options": [
+          { "id": "t2340", "label": "23:40ごろ、配達員風の人物と一緒に" },
+          { "id": "t0310", "label": "03:10ごろ、フードで顔を隠して" },
+          { "id": "t0400", "label": "04:00ごろ、ガラス扉の外へ" }
+        ],
+        "miss": "住人が自分の意思で出たことはわかった。だが、出ていった時刻が合わない。白いスニーカーをもう一度確かめよう。",
+        "hint_clips": ["13", "15"]
+      },
+      {
+        "id": "box",
+        "prompt": "伝票のない箱はどうなった？",
+        "options": [
+          { "id": "courier_took", "label": "配達員風の人物が持ち帰った" },
+          { "id": "resident_took", "label": "住人が部屋に取り込んだ" },
+          { "id": "neighbor_took", "label": "別の住人が持ち去った" }
+        ],
+        "miss": "箱が消えたのは01:15より前。そのとき配達員風の人物は、もう階段を下りていた。",
+        "hint_clips": ["08", "06"]
+      },
+      {
         "id": "courier",
         "prompt": "配達員風の人物は誰？",
         "options": [
@@ -71,9 +93,11 @@
     ]
   },
   "solution": {
-    "answers": { "what": "left", "courier": "third_party" },
+    "answers": { "what": "left", "when": "t0310", "box": "resident_took", "courier": "third_party" },
     "evidence": {
       "what": ["bigger_bag", "white_sneakers", "small_bag"],
+      "when": ["white_sneakers", "door_closing", "bigger_bag", "lights_offscreen"],
+      "box": ["box_gone", "courier_stairs", "drunk_neighbor"],
       "courier": ["courier_return", "no_label_box", "courier_hides", "courier_stairs"]
     },
     "wrong_if": { "what": "abducted" }
@@ -81,7 +105,7 @@
   "verdicts": {
     "correct": {
       "title": "真相解明",
-      "text": "フードの人物は住人本人だった。住人は自分の意思で部屋を出た。そして、配達員を装って近づいた第三者がいる。この情報は管理会社に伝えられた。"
+      "text": "フードの人物は住人本人だった。住人は届いた箱を部屋に取り込み、03:10、自分の意思でマンションを出た。そして、配達員を装って近づいた第三者がいる。この情報は管理会社に伝えられた。"
     },
     "partial": {
       "title": "一部正解",
@@ -105,5 +129,14 @@
     "三日後、管理会社に一通のメールが届いた。",
     "「しばらく部屋には戻りません。あの人が、また来るかもしれないから」",
     "箱を置いていった“配達員”が誰なのか。それはまだ、誰も知らない。"
+  ],
+  "reconstruction": [
+    { "clip": "01", "text": "住人は、小さなバッグひとつで帰宅した。" },
+    { "clip": "05", "text": "配達員を装った人物が、伝票のない箱を301号室の前に置いた。ノックはしない。" },
+    { "clip": "06", "text": "その人物はエレベーターを避け、非常階段で姿を消した。" },
+    { "clip": "08", "text": "箱は消えていた。住人が部屋に取り込んだのだ。" },
+    { "clip": "12", "text": "フードをかぶった住人が、膨らんだバッグを担いで階段を下りる。" },
+    { "clip": "13", "text": "白いスニーカー。住人は自分の意思で、マンションを出た。" },
+    { "clip": "16", "text": "そして、あの“配達員”が戻ってきた。住人は、もういない。" }
   ]
 }

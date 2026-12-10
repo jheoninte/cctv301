@@ -2,14 +2,40 @@ class_name Verdict
 extends RefCounted
 ## Pure report evaluation. No scene access, so it is easy to unit test.
 ## Results: "correct", "partial", "partial_evidence", "wrong".
+##
+## Each question takes an answer and EVIDENCE_PICKS supporting clues (fewer
+## when the solution only accepts fewer). Every pick must be one the solution
+## accepts for that question, and the same clue cannot be used twice.
+
+const EVIDENCE_PICKS := 2
+
+
+## How many clues the report asks for on this question.
+static func picks_needed(case_data: CaseData, qid: String) -> int:
+	var allowed: Array = case_data.raw.get("solution", {}).get("evidence", {}).get(qid, [])
+	return clampi(allowed.size(), 1, EVIDENCE_PICKS)
+
+
+## A saved / submitted evidence value as a list of clue ids ("" dropped).
+## Older saves hold one id as a String.
+static func picks(value: Variant) -> Array[String]:
+	var out: Array[String] = []
+	if value is Array:
+		for v in value:
+			if str(v) != "":
+				out.append(str(v))
+	elif str(value) != "":
+		out.append(str(value))
+	return out
 
 
 ## answers: question id -> option id
-## evidence: question id -> clue id the player attached
+## evidence: question id -> Array of clue ids (or one clue id)
 static func evaluate(case_data: CaseData, answers: Dictionary, evidence: Dictionary) -> Dictionary:
 	var solution: Dictionary = case_data.raw.get("solution", {})
 	var expected: Dictionary = solution.get("answers", {})
 	var result := "correct"
+	var missed := {}  # the first question answered wrong (for its own hint text)
 
 	var wrong_if: Dictionary = solution.get("wrong_if", {})
 	for qid in wrong_if:
@@ -17,23 +43,40 @@ static func evaluate(case_data: CaseData, answers: Dictionary, evidence: Diction
 			result = "wrong"
 
 	if result == "correct":
-		for qid in expected:
-			if str(answers.get(qid, "")) != str(expected[qid]):
+		for q in case_data.raw.get("report", {}).get("questions", []):
+			var qid := str(q.get("id", ""))
+			if expected.has(qid) and str(answers.get(qid, "")) != str(expected[qid]):
 				result = "partial"
+				missed = q
+				break
 
 	if result == "correct":
 		var valid: Dictionary = solution.get("evidence", {})
 		for qid in valid:
-			var picked := str(evidence.get(qid, ""))
+			var picked := picks(evidence.get(qid, []))
 			var allowed: Array = valid[qid]
-			if not allowed.has(picked):
+			var unique := {}
+			for p in picked:
+				unique[p] = true
+			var ok := picked.size() >= picks_needed(case_data, qid) and unique.size() == picked.size()
+			for p in picked:
+				if not allowed.has(p):
+					ok = false
+			if not ok:
 				result = "partial_evidence"
 
 	var verdict_text: Dictionary = case_data.raw.get("verdicts", {}).get(result, {})
 	var hints: Array = case_data.raw.get("hints", {}).get(result, [])
+	var text := str(verdict_text.get("text", ""))
+	if not missed.is_empty():
+		# A question can say what was missed, and where to look again.
+		if str(missed.get("miss", "")) != "":
+			text = str(missed["miss"])
+		if not (missed.get("hint_clips", []) as Array).is_empty():
+			hints = missed["hint_clips"]
 	return {
 		"result": result,
 		"title": str(verdict_text.get("title", result)),
-		"text": str(verdict_text.get("text", "")),
+		"text": text,
 		"hint_clips": hints.duplicate(),
 	}

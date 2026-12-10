@@ -38,25 +38,47 @@
   ],
   "report": {
     "questions": [
-      {"id": "what", "prompt": "煙の原因は？", "options": [
-        {"id": "cigarette", "label": "タバコの吸い殻"},
-        {"id": "battery", "label": "捨てられたモバイルバッテリー"},
-        {"id": "arson", "label": "外部の人間による放火"}
-      ]},
-      {"id": "who", "prompt": "火元の袋を出したのは？", "options": [
-        {"id": "r205", "label": "205号室の男性"},
-        {"id": "r203", "label": "203号室の女性"},
-        {"id": "outsider", "label": "マンションの外の人物"}
-      ]}
+      {
+        "id": "what",
+        "prompt": "煙の原因は？",
+        "options": [
+          { "id": "cigarette", "label": "タバコの吸い殻" },
+          { "id": "battery", "label": "捨てられたモバイルバッテリー" },
+          { "id": "arson", "label": "外部の人間による放火" }
+        ],
+        "miss": "深夜、ゴミ置き場に近づいた人物はいない。火は袋の中から出ている。",
+        "hint_clips": ["07", "10"]
+      },
+      {
+        "id": "who",
+        "prompt": "火元の袋を出したのは？",
+        "options": [
+          { "id": "r205", "label": "205号室の男性" },
+          { "id": "r203", "label": "203号室の女性" },
+          { "id": "outsider", "label": "マンションの外の人物" }
+        ]
+      },
+      {
+        "id": "ashtray",
+        "prompt": "205号室の男性は、吸い殻をどうした？",
+        "options": [
+          { "id": "dumped", "label": "ゴミ置き場に捨てた" },
+          { "id": "carried", "label": "携帯灰皿に入れて持ち帰った" },
+          { "id": "street", "label": "植え込みに捨てた" }
+        ],
+        "miss": "205号室の男性がタバコを消したあと、何をしたかを見直そう。",
+        "hint_clips": ["06"]
+      }
     ]
   },
   "solution": {
-    "answers": {"what": "battery", "who": "r203"},
+    "answers": { "what": "battery", "who": "r203", "ashtray": "carried" },
     "evidence": {
       "what": ["swollen_battery", "fire_spot", "pocket_ashtray", "nobody_came"],
-      "who": ["bag_position", "swollen_battery"]
+      "who": ["bag_position", "swollen_battery", "fire_spot"],
+      "ashtray": ["pocket_ashtray", "nobody_came"]
     },
-    "wrong_if": {"what": "cigarette"}
+    "wrong_if": { "what": "cigarette" }
   },
   "verdicts": {
     "correct": {"title": "真相解明", "text": "火元は203号室の住人が燃えるゴミに混ぜた、膨らんだモバイルバッテリーだった。悪意はなく、捨て方を知らなかっただけだ。205号室の住人への疑いは晴れ、管理会社は電池の正しい捨て方を掲示した。"},
@@ -73,5 +95,12 @@
     "翌朝、203号室の住人が管理人室を訪ねてきた。",
     "「知らなかったんです」と、何度も頭を下げたという。",
     "205号室の住人は、今日も外で携帯灰皿を手にしている。"
+  ],
+  "reconstruction": [
+    { "clip": "02", "text": "203号室の女性が、膨らんだモバイルバッテリーを燃えるゴミの袋に入れる。" },
+    { "clip": "01", "text": "その袋は、ゴミ置き場の手前左の山に置かれた。" },
+    { "clip": "06", "text": "205号室の男性はタバコを消し、吸い殻を携帯灰皿にしまった。" },
+    { "clip": "07", "text": "深夜。ゴミ置き場には、誰も近づいていない。" },
+    { "clip": "10", "text": "明け方。手前左の袋の中で、バッテリーが発火した。" }
   ]
 }

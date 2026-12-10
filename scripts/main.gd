@@ -11,6 +11,7 @@ const SCREENS := {
 	"report": preload("res://scripts/ui/report_screen.gd"),
 	"verdict": preload("res://scripts/ui/verdict_screen.gd"),
 	"options": preload("res://scripts/ui/options_screen.gd"),
+	"reconstruction": preload("res://scripts/ui/reconstruction_screen.gd"),
 }
 
 var current: ScreenBase

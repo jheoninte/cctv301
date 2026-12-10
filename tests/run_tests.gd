@@ -51,18 +51,55 @@ func _test_case_loads() -> void:
 
 func _test_verdicts() -> void:
 	var c := _case()
-	var good_ev := {"what": "bigger_bag", "courier": "courier_return"}
-	var r := Verdict.evaluate(c, {"what": "left", "courier": "third_party"}, good_ev)
+	var good := {"what": "left", "when": "t0310", "box": "resident_took", "courier": "third_party"}
+	var good_ev := {"what": ["bigger_bag", "small_bag"], "when": ["white_sneakers", "door_closing"],
+		"box": ["box_gone", "courier_stairs"], "courier": ["courier_return", "no_label_box"]}
+	check(c.raw["report"]["questions"].size() >= 3, "case01 report has 3+ questions")
+	var r := Verdict.evaluate(c, good, good_ev)
 	check(r.result == "correct", "correct answer -> correct (got %s)" % r.result)
-	r = Verdict.evaluate(c, {"what": "abducted", "courier": "third_party"}, good_ev)
+	var bad := good.duplicate()
+	bad["what"] = "abducted"
+	r = Verdict.evaluate(c, bad, good_ev)
 	check(r.result == "wrong", "abducted -> wrong (got %s)" % r.result)
 	check(not r.hint_clips.is_empty(), "wrong gives hint clips")
-	r = Verdict.evaluate(c, {"what": "left", "courier": "resident"}, good_ev)
+	bad = good.duplicate()
+	bad["courier"] = "resident"
+	r = Verdict.evaluate(c, bad, good_ev)
 	check(r.result == "partial", "left + resident -> partial (got %s)" % r.result)
-	r = Verdict.evaluate(c, {"what": "left", "courier": "real_courier"}, good_ev)
-	check(r.result == "partial", "left + real courier -> partial (got %s)" % r.result)
-	r = Verdict.evaluate(c, {"what": "left", "courier": "third_party"}, {"what": "drunk_neighbor", "courier": "courier_return"})
-	check(r.result == "partial_evidence", "red herring evidence -> partial_evidence (got %s)" % r.result)
+	bad = good.duplicate()
+	bad["when"] = "t0400"
+	r = Verdict.evaluate(c, bad, good_ev)
+	check(r.result == "partial" and r.text == str(c.raw["report"]["questions"][1]["miss"]),
+		"a wrong time says what was missed (got %s)" % r.text)
+	check(r.hint_clips == ["13", "15"], "a missed question points at its own clips")
+	var ev2 := good_ev.duplicate()
+	ev2["what"] = ["bigger_bag", "drunk_neighbor"]
+	r = Verdict.evaluate(c, good, ev2)
+	check(r.result == "partial_evidence", "one wrong clue of two -> partial_evidence (got %s)" % r.result)
+	ev2["what"] = ["bigger_bag", "bigger_bag"]
+	r = Verdict.evaluate(c, good, ev2)
+	check(r.result == "partial_evidence", "the same clue twice does not count (got %s)" % r.result)
+	ev2["what"] = ["bigger_bag"]
+	r = Verdict.evaluate(c, good, ev2)
+	check(r.result == "partial_evidence", "one clue where two are asked -> partial_evidence (got %s)" % r.result)
+	check(Verdict.picks("small_bag") == ["small_bag"], "an old save with one clue still loads")
+	# Every case: answers exist, each question accepts 2+ clues that are real, reconstruction clips exist.
+	for n in range(1, 5):
+		var cc := CaseData.load_from_file("res://data/cases/case%02d/case.json" % n)
+		var sol: Dictionary = cc.raw["solution"]
+		for q in cc.raw["report"]["questions"]:
+			var qid := str(q["id"])
+			var opts := []
+			for o in q["options"]:
+				opts.append(str(o["id"]))
+			check(opts.has(str(sol["answers"].get(qid, ""))), "case%02d %s has its answer among the options" % [n, qid])
+			check((sol["evidence"].get(qid, []) as Array).size() >= 2, "case%02d %s accepts two clues" % [n, qid])
+			for id in sol["evidence"].get(qid, []):
+				check(not cc.clue(str(id)).is_empty(), "case%02d evidence %s is a clue" % [n, id])
+			for clip in q.get("hint_clips", []):
+				check(not cc.clip_by_id(str(clip)).is_empty(), "case%02d hint clip %s exists" % [n, clip])
+		check(Reconstruction.steps(cc).size() == (cc.raw.get("reconstruction", []) as Array).size() and Reconstruction.has_steps(cc),
+			"case%02d reconstruction clips all exist" % n)
 
 
 func _test_timestamp() -> void:
@@ -127,15 +164,19 @@ func _test_hint() -> void:
 	check(first == str(ev["what"][0]), "first hint is the first listed clue (got %s)" % first)
 	check(not c.clip_by_id(str(c.clue(first).get("clip", ""))).is_empty(), "hint clue has a clip")
 	# A question already covered is skipped in favour of one with no evidence.
-	var h := Hint.next_clue(c, ["small_bag"])
-	check(ev["courier"].has(h), "hint goes to the uncovered question (got %s)" % h)
+	var h := Hint.next_clue(c, ["small_bag", "bigger_bag", "white_sneakers", "door_closing", "box_gone", "courier_stairs", "drunk_neighbor"])
+	check(ev["courier"].has(h), "hint goes to the question still short of clues (got %s)" % h)
+	h = Hint.next_clue(c, ["small_bag"])
+	check(ev["what"].has(h), "one clue is not enough: the report asks for two (got %s)" % h)
 	# Already hinted clues are passed over while others remain.
 	h = Hint.next_clue(c, [], [first])
 	check(h != first and h != "", "second hint points somewhere new (got %s)" % h)
 	# Never a clue that was already found, never a red herring.
 	var all_valid: Array = []
 	for q in ev:
-		all_valid.append_array(ev[q])
+		for id in ev[q]:
+			if not all_valid.has(id):
+				all_valid.append(id)  # a clue can back more than one question
 	var found: Array = []
 	for i in 20:
 		h = Hint.next_clue(c, found)

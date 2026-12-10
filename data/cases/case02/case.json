@@ -39,25 +39,47 @@
   ],
   "report": {
     "questions": [
-      {"id": "what", "prompt": "電動自転車を持ち出したのは誰？", "options": [
-        {"id": "outsider", "label": "外部の自転車泥棒"},
-        {"id": "other_resident", "label": "別の住人"},
-        {"id": "owner", "label": "持ち主本人"}
-      ]},
-      {"id": "why", "prompt": "自転車はどうなった？", "options": [
-        {"id": "sold", "label": "売られた（盗難保険も請求）"},
-        {"id": "borrowed", "label": "知人に貸しただけ"},
-        {"id": "repair", "label": "修理に出された"}
-      ]}
+      {
+        "id": "what",
+        "prompt": "電動自転車を持ち出したのは誰？",
+        "options": [
+          { "id": "outsider", "label": "外部の自転車泥棒" },
+          { "id": "other_resident", "label": "別の住人" },
+          { "id": "owner", "label": "持ち主本人" }
+        ],
+        "miss": "チェーンを外したのは鍵を持つ人物だ。その夜、鍵束を回していたのは誰か。",
+        "hint_clips": ["05", "04"]
+      },
+      {
+        "id": "how",
+        "prompt": "チェーンはどうやって外された？",
+        "options": [
+          { "id": "cut", "label": "工具で切断された" },
+          { "id": "key", "label": "鍵で開けられた" },
+          { "id": "unlocked", "label": "最初から施錠されていなかった" }
+        ],
+        "miss": "チェーンには切られた跡も、残された部品もない。外した方法を見直そう。",
+        "hint_clips": ["01", "04"]
+      },
+      {
+        "id": "why",
+        "prompt": "自転車はどうなった？",
+        "options": [
+          { "id": "sold", "label": "売られた（盗難保険も請求）" },
+          { "id": "borrowed", "label": "知人に貸しただけ" },
+          { "id": "repair", "label": "修理に出された" }
+        ]
+      }
     ]
   },
   "solution": {
-    "answers": {"what": "owner", "why": "sold"},
+    "answers": { "what": "owner", "how": "key", "why": "sold" },
     "evidence": {
       "what": ["key_unlock", "elevator_keys", "no_cut_chain", "gray_hoodie"],
-      "why": ["envelope"]
+      "how": ["blue_chain", "key_unlock", "no_cut_chain"],
+      "why": ["envelope", "elevator_keys", "no_cut_chain"]
     },
-    "wrong_if": {"what": "outsider"}
+    "wrong_if": { "what": "outsider" }
   },
   "verdicts": {
     "correct": {"title": "真相解明", "text": "自転車を持ち出したのは402号室の住人本人だった。深夜、自分の鍵でチェーンを外し、外で待っていた女性に自転車を売り渡した。そのうえで盗難保険を請求しようとしていた。報告書は保険会社に送られた。"},
@@ -74,5 +96,13 @@
     "保険金の請求は、その日のうちに取り下げられた。",
     "翌月、402号室の住人は静かに引っ越していった。",
     "防犯カメラの映像が、またひとつ嘘を暴いた。"
+  ],
+  "reconstruction": [
+    { "clip": "01", "text": "402号室の住人が、白い電動自転車を青いチェーンで施錠する。" },
+    { "clip": "03", "text": "グレーのパーカー姿で、ヘルメットを手に帰宅。" },
+    { "clip": "05", "text": "深夜。同じ男が鍵束を回しながら、一人で1階へ降りていく。" },
+    { "clip": "04", "text": "フードの男は、自分の鍵でチェーンを外した。切る必要はなかった。" },
+    { "clip": "07", "text": "切られたチェーンは、どこにもない。" },
+    { "clip": "09", "text": "外で待っていた女性が自転車を押して去り、男は白い封筒をしまった。" }
   ]
 }
