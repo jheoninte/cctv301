@@ -13,15 +13,16 @@ orb=cv2.ORB_create(3000); bf=cv2.BFMatcher(cv2.NORM_HAMMING,crossCheck=True)
 def feat(f):
     g=cv2.cvtColor(f,cv2.COLOR_BGR2GRAY); g=cv2.GaussianBlur(g,(5,5),0); return orb.detectAndCompute(g,None)
 # each frame estimated directly against frame 0 (falls back to the previous estimate)
-ref=feat(frames[0]); Ms=[np.eye(3)]
-for f in frames[1:]:
+KF=cv2.resize(cv2.imread(sys.argv[5]),(W,H)) if len(sys.argv)>5 else None
+ref=feat(KF if KF is not None else frames[0]); Ms=[] if KF is not None else [np.eye(3)]
+for f in (frames if KF is not None else frames[1:]):
     cur=feat(f); M=None
     if cur[1] is not None:
         m=sorted(bf.match(ref[1],cur[1]),key=lambda x:x.distance)[:800]
         if len(m)>=15:
             a=np.float32([ref[0][x.queryIdx].pt for x in m]); b=np.float32([cur[0][x.trainIdx].pt for x in m])
             M,_=cv2.estimateAffinePartial2D(b,a,ransacReprojThreshold=1.5,maxIters=5000,confidence=0.999)
-    if M is None: Ms.append(Ms[-1]); continue
+    if M is None: Ms.append(Ms[-1] if Ms else np.eye(3)); continue
     A=np.eye(3); A[:2]=M; Ms.append(A)
 # smooth (moving average over 9 frames) to remove estimate jitter
 P=np.array([[m[0,2],m[1,2],np.arctan2(m[1,0],m[0,0]),np.hypot(m[0,0],m[1,0])] for m in Ms])
@@ -46,6 +47,11 @@ Zf=np.array([[need,0,W/2*(1-need)],[0,need,H/2*(1-need)],[0,0,1]])
 vcodec=['-c:v','libtheora','-q:v','7','-c:a','libvorbis','-q:a','3'] if dst.endswith('.ogv') else ['-c:v','libx264','-crf','16','-pix_fmt','yuv420p','-c:a','aac']
 p=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r',str(fps),'-i','-','-i',src,'-map','0:v','-map','1:a?']+vcodec+[dst],stdin=subprocess.PIPE)
 base=frames[0].astype(np.float32); ones=np.full((H,W),255,np.uint8)
+if KF is not None:
+    kw=KF.astype(np.float32)
+    for c in range(3):
+        kw[...,c]=(kw[...,c]-kw[...,c].mean())/(kw[...,c].std()+1e-3)*base[...,c].std()+base[...,c].mean()
+    base=np.clip(kw,0,255); ones=np.full((H,W),255,np.uint8)
 for f,pp in zip(frames,S):
     T=mat(pp)[:2]
     w=cv2.warpAffine(f,T,(W,H),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_CONSTANT)
