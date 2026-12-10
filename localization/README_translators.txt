@@ -1,9 +1,14 @@
 CCTV 301号室 로컬라이징 시트 (원문: 일본어)  /  Localization sheet (source: Japanese)
-생성 기준: GitHub jheoninte/cctv301, 브랜치 claude/console-ui, 커밋 59cc1ef (2026-12-09)
+생성 기준: GitHub jheoninte/cctv301, 브랜치 claude/console-ui, 커밋 f323b29 (2026-12-10)
+지금 게임에 들어간 번역이 이미 채워져 있습니다. 다듬을 칸만 고쳐 쓰면 됩니다.
 
-■ 채울 칸
-  'strings' 시트의 노란 칸 ko / en / zh_CN(간체) / zh_TW(번체) 네 열만 채워 주세요.
-  key, source_file, context_ko, max_len, ja 열은 수정하지 마세요. (행 순서·추가·삭제도 하지 않기)
+■ 고칠 칸
+  'strings' 시트의 노란 칸 ko / en / zh_CN(간체) / zh_TW(번체) 네 열만 고쳐 주세요.
+  key, status, source_file, context_ko, max_len, ja 열은 수정하지 마세요. (행 순서·추가·삭제도 하지 않기)
+  status 열(분홍): NEW = 첫 번역 시트(12/9) 이후 새로 생긴 문장 (사건 5, 미끼 증거, 옵션 화면, 막 구성, 예고 등),
+                   JA 변경 = 일본어 원문이 그 뒤에 바뀐 문장. 이 행들은 Claude가 번역한 것이라 우선 검토를 추천합니다.
+                   길이 초과 = 어느 언어가 max_len을 넘는 문장 (줄이면 좋지만, 화면에서 자동 줄바꿈되는 곳도 많아 필수는 아님).
+                   필터(▼)로 status만 골라 볼 수 있습니다.
   하고 싶은 말(문장 구조를 바꿔야 함, 길이가 넘침, 의미가 애매함 등)은 translator_note 열에.
   빈 칸으로 두면 그 언어에서는 일본어 원문이 나옵니다.
 
@@ -26,11 +31,16 @@ CCTV 301号室 로컬라이징 시트 (원문: 일본어)  /  Localization sheet
   용어 통일 추천: 異常をマーク=Mark Anomaly / 이상 마크 / 标记异常 / 標記異常,  証拠=evidence/증거/证据/證據,  報告書=report/보고서/报告书/報告書,
                  事件ファイル=Case Files/사건 파일/案件档案/案件檔案,  配達員風の人物=courier-like person/배달원 차림의 인물.
 
+■ 이미 정해서 반영한 용어 (플레이테스트 반영, 바꾸려면 전체를 같이 바꿔 주세요)
+  管理会社 → ko 관리사무소 / zh_TW 管委會 / zh_CN 物业管理公司
+  301号室 → ko 301호 / en Room 301 / zh_TW 301號房 / zh_CN 301室 (타이틀은 301号监控室)
+  宅配便 → zh_TW 宅配 / zh_CN 快递
+
 ■ key 읽는 법
   ui.*        고정 UI 문구 (scripts/ui/ui_text.gd)
   fmt.*       날짜 형식 등 코드에 박혀 있는 문구
   ios.*       iOS 권한 팝업·홈 화면 앱 이름 (Apple 심사에서 보는 문구)
-  index.*     사건 목록 제목, 인앱 구매 팩 이름 (data/cases/index.json)
+  index.*     사건 목록 제목·예고, 막(第一幕) 이름, 인앱 구매 상품 이름 (data/cases/index.json)
   case.caseNN.*  사건 내용 (data/cases/caseNN/case.json): 제목, 브리핑, 카메라 이름, 클립 설명, 증거 카드, 보고서 질문·답, 판정 문장
   context_ko 열에 '(현재 미사용)'이라 적힌 행은 지금 화면에 안 나오므로 건너뛰어도 됩니다. clip.*.desc 도 우선순위 낮음.
 
