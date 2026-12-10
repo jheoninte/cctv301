@@ -500,14 +500,21 @@ func _run() -> void:
 	await _frames()
 	if main.current.find_child("Act_1", true, false) == null or main.current.find_child("Act_2", true, false) == null:
 		return _fail("case files have no act headers")
-	var coming := main.current.find_child("Case_case05", true, false) as Button
-	if coming == null or not coming.disabled:
-		return _fail("a case not in this version should be listed but closed")
+	var coming_id := ""
+	for e in Store.cases:
+		if not Store.case_installed(e):
+			coming_id = str(e.get("id", ""))
+			break
+	if coming_id != "":
+		var coming := main.current.find_child("Case_" + coming_id, true, false) as Button
+		if coming == null or not coming.disabled:
+			return _fail("a case not in this version should be listed but closed")
 	await _shot("8_case_files_acts")
 	# End of act 1: after case 4 the interlude names act 2 and leads to the case files.
 	var saved_solved := Settings.solved.duplicate()
-	for cid in ["case01", "case02", "case03", "case04"]:
-		Settings.solved[cid] = true
+	for e in Store.cases:
+		if Store.case_installed(e):
+			Settings.solved[str(e["id"])] = true
 	if not GameState.start_case("res://data/cases/case04/case.json"):
 		return _fail("case04 did not load")
 	main.go("interlude")
@@ -516,14 +523,15 @@ func _run() -> void:
 	await _frames()
 	if main.current.find_child("NextAct", true, false) == null:
 		return _fail("interlude does not name the next act")
-	var to_files := main.current.find_child("NextButton", true, false) as Button
-	if to_files == null or main.current.find_child("ComingNote", true, false) == null:
-		return _fail("interlude without the next case should say it is coming")
+	var next_ready := Store.case_installed(Store.case_entry("case05"))
+	var to_next := main.current.find_child("NextButton", true, false) as Button
+	if to_next == null or (main.current.find_child("ComingNote", true, false) == null) == (not next_ready):
+		return _fail("interlude should say the next case is coming only when it is not playable")
 	await _shot("9_interlude")
-	to_files.pressed.emit()
+	to_next.pressed.emit()
 	await _frames()
-	if main.current_name != "cases":
-		return _fail("interlude did not return to the case files")
+	if main.current_name != ("briefing" if next_ready else "cases"):
+		return _fail("interlude did not lead to the next case (or the case files)")
 	# The title's main button now continues; with every installed case solved it opens the files.
 	main.go("title")
 	await _frames()
