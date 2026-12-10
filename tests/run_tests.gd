@@ -88,6 +88,7 @@ func _test_verdicts() -> void:
 	ev2["what"] = ["bigger_bag", "drunk_neighbor"]
 	r = Verdict.evaluate(c, good, ev2)
 	check(r.result == "partial_evidence", "one wrong clue of two -> partial_evidence (got %s)" % r.result)
+	check(r.bad_picks.get("what", []) == ["drunk_neighbor"], "the clue that does not back the answer is named (got %s)" % [r.bad_picks])
 	ev2["what"] = ["bigger_bag", "bigger_bag"]
 	r = Verdict.evaluate(c, good, ev2)
 	check(r.result == "partial_evidence", "the same clue twice does not count (got %s)" % r.result)
@@ -180,6 +181,19 @@ func _test_hint() -> void:
 	check(ev["courier"].has(h), "hint goes to the question still short of clues (got %s)" % h)
 	h = Hint.next_clue(c, ["small_bag"])
 	check(ev["what"].has(h), "one clue is not enough: the report asks for two (got %s)" % h)
+
+	# After a report gets "when" wrong, the hint starts from that question's clues,
+	# and points back at one already found rather than somewhere unrelated.
+	var when_clues: Array = c.raw["solution"]["evidence"]["when"]
+	var fh := Hint.next_clue(c, [], [], [], ["when"])
+	check(when_clues.has(fh), "hint after a wrong 'when' points at a 'when' clue (got %s)" % fh)
+	var all_found: Array = []
+	for cl in c.clues:
+		all_found.append(str(cl) if cl is String else str(cl.get("id", "")))
+	fh = Hint.next_clue(c, all_found, [], [], ["when"])
+	check(when_clues.has(fh) and Hint.focus_question(c, fh, ["when"]) == "when", "hint re-points at a found clue of the wrong question")
+	check(Hint.next_clue(c, all_found) == "", "no focus and all found: no hint")
+	check(not Hint.real_clues(c).has("stair_flicker") and c.clue("stair_flicker").size() > 0, "decoys are not real clues")
 	# Already hinted clues are passed over while others remain.
 	h = Hint.next_clue(c, [], [first])
 	check(h != first and h != "", "second hint points somewhere new (got %s)" % h)

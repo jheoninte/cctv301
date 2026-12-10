@@ -139,6 +139,16 @@ func _slot_button() -> Button:
 	where.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(where)
 	b.add_child(v)
+	# × on a photo the last verdict said does not back this answer (from the 2nd report on).
+	var bad := UiKit.label("×", 72, UiKit.ALERT, false)
+	bad.name = "Bad"
+	bad.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bad.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	bad.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	bad.offset_right = -10
+	bad.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bad.visible = false
+	b.add_child(bad)
 	return b
 
 
@@ -176,6 +186,7 @@ func _refresh() -> void:
 			if id == "":
 				ready = false
 			var filled: Control = b.get_node("Filled")
+			(b.get_node("Bad") as Label).visible = id != "" and is_bad_pick(qid, id)
 			filled.visible = id != "" and not GameState.found_clues.is_empty()
 			if GameState.found_clues.is_empty():
 				b.disabled = true
@@ -216,6 +227,13 @@ func _style_slot(b: Button, filled: bool) -> void:
 		b.add_theme_stylebox_override(state, sb)
 	b.add_theme_color_override("font_color", ConsoleStyle.TEXT if filled else ConsoleStyle.TEXT_DIM)
 	b.add_theme_color_override("font_disabled_color", Color(ConsoleStyle.TEXT_DIM, 0.7))
+
+
+## The last verdict (2nd partly right report or later) said this clue does not back qid.
+func is_bad_pick(qid: String, clue_id: String) -> bool:
+	if GameState.last_verdict.is_empty() or GameState.verdict_stage() < 2:
+		return false
+	return (GameState.last_verdict.get("bad_picks", {}).get(qid, []) as Array).has(clue_id)
 
 
 func is_picker_chosen(qid: String, evidence: bool = false) -> bool:

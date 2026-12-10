@@ -57,6 +57,7 @@ static func evaluate(case_data: CaseData, answers: Dictionary, evidence: Diction
 
 	# Answers all right: which questions are not backed by their clues.
 	var weak_qs: Array[String] = []
+	var bad_picks := {}  # question id -> picked clues that do not back it (or picked twice)
 	if result == "correct":
 		var valid: Dictionary = solution.get("evidence", {})
 		for q in questions:
@@ -69,9 +70,13 @@ static func evaluate(case_data: CaseData, answers: Dictionary, evidence: Diction
 			for p in picked:
 				unique[p] = true
 			var ok := picked.size() >= picks_needed(case_data, qid) and unique.size() == picked.size()
+			var bad: Array[String] = []
 			for p in picked:
-				if not allowed.has(p):
+				if not allowed.has(p) or bad.has(p):
 					ok = false
+					bad.append(p)
+			if not bad.is_empty():
+				bad_picks[qid] = bad
 			if not ok:
 				weak_qs.append(qid)
 		if not weak_qs.is_empty():
@@ -104,8 +109,20 @@ static func evaluate(case_data: CaseData, answers: Dictionary, evidence: Diction
 		"wrong_questions": wrong_qs,
 		"weak_questions": weak_qs,
 		"misses": misses,
+		"bad_picks": bad_picks,
 		"question_count": questions.size(),
 	}
+
+
+## The right answer's label for a question ("" if unknown).
+static func answer_label(case_data: CaseData, qid: String) -> String:
+	var expected := str(case_data.raw.get("solution", {}).get("answers", {}).get(qid, ""))
+	for q in case_data.raw.get("report", {}).get("questions", []):
+		if str(q.get("id", "")) == qid:
+			for o in q.get("options", []):
+				if str(o.get("id", "")) == expected:
+					return str(o.get("label", ""))
+	return ""
 
 
 ## The prompt of a report question, for naming it on the verdict.

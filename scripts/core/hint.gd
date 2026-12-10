@@ -9,9 +9,43 @@ extends RefCounted
 ##      (a ★ from a wrong report already points there for free),
 ##   3. the order the clues are listed in the solution.
 ## Returns "" when every clue the solution can use has been found.
+##
+## focus: questions the last report got wrong. Their clues come first, and when
+## the player already has them all, the hint points back at one of them (the
+## footage was found but read wrong) instead of somewhere unrelated.
 
 
-static func next_clue(case_data: CaseData, found: Array, hinted: Array = [], starred_clips: Array = []) -> String:
+static func next_clue(case_data: CaseData, found: Array, hinted: Array = [], starred_clips: Array = [], focus: Array = []) -> String:
+	var evidence_all: Dictionary = case_data.raw.get("solution", {}).get("evidence", {})
+	for qid in focus:
+		var unfound: Array[String] = []
+		var rewatch: Array[String] = []
+		for clue_id in evidence_all.get(qid, []):
+			var id := str(clue_id)
+			if not found.has(id):
+				unfound.append(id)
+			elif not hinted.has(id):
+				rewatch.append(id)
+		for id in unfound:
+			if not hinted.has(id):
+				return id
+		if not unfound.is_empty():
+			return unfound[0]
+		if not rewatch.is_empty():
+			return rewatch[0]
+	return _next_any(case_data, found, hinted, starred_clips)
+
+
+## The focus question a hinted clue answers ("" if none).
+static func focus_question(case_data: CaseData, clue_id: String, focus: Array) -> String:
+	var evidence: Dictionary = case_data.raw.get("solution", {}).get("evidence", {})
+	for qid in focus:
+		if (evidence.get(qid, []) as Array).has(clue_id):
+			return str(qid)
+	return ""
+
+
+static func _next_any(case_data: CaseData, found: Array, hinted: Array, starred_clips: Array) -> String:
 	var evidence: Dictionary = case_data.raw.get("solution", {}).get("evidence", {})
 	var missing: Array[String] = []  # questions still short of valid clues
 	var all_valid: Array[String] = []
@@ -41,6 +75,17 @@ static func next_clue(case_data: CaseData, found: Array, hinted: Array = [], sta
 		if not hinted.has(id):
 			return id
 	return candidates[0] if not candidates.is_empty() else ""
+
+
+## Clues that back some answer (everything else on the board is a decoy).
+static func real_clues(case_data: CaseData) -> Array[String]:
+	var out: Array[String] = []
+	var evidence: Dictionary = case_data.raw.get("solution", {}).get("evidence", {})
+	for qid in evidence:
+		for clue_id in evidence[qid]:
+			if not out.has(str(clue_id)):
+				out.append(str(clue_id))
+	return out
 
 
 static func _add(list: Array[String], id: String, found: Array) -> void:

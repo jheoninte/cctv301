@@ -81,9 +81,8 @@ func _case_button(entry: Dictionary) -> Control:
 	if unlocked and installed:
 		# Saved progress: how far along the board is (「捜査中　証拠 4/11」).
 		var found := GameState.saved_found_count(id)
-		var total := _clue_total(str(entry.get("path", "")))
-		if found >= 0 and total > 0:
-			var line := UiText.t("evidence_of") % [found, total]
+		if found >= 0:
+			var line := UiText.t("evidence_count") % found
 			state = (state + "　" + line) if Settings.solved.has(id) else (UiText.t("case_in_progress") + "　" + line)
 	# Card: keyframe thumbnail + number/title, state, and a one-line synopsis
 	# (the briefing's key line), shown for locked cases too.

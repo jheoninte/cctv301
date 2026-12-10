@@ -258,6 +258,12 @@ func _run() -> void:
 	if absf(inv.player.get_time() - float(GameState.found_at["courier_stairs"])) > 0.5:
 		return _fail("jump did not seek to the marked time")
 
+	# 0.5x slow motion.
+	inv.set_slow(true)
+	if inv.player.speed != 0.5 or not inv.find_child("SlowButton", true, false).button_pressed:
+		return _fail("slow motion did not turn on")
+	inv.set_slow(false)
+
 	# ≡ menu: options and back keeps the case and its evidence.
 	var had := GameState.found_clues.size()
 	inv.open_menu()
@@ -276,8 +282,8 @@ func _run() -> void:
 	inv = main.current
 	if inv.current_camera != "C3" or inv.current_slot != 1 or absf(inv.player.get_time() - float(GameState.found_at["courier_stairs"])) > 0.6:
 		return _fail("back from options lost the camera / time slot being watched (%s %d)" % [inv.current_camera, inv.current_slot])
-	if inv.all_found() != (had == GameState.case_data.clues.size()) or inv.find_child("AllFound", true, false).visible != inv.all_found():
-		return _fail("all-found badge out of step with the board")
+	if inv._count_label.text != str(had) or inv.find_child("AllFound", true, false).visible:
+		return _fail("evidence counter tells more than how many were logged")
 	if had == GameState.case_data.clues.size():
 		await _shot("3e_all_found")
 
@@ -363,6 +369,20 @@ func _run() -> void:
 			or pv.find_child("VerdictHint", true, false) != null or GameState.hint_clips.is_empty():
 		return _fail("verdict hint did not reveal the questions and clips")
 	await _shot("5c_verdict_revealed")
+	if not GameState.hint_segments.has("13"):
+		return _fail("the ★ clip has no marked part to watch")
+	# Still stuck by the 4th partly right report: the answer, for one ad.
+	GameState.partial_reports = 4
+	GameState.verdict_revealed = false
+	pv._build_partial()
+	await _frames()
+	if pv.find_child("AnswerButton", true, false) == null:
+		return _fail("no answer button on the 4th partly right report")
+	pv.show_answer()
+	await _frames()
+	if pv.find_child("AnswerBox", true, false) == null or str(GameState.report_answers.get("when", "")) != "t0310":
+		return _fail("showing the answer did not fill the report")
+	await _shot("5d_verdict_answer")
 	main.go("report")
 	await _frames()
 	main.current.fill({"what": "left", "when": "t0310"}, {})

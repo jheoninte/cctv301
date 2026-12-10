@@ -24,6 +24,7 @@ var _all_found: Label
 var _count_box: PanelContainer
 var _seeking := false
 var _markers: Control
+var _slow_btn: Button
 var _detail: Control
 var _tutorial: Control
 ## Guided first-play tutorial: "" (off), "watch", "mark", "camera", "slot", "report"
@@ -121,6 +122,20 @@ func _ready() -> void:
 	var fwd := _transport_button("forward")
 	fwd.pressed.connect(func(): _jump(5.0))
 	bar.add_child(fwd)
+	# 0.5x: slow motion for short moments (stays on while the case is open).
+	_slow_btn = _transport_button("forward")
+	_slow_btn.name = "SlowButton"
+	_slow_btn.icon = null
+	_slow_btn.text = "0.5×"
+	_slow_btn.toggle_mode = true
+	if UiKit.mono_font():
+		_slow_btn.add_theme_font_override("font", UiKit.mono_font())
+	_slow_btn.add_theme_font_size_override("font_size", 20)
+	_slow_btn.toggled.connect(func(on: bool):
+		set_slow(on)
+		if on:
+			_show_toast(UiText.t("slow_on"), UiKit.HINT))
+	bar.add_child(_slow_btn)
 	_seek = HSlider.new()
 	_seek.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_seek.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -269,9 +284,7 @@ func _ready() -> void:
 
 	GameState.clue_found.connect(func(_id):
 		_refresh_board()
-		_markers.queue_redraw()
-		if all_found():
-			_celebrate_all_found.call_deferred())
+		_markers.queue_redraw())
 	_refresh_board()
 	# Back from options / the report: the same camera, time slot and moment.
 	if GameState.view.get("case", "") == GameState.case_id and _camera_buttons.has(str(GameState.view.get("camera", ""))):
@@ -279,6 +292,7 @@ func _ready() -> void:
 		player.seek(float(GameState.view.get("time", 0.0)))
 	else:
 		select(str(c.cameras[0].get("id", "")), 0)
+	set_slow(bool(GameState.view.get("slow", false)))
 	if not Settings.tutorial_done and not "--smoke" in OS.get_cmdline_user_args():
 		start_guide.call_deferred()
 
@@ -294,6 +308,16 @@ func _case_number() -> String:
 		if str(e.get("id", "")) == GameState.case_id:
 			return str(e.get("number", ""))  # "CASE 01", same as other screens
 	return ""
+
+
+## Slow motion on / off (also used by the smoke test).
+func set_slow(on: bool) -> void:
+	GameState.view["slow"] = on
+	player.set_speed(0.5 if on else 1.0)
+	_slow_btn.set_pressed_no_signal(on)
+	_slow_btn.add_theme_color_override("font_color", UiKit.HINT if on else ConsoleStyle.TEXT)
+	_slow_btn.add_theme_color_override("font_pressed_color", UiKit.HINT)
+	_slow_btn.add_theme_color_override("font_hover_color", UiKit.HINT if on else ConsoleStyle.TEXT)
 
 
 func _transport_button(icon_name: String) -> Button:
@@ -358,7 +382,8 @@ func select(camera_id: String, slot: int) -> void:
 	_seek.max_value = player.get_length()
 	_camera_buttons[camera_id].button_pressed = true
 	_refresh_slots()
-	GameState.view = {"case": GameState.case_id, "camera": camera_id, "slot": slot, "time": 0.0}
+	GameState.view = {"case": GameState.case_id, "camera": camera_id, "slot": slot, "time": 0.0,
+		"slow": bool(GameState.view.get("slow", false)) and GameState.view.get("case", "") == GameState.case_id}
 	_markers.queue_redraw()
 	_refresh_play_button()
 
@@ -585,11 +610,10 @@ func _refresh_slots() -> void:
 
 func _refresh_board() -> void:
 	var c := GameState.case_data
-	_count_label.text = "%d/%d" % [GameState.found_clues.size(), c.clues.size()]
-	var done := all_found()
-	_count_label.add_theme_color_override("font_color", ConsoleStyle.GOLD if done else ConsoleStyle.CYAN)
-	_count_box.add_theme_stylebox_override("panel", ConsoleStyle.angled(ConsoleStyle.PANEL_HI, ConsoleStyle.GOLD if done else ConsoleStyle.EDGE))
-	_all_found.visible = done
+	# Only how many things were logged: which of them are real clues (and how many
+	# there are) is the player's to work out, and is shown after solving.
+	_count_label.text = str(GameState.found_clues.size())
+	_all_found.visible = false
 	for child in _board.get_children():
 		_board.remove_child(child)  # now, so counts below never see old cards
 		child.queue_free()
@@ -662,23 +686,6 @@ func all_found() -> bool:
 	return c != null and not c.clues.is_empty() and GameState.found_clues.size() >= c.clues.size()
 
 
-## The last clue was just found: a short gold moment, then on to the report.
-func _celebrate_all_found() -> void:
-	await get_tree().create_timer(1.2).timeout  # after the photo has landed
-	if not is_inside_tree():
-		return
-	_show_toast(UiText.t("all_found_toast"), ConsoleStyle.GOLD)
-	Sfx.play("stamp")
-	Haptics.play("correct")
-	_all_found.pivot_offset = _all_found.size / 2.0
-	var tw := create_tween()
-	tw.tween_property(_all_found, "scale", Vector2(1.25, 1.25), 0.15).set_trans(Tween.TRANS_BACK)
-	tw.tween_property(_all_found, "scale", Vector2.ONE, 0.2)
-	if is_instance_valid(_report_btn):
-		var rt := create_tween().set_loops(3)
-		rt.tween_property(_report_btn, "modulate", Color(1.4, 1.4, 1.4), 0.3)
-		rt.tween_property(_report_btn, "modulate", Color.WHITE, 0.3)
-
 
 ## "↓ N more" badge: cards whose top is below the visible part of the board.
 func _update_board_more() -> void:
@@ -703,6 +710,12 @@ func _draw_markers() -> void:
 	var inset := 10.0
 	var w := _markers.size.x - inset * 2.0
 	var y := _markers.size.y * 0.5 - 16.0
+	# ★ clip after several reports: a gold band over the part worth watching.
+	var seg: Array = GameState.hint_segments.get(str(clip.get("id", "")), [])
+	if seg.size() == 2:
+		var x0 := inset + w * clampf(float(seg[0]), 0.0, length) / length
+		var x1 := inset + w * clampf(float(seg[1]), 0.0, length) / length
+		_markers.draw_rect(Rect2(x0, _markers.size.y * 0.5 - 5.0, maxf(x1 - x0, 4.0), 10.0), Color(UiKit.HINT, 0.55))
 	for a in clip.get("anomalies", []):
 		var clue_id := str(a.get("clue", ""))
 		if not GameState.found_at.has(clue_id):
@@ -825,8 +838,14 @@ func give_hint(clue_id: String) -> void:
 	_close_hint()
 	var box := UiKit.vbox(18)
 	box.add_child(UiKit.story_label("★ " + UiText.t("hint_title"), 32, UiKit.HINT))
-	box.add_child(UiKit.story_label(UiText.t("hint_point") % [cam.get("label", ""), cam.get("name", ""),
-		c.slot_time(slot)], 26))
+	var qid := Hint.focus_question(c, clue_id, GameState.hint_focus())
+	if qid != "":
+		# After a report: this footage answers the question that went wrong.
+		box.add_child(UiKit.story_label(UiText.t("hint_point_question") % [Verdict.question_prompt(c, qid),
+			cam.get("label", ""), cam.get("name", ""), c.slot_time(slot)], 26))
+	else:
+		box.add_child(UiKit.story_label(UiText.t("hint_point") % [cam.get("label", ""), cam.get("name", ""),
+			c.slot_time(slot)], 26))
 	var go := UiKit.button(UiText.t("to_clip"), 80)
 	go.name = "HintToClipButton"
 	go.pressed.connect(func():

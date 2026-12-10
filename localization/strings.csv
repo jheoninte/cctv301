@@ -23,12 +23,12 @@ ui.app_subtitle,防犯カメラ映像から、真相を見つけ出せ。,CCTV �
 ui.start,調査を始める,조사 시작,Start Investigation,开始调查,開始調查
 ui.briefing_header,依頼,의뢰,Request,委托,委託
 ui.go_footage,映像を確認する,영상 확인,Review Footage,查看录像,查看畫面
-ui.evidence_count,証拠 %d,증거 %d,Evidence %d,证据 %d,證據 %d
+ui.evidence_count,記録 %d,기록 %d,Logged %d,已记录 %d,已記錄 %d
 ui.to_report,報告書,보고서,Report,报告书,報告書
 ui.mark,異常をマーク,이상 마크,Mark Anomaly,标记异常,標記異常
-ui.mark_new,証拠を発見：%s,증거 발견: %s,Evidence found: %s,发现证据：%s,發現證據：%s
-ui.mark_already,記録済みの異常です,이미 기록된 이상입니다,Already logged,该异常已记录,該異常已記錄
-ui.mark_none,異常は見つからなかった,이상을 찾지 못했습니다,No anomaly detected,未发现异常,未發現異常
+ui.mark_new,記録した：%s,기록했다: %s,Logged: %s,已记录：%s,已記錄：%s
+ui.mark_already,記録済みです,이미 기록했다,Already logged,已经记录过了,已經記錄過了
+ui.mark_none,気になる点は映っていない,눈에 띄는 것은 없다,Nothing unusual here,没有发现可疑之处,沒有發現可疑之處
 ui.play,▶,▶,▶,▶,▶
 ui.pause,❚❚,❚❚,❚❚,❚❚,❚❚
 ui.replay,↺,↺,↺,↺,↺
@@ -445,3 +445,15 @@ case.case03.clue.trash_light.title,ゴミ置き場の明かり,쓰레기장의 �
 case.case03.clue.trash_light.text,23:30、ゴミ置き場のセンサーライトが数秒だけ点き、また消える。画面に人は映らない。,"23:30, 쓰레기장의 센서등이 몇 초 동안 켜졌다가 다시 꺼진다. 화면에 사람은 보이지 않는다.","23:30. The trash area motion light turns on for a few seconds, then off. No one is in frame.",23:30，垃圾放置处的感应灯亮了几秒又熄灭。画面里没有人。,23:30，垃圾放置區的感應燈亮了幾秒又熄滅。畫面裡沒有人。
 case.case04.clue.stair_flicker.title,ちらつく非常階段,깜빡이는 비상계단,Stairwell Flicker,闪烁的安全楼梯,閃爍的逃生梯
 case.case04.clue.stair_flicker.text,翌日23:50、非常階段の照明がちらつく。人の姿はない。,"다음 날 23:50, 비상계단의 조명이 깜빡인다. 사람은 보이지 않는다.","Next day, 23:50. The stairwell light flickers. No one is in frame.",次日23:50，安全楼梯的灯光闪烁。没有人影。,隔天23:50，逃生梯的燈光閃爍。沒有人影。
+ui.clue_tally,記録 %d件のうち、事件の手がかりは %d／%d,기록 %d건 중 사건의 단서는 %d/%d,You logged %d things. Real clues: %d of %d.,记录了 %d 条，其中案件线索 %d／%d,記錄了 %d 筆，其中案件線索 %d／%d
+ui.answer_show,答えを見る,정답 보기,Show the Answer,查看答案,查看答案
+ui.answer_line,答え：%s,정답: %s,Answer: %s,答案：%s,答案：%s
+ui.answer_evidence,根拠：%s,근거: %s,Evidence: %s,依据：%s,依據：%s
+ui.answer_note,報告書にこの答えを入れておいた。,보고서에 이 답을 넣어 두었다.,These answers are now filled in on your report.,已经把答案填进报告书了。,已經把答案填進報告書了。
+ui.hint_point_question,"「%s」
+その手がかりは、%s %s（%s）の映像にある。","「%s」
+그 단서는 %s %s %s 영상에 있다.","""%s""
+The clue for it is in %s %s at %s.","「%s」
+这一题的线索，在 %s %s %s 的影像里。","「%s」
+這一題的線索，在 %s %s %s 的畫面裡。"
+ui.slow_on,0.5倍速で再生中,0.5배속으로 재생 중,Playing at 0.5× speed,正在以0.5倍速播放,正在以0.5倍速播放

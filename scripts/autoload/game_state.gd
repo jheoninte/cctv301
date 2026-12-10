@@ -27,6 +27,10 @@ var play_seconds := 0.0
 var partial_reports := 0
 ## The player used a hint on this verdict: show what was missed and where.
 var verdict_revealed := false
+## 答えを見る was used for the current verdict.
+var answer_shown := false
+## Clip id -> [start, end]: the part of a ★ clip to watch (gold band on the seek bar).
+var hint_segments := {}
 var last_verdict: Dictionary = {}
 var report_answers: Dictionary = {}  # question id -> answer id (draft report)
 var report_evidence: Dictionary = {}  # question id -> clue id (draft report)
@@ -61,6 +65,8 @@ func start_case(path: String = DEFAULT_CASE) -> bool:
 	play_seconds = 0.0
 	partial_reports = 0
 	verdict_revealed = false
+	answer_shown = false
+	hint_segments = {}
 	last_verdict = {}
 	record_mode = false
 	verdict_seen = false
@@ -156,6 +162,7 @@ func submit_report(answers: Dictionary, evidence: Dictionary) -> Dictionary:
 		"result": str(last_verdict.get("result", "")),
 		"correct": str(last_verdict.get("result", "")) == "correct", "attempt": attempts})
 	verdict_revealed = false
+	answer_shown = false
 	var result := str(last_verdict.get("result", ""))
 	if result.begins_with("partial"):
 		partial_reports += 1
@@ -172,11 +179,35 @@ func submit_report(answers: Dictionary, evidence: Dictionary) -> Dictionary:
 
 
 ## How much a partly right verdict tells: 1 = only how many questions are off,
-## 2 = also which ones and what to rethink, 3 = also the ★ clips to rewatch.
+## 2 = also which ones, what to rethink and which evidence photos are wrong (✕),
+## 3 = also the ★ clips to rewatch, with the part to watch marked,
+## 4 = also a 答えを見る button.
 func verdict_stage() -> int:
-	if verdict_revealed:
-		return 3
-	return clampi(partial_reports, 1, 3)
+	var stage := clampi(partial_reports, 1, 4)
+	return maxi(stage, 3) if verdict_revealed else stage
+
+
+## The questions a partly right verdict is about.
+func off_questions() -> Array:
+	var r := last_verdict
+	return r.get("weak_questions" if str(r.get("result", "")) == "partial_evidence" else "wrong_questions", [])
+
+
+## 答えを見る: put the right answers (and the right evidence already found) into
+## the report draft for the questions this verdict is about.
+func show_answer() -> void:
+	answer_shown = true
+	var sol: Dictionary = case_data.raw.get("solution", {})
+	for qid in off_questions():
+		report_answers[qid] = str(sol.get("answers", {}).get(qid, ""))
+		var picks: Array = []
+		for id in sol.get("evidence", {}).get(qid, []):
+			if found_clues.has(str(id)) and picks.size() < Verdict.picks_needed(case_data, str(qid)):
+				picks.append(str(id))
+		while picks.size() < Verdict.picks_needed(case_data, str(qid)):
+			picks.append("")
+		report_evidence[qid] = picks
+	save_progress()
 
 
 ## A hint on the verdict screen: tell everything about this report now.
@@ -191,11 +222,34 @@ func _star_verdict_clips() -> void:
 	for clip_id in last_verdict.get("hint_clips", []):
 		if not hint_clips.has(str(clip_id)):
 			hint_clips.append(str(clip_id))
+	# Mark where in each ★ clip a clue for the questions in doubt shows.
+	var valid := []
+	for qid in off_questions():
+		valid.append_array(case_data.raw.get("solution", {}).get("evidence", {}).get(qid, []))
+	for clip_id in last_verdict.get("hint_clips", []):
+		var clip := case_data.clip_by_id(str(clip_id))
+		for a in clip.get("anomalies", []):
+			if valid.has(str(a.get("clue", ""))):
+				hint_segments[str(clip_id)] = [float(a.get("start", 0.0)), float(a.get("end", 0.0))]
+				break
 
 
 ## Hint button: the clue to point at next ("" when nothing is left to find).
 func next_hint_clue() -> String:
-	return Hint.next_clue(case_data, found_clues, hinted_clues, hint_clips)
+	return Hint.next_clue(case_data, found_clues, hinted_clues, hint_clips, hint_focus())
+
+
+## Questions the last report got wrong (or could not back), for the hint to start from.
+func hint_focus() -> Array:
+	var result := str(last_verdict.get("result", ""))
+	if result == "wrong":
+		var out: Array = []
+		for qid in case_data.raw.get("solution", {}).get("wrong_if", {}):
+			out.append(str(qid))
+		return out
+	if result.begins_with("partial"):
+		return off_questions()
+	return []
 
 
 ## Give the hint: remember it and put a ★ on the clue's clip. Returns the clip.
@@ -227,6 +281,7 @@ func save_progress() -> void:
 	cfg.set_value(case_id, "attempts", attempts)
 	cfg.set_value(case_id, "play_seconds", play_seconds)
 	cfg.set_value(case_id, "partial_reports", partial_reports)
+	cfg.set_value(case_id, "hint_segments", hint_segments.duplicate())
 	cfg.set_value(case_id, "report_answers", report_answers.duplicate())
 	cfg.set_value(case_id, "report_evidence", report_evidence.duplicate())
 	cfg.save(save_path)
@@ -272,6 +327,9 @@ func _load_progress() -> void:
 	attempts = int(cfg.get_value(case_id, "attempts", 0))
 	play_seconds = float(cfg.get_value(case_id, "play_seconds", 0.0))
 	partial_reports = int(cfg.get_value(case_id, "partial_reports", 0))
+	var seg = cfg.get_value(case_id, "hint_segments", {})
+	if seg is Dictionary:
+		hint_segments = seg
 	var ra = cfg.get_value(case_id, "report_answers", {})
 	if ra is Dictionary:
 		report_answers = ra

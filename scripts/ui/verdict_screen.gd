@@ -88,6 +88,15 @@ func _ready() -> void:
 		var detail := UiKit.label(UiText.t("rank_detail") % [GameState.attempts, GameState.wrong_marks, rank], 22, UiKit.TEXT_DIM)
 		detail.name = "RankDetail"
 		v.add_child(detail)
+		# Now it can be told: how many of the logged things were real clues.
+		var real := Hint.real_clues(GameState.case_data)
+		var real_found := 0
+		for id in real:
+			if GameState.found_clues.has(id):
+				real_found += 1
+		var tally := UiKit.label(UiText.t("clue_tally") % [GameState.found_clues.size(), real_found, real.size()], 22, ConsoleStyle.GOLD)
+		tally.name = "ClueTally"
+		v.add_child(tally)
 		v.add_child(UiKit.label(UiText.t("rank_rule"), 18, Color(UiKit.TEXT_DIM, 0.8)))
 		var share_btn := UiKit.button(UiText.t("share_result"), 76)
 		share_btn.name = "ShareButton"
@@ -169,12 +178,30 @@ func _build_partial() -> void:
 				box.add_child(advice)
 			else:
 				general = true
+			# The evidence photos that do not back this answer get a ✕.
+			var bad: Array = r.get("bad_picks", {}).get(qid, [])
+			if not bad.is_empty():
+				box.add_child(_bad_photos(bad))
 		if general or off.is_empty():
 			var case_text: Dictionary = GameState.case_data.raw.get("verdicts", {}).get(str(r.get("result", "")), {})
 			box.add_child(UiKit.story_label(str(case_text.get("text", r.get("text", ""))), 23, UiKit.TEXT_DIM))
 	else:
 		box.add_child(UiKit.story_label(UiText.t("partial_keep_looking"), 24, UiKit.TEXT_DIM))
 	_partial.add_child(panel)
+	if GameState.answer_shown:
+		_partial.add_child(_answer_box(off))
+	elif stage >= 4:
+		# Still stuck after several reports: the answer, for one ad (free with no-ads).
+		var ans := UiKit.button(UiText.t("answer_show"), 80)
+		ans.name = "AnswerButton"
+		ans.add_theme_color_override("font_color", UiKit.HINT)
+		if Store.no_ads():
+			ConsoleStyle.set_icon(ans, "star", 30, UiKit.HINT)
+		else:
+			ans.icon = UiKit.ad_icon(30)
+		ans.add_theme_constant_override("h_separation", 12)
+		ans.pressed.connect(_on_answer)
+		_partial.add_child(ans)
 	if stage >= 3:
 		_add_star_clips(_partial)
 	else:
@@ -205,6 +232,69 @@ func _on_verdict_hint() -> void:
 			reveal()
 		else:
 			Ads.preload_ad())
+
+
+func _on_answer() -> void:
+	if Store.no_ads():
+		show_answer()
+		return
+	Analytics.log_event("hint_requested", {"case_id": GameState.case_id, "where": "answer"})
+	Ads.show_rewarded(func(result: String):
+		if not is_inside_tree():
+			return
+		if result == "rewarded":
+			Analytics.log_event("hint_rewarded", {"case_id": GameState.case_id, "where": "answer"})
+			show_answer()
+		else:
+			Ads.preload_ad())
+
+
+## 答えを見る (also used by the smoke test): the answers go into the report draft.
+func show_answer() -> void:
+	GameState.show_answer()
+	Sfx.play("card")
+	Haptics.play("switch")
+	_build_partial()
+
+
+func _answer_box(off: Array) -> Control:
+	var c := GameState.case_data
+	var sol: Dictionary = c.raw.get("solution", {})
+	var panel := PanelContainer.new()
+	panel.name = "AnswerBox"
+	panel.add_theme_stylebox_override("panel", ConsoleStyle.panel(ConsoleStyle.GOLD, 0.3, ConsoleStyle.PANEL_HI, 6, 16))
+	var box := UiKit.vbox(10)
+	panel.add_child(box)
+	for qid in off:
+		box.add_child(UiKit.story_label("・" + Verdict.question_prompt(c, str(qid)), 23, UiKit.HINT))
+		box.add_child(UiKit.story_label(UiText.t("answer_line") % Verdict.answer_label(c, str(qid)), 24))
+		var names := PackedStringArray()
+		for id in sol.get("evidence", {}).get(qid, []):
+			names.append(UiText.t("evidence_where") % [str(c.clue(str(id)).get("title", id)), c.clue_where(str(id))])
+		box.add_child(UiKit.story_label(UiText.t("answer_evidence") % " / ".join(names), 21, UiKit.TEXT_DIM))
+	box.add_child(UiKit.label(UiText.t("answer_note"), 20, ConsoleStyle.GOLD))
+	return panel
+
+
+## Small evidence photos with a red ✕: picked, but they do not back the answer.
+func _bad_photos(ids: Array) -> Control:
+	var row := HBoxContainer.new()
+	row.name = "BadPicks"
+	row.add_theme_constant_override("separation", 10)
+	for id in ids:
+		var pic := TextureRect.new()
+		pic.texture = GameState.clue_photo(str(id))
+		pic.custom_minimum_size = Vector2(132, 84)
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		pic.modulate = Color(1, 1, 1, 0.7)
+		var x := UiKit.label("×", 64, UiKit.ALERT, false)
+		x.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		x.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		x.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		pic.add_child(x)
+		row.add_child(pic)
+	return row
 
 
 ## Show everything about this partly right report (also used by the smoke test).

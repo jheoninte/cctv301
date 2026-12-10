@@ -14,6 +14,8 @@ var _length := 8.0
 var _position := 0.0
 var _playing := false
 var _use_video := false
+## Playback speed: 1.0, or 0.5 for slow motion.
+var speed := 1.0
 var _base_unix := 0  # unix time of the clip's first frame (for the timestamp)
 
 var _bg: ColorRect
@@ -148,6 +150,11 @@ func snapshot() -> Texture2D:
 
 
 ## Silence the footage's own sound (title screen loops under music).
+func set_speed(s: float) -> void:
+	speed = s
+	_video.speed_scale = s
+
+
 func set_muted(muted: bool) -> void:
 	_video.volume_db = -80.0 if muted else 0.0
 
@@ -200,7 +207,7 @@ func _process(delta: float) -> void:
 		if _use_video:
 			_position = minf(_video.stream_position, _length)
 		else:
-			_position += delta
+			_position += delta * speed
 			if _position >= _length:
 				_position = _length
 				_playing = false
