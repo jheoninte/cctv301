@@ -43,6 +43,11 @@ func _ready() -> void:
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.add_child(v)
+	# The way on (next case / files / share / reinvestigate) stays pinned below the
+	# scrolling text, so it is always on screen.
+	var footer := UiKit.vbox(12)
+	footer.name = "Footer"
+	outer.add_child(footer)
 	if not record:
 		v.add_child(UiKit.label(UiText.t("attempts") % GameState.attempts, 24, UiKit.TEXT_DIM))
 	v.add_child(UiKit.story_label(str(r.get("title", "")), 56, UiKit.ACCENT if solved else UiKit.HINT))
@@ -88,8 +93,11 @@ func _ready() -> void:
 		share_btn.name = "ShareButton"
 		ConsoleStyle.set_icon(share_btn, "share", 30, ConsoleStyle.CYAN)
 		share_btn.add_theme_constant_override("h_separation", 12)
+		share_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		share_btn.pressed.connect(share_result)
-		v.add_child(share_btn)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 12)
+		row.add_child(share_btn)
 		_share_note = UiKit.label("", 20, UiKit.TEXT_DIM)
 		_share_note.name = "ShareNote"
 		_share_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -100,13 +108,16 @@ func _ready() -> void:
 			next_button = UiKit.button(UiText.t("next_case"), 100)
 			ConsoleStyle.primary(next_button, "next")
 			next_button.pressed.connect(func(): _after_ad(_go_next.bind(nxt)))
-			var files := UiKit.button(UiText.t("to_cases"), 72)
+			var files := UiKit.button(UiText.t("to_cases"), 76)
 			files.name = "FilesButton"
+			files.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			files.pressed.connect(func(): _after_ad(navigate.emit.bind("cases")))
-			v.add_child(next_button)
+			row.add_child(files)
+			footer.add_child(row)
+			footer.add_child(next_button)
 			next_button.name = "NextButton"
-			v.add_child(files)
 		else:
+			footer.add_child(row)
 			next_button = UiKit.button(UiText.t("to_cases"), 100)
 			ConsoleStyle.primary(next_button, "folder")
 			next_button.pressed.connect(func(): _after_ad(navigate.emit.bind("cases")))
@@ -116,7 +127,7 @@ func _ready() -> void:
 		next_button.pressed.connect(func(): navigate.emit("investigation"))
 	if next_button.get_parent() == null:
 		next_button.name = "NextButton"
-		v.add_child(next_button)
+		footer.add_child(next_button)
 
 	if solved and not record and not again:
 		_play_recap.call_deferred()
@@ -409,7 +420,7 @@ func share_result() -> void:
 	UiKit.click(self)
 	var info := ShareCard.info_for_current_case(rank)
 	var img: Image = await ShareCard.render(self, info)
-	var text := "%s %s" % [UiText.t("share_text") % [str(info.title), rank, str(info.time)], UiText.t("share_hashtag")]
+	var text := ShareCard.message(info)
 	share_status = ShareCard.share(img, text)
 	Analytics.log_event("share_result", {"case_id": GameState.case_id, "rank": rank, "status": share_status})
 	if is_instance_valid(_share_note) and share_status == "saved":

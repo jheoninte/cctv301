@@ -25,7 +25,7 @@
     { "id": "06", "camera": "C3", "slot": 1, "duration": 8.0, "desc": "同じ人物がエレベーターではなく階段を急いで下りていく。", "anomalies": [ { "clue": "courier_stairs", "start": 0.5, "end": 8.0 } ] },
     { "id": "07", "source": "keyframe", "effect": "dark", "camera": "C1", "slot": 2, "duration": 8.0, "desc": "誰もいないエントランス。センサーライトは消えたまま。", "anomalies": [] },
     { "id": "08", "camera": "C2", "slot": 2, "duration": 8.0, "desc": "301号室の前の箱が消えている。廊下の照明が一度だけ瞬く。", "anomalies": [ { "clue": "box_gone", "start": 0.0, "end": 8.0 } ] },
-    { "id": "09", "source": "keyframe", "effect": "dim_flicker", "camera": "C3", "slot": 2, "duration": 8.0, "desc": "誰もいない階段。電球がかすかに唸り、一瞬暗くなる。", "anomalies": [] },
+    { "id": "09", "source": "keyframe", "effect": "dim_flicker", "camera": "C3", "slot": 2, "duration": 8.0, "desc": "誰もいない階段。電球がかすかに唸り、一瞬暗くなる。", "anomalies": [{"clue": "stair_flicker", "start": 3.0, "end": 5.2}] },
     { "id": "10", "camera": "C1", "slot": 3, "duration": 8.0, "desc": "別の住人がふらつきながら帰宅する。", "anomalies": [ { "clue": "drunk_neighbor", "start": 0.0, "end": 7.0 } ] },
     { "id": "11", "source": "keyframe", "effect": "lights_sweep", "camera": "C2", "slot": 3, "duration": 8.0, "desc": "センサーライトが手前から順に点くが、画面には誰も映らない。", "anomalies": [ { "clue": "lights_offscreen", "start": 1.5, "end": 5.5 } ] },
     { "id": "12", "camera": "C3", "slot": 3, "duration": 8.0, "desc": "フードの人物が大きなバッグを肩に掛け、階段を下りていく。", "anomalies": [ { "clue": "bigger_bag", "start": 1.0, "end": 7.5 } ] },
@@ -47,7 +47,8 @@
     { "id": "bigger_bag", "title": "大きなバッグ", "text": "02:30、フードの人物が大きなダッフルバッグを肩に担ぎ、階段を下りていく。", "clip": "12" },
     { "id": "white_sneakers", "title": "白いスニーカー", "text": "03:10、フードの人物がエントランスから出ていく。足元は白いスニーカー。", "clip": "13" },
     { "id": "door_closing", "title": "閉まる防火扉", "text": "03:10、少し開いていた防火扉が、ゆっくり閉まる。", "clip": "15" },
-    { "id": "courier_return", "title": "戻ってきた配達員", "text": "04:00、配達員の服装の人物がガラス扉の外から中を覗き込み、去っていく。", "clip": "16" }
+    { "id": "courier_return", "title": "戻ってきた配達員", "text": "04:00、配達員の服装の人物がガラス扉の外から中を覗き込み、去っていく。", "clip": "16" },
+    { "id": "stair_flicker", "title": "瞬く電球", "text": "01:15、非常階段の電球がかすかに唸り、一瞬暗くなる。人の姿はない。", "clip": "09" }
   ],
   "report": {
     "questions": [

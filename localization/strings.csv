@@ -236,7 +236,7 @@ case.case02.clip.06.desc,照明の落ちたエントランス。,조명이 꺼�
 case.case02.clip.07.desc,自転車の消えた駐輪場。切られたチェーンは落ちていない。,자전거가 사라진 보관소. 끊어진 체인은 떨어져 있지 않다.,The bike rack with the bicycle gone. No cut chain lies on the ground.,自行车消失的车棚，地上没有被剪断的链条。,腳踏車消失的停車場，地上沒有被剪斷的鏈條。
 case.case02.clip.08.desc,無人のエレベーター。,아무도 타지 않은 엘리베이터.,An empty elevator.,空无一人的电梯。,空無一人的電梯。
 case.case02.clip.09.desc,ガラス扉の外を女性が白い電動自転車を押して通り過ぎ、パーカーの男が白い封筒をしまって戻ってくる。,"유리문 밖을 여성이 흰색 전기자전거를 끌고 지나가고, 후드티 차림의 남자가 흰 봉투를 주머니에 넣고 돌아온다.","Outside the glass door, a woman pushes the white e-bike past as the man in the hoodie pockets a white envelope and walks back in.",一名女子推着白色电动自行车从玻璃门外经过，穿连帽衫的男子收好白色信封走了回来。,一名女子推著白色電動腳踏車從玻璃門外經過，穿連帽衫的男子收好白色信封走了回來。
-case.case02.clip.10.desc,静かな駐輪場。,조용한 자전거 보관소.,A quiet bike rack.,安静的自行车棚。,安靜的腳踏車停車場。
+case.case02.clip.10.desc,静かな駐輪場。センサーライトが数秒だけ点き、また消える。,조용한 자전거 보관소. 센서등이 몇 초 동안 켜졌다가 다시 꺼진다.,"A quiet bike rack. The motion light turns on for a few seconds, then off.",安静的自行车棚。感应灯亮了几秒又熄灭。,安靜的腳踏車停車場。感應燈亮了幾秒又熄滅。
 case.case02.clip.11.desc,無人のエレベーター。,아무도 타지 않은 엘리베이터.,An empty elevator.,空无一人的电梯。,空無一人的電梯。
 case.case02.clip.12.desc,照明の落ちたエントランス。,조명이 꺼진 현관 로비.,A darkened entrance lobby.,熄了灯的入口大厅。,熄了燈的入口大廳。
 case.case02.clue.blue_chain.title,青いチェーンロック,파란색 체인 자물쇠,Blue Chain Lock,蓝色链条锁,藍色鏈條鎖
@@ -281,7 +281,7 @@ case.case03.camera.C1.name,1F エントランス,1층 현관 로비,1F Entrance,
 case.case03.clip.01.desc,ベージュのカーディガンの女性が、半透明のゴミ袋を手前左の山に置いていく。,베이지색 카디건을 입은 여성이 반투명 쓰레기봉투를 앞쪽 왼쪽 더미에 놓고 간다.,A woman in a beige cardigan places a translucent trash bag on the front-left pile.,一名穿米色开衫的女子将半透明垃圾袋放在左前方的垃圾堆上。,一名穿米色開襟衫的女子將半透明垃圾袋放在左前方的垃圾堆上。
 case.case03.clip.02.desc,203号室から出てきた女性が、膨らんだモバイルバッテリーを振ってからゴミ袋に入れる。,203호에서 나온 여성이 부풀어 오른 보조배터리를 흔들어 본 뒤 쓰레기봉투에 넣는다.,A woman exiting Room 203 shakes a swollen power bank before dropping it into a trash bag.,从203室走出的女子摇了摇鼓包的充电宝，随后将其扔进垃圾袋。,從203號房走出的女子搖了搖膨脹的行動電源，隨後將其扔進垃圾袋。
 case.case03.clip.03.desc,無人のエントランス。,아무도 없는 현관 로비.,An empty entrance lobby.,空无一人的入口大厅。,空無一人的入口大廳。
-case.case03.clip.04.desc,静かなゴミ置き場。,조용한 쓰레기장.,A quiet trash area.,安静的垃圾站。,安靜的垃圾站。
+case.case03.clip.04.desc,静かなゴミ置き場。センサーライトが数秒だけ点き、また消える。,조용한 쓰레기장. 센서등이 몇 초 동안 켜졌다가 다시 꺼진다.,"A quiet trash area. The motion light turns on for a few seconds, then off.",安静的垃圾站。感应灯亮了几秒又熄灭。,安靜的垃圾站。感應燈亮了幾秒又熄滅。
 case.case03.clip.05.desc,無人の外廊下。,아무도 없는 복도.,An empty corridor.,空无一人的外走廊。,空無一人的外走廊。
 case.case03.clip.06.desc,紺色のジャンパーの男がタバコを消し、吸い殻を携帯灰皿に入れてエレベーターへ向かう。,남색 점퍼를 입은 남자가 담배를 끄고 꽁초를 휴대용 재떨이에 넣은 뒤 엘리베이터로 향한다.,"A man in a navy jacket puts out his cigarette, stores the butt in a portable ashtray, and heads to the elevator.",一名穿深蓝色夹克的男子熄灭香烟，将烟头收进便携烟灰缸后朝电梯走去。,一名穿深藍色夾克的男子熄滅香菸，將菸蒂收進隨身菸灰缸後朝電梯走去。
 case.case03.clip.07.desc,暗いゴミ置き場。誰も近づかない。,어두운 쓰레기장. 아무도 가까이 오지 않는다.,A dark trash area. No one approaches.,昏暗的垃圾站，无人靠近。,昏暗的垃圾站，無人靠近。
@@ -433,3 +433,15 @@ ui.share_attempts,提出 %d回,제출 %d회,Attempts %d,提交 %d 次,提交 %d 
 ui.share_text,『%s』を解決しました。評価%s／捜査時間 %s,〈%s〉 사건을 해결했다. 평가 %s / 수사 시간 %s,"I solved “%s”. Rank %s, time %s.",我破解了《%s》。评级 %s／调查用时 %s,我破解了《%s》。評級 %s／調查時間 %s
 ui.share_hashtag,#防犯カメラ301号室,#CCTV301호,#CCTVRoom301,#301号监控室,#監視器301號房
 ui.share_saved,結果画像を保存しました。,결과 이미지를 저장했습니다.,Result image saved.,结果图片已保存。,結果圖片已儲存。
+case.case01.clue.stair_flicker.title,瞬く電球,깜빡이는 전구,Flickering Bulb,闪烁的灯泡,閃爍的燈泡
+case.case01.clue.stair_flicker.text,01:15、非常階段の電球がかすかに唸り、一瞬暗くなる。人の姿はない。,"01:15, 비상계단의 전구가 희미하게 웅웅거리다 한순간 어두워진다. 사람은 보이지 않는다.",01:15. The stairwell bulb hums and dims for a moment. No one is in frame.,01:15，安全楼梯的灯泡微微嗡鸣，暗了一瞬间。没有人影。,01:15，逃生梯的燈泡微微嗡嗡作響，暗了一瞬間。沒有人影。
+case.case02.clue.elevator_flicker.title,ちらつく照明,깜빡이는 조명,Elevator Light Flickers,闪烁的灯光,閃爍的燈光
+case.case02.clue.elevator_flicker.text,00:05、無人のエレベーターの照明が一瞬暗くなる。,"00:05, 아무도 없는 엘리베이터의 조명이 한순간 어두워진다.",00:05. The light in the empty elevator dims for a moment.,00:05，空无一人的电梯里，灯光暗了一瞬间。,00:05，空無一人的電梯裡，燈光暗了一瞬間。
+case.case02.clue.rack_light.title,ひとりでに点く照明,저절로 켜진 조명,Bike Rack Light Comes On,自己亮起的灯,自己亮起的燈
+case.case02.clue.rack_light.text,00:10、駐輪場のセンサーライトが数秒だけ点き、また消える。画面に人は映らない。,"00:10, 자전거 보관소의 센서등이 몇 초 동안 켜졌다가 다시 꺼진다. 화면에 사람은 보이지 않는다.","00:10. The bike rack motion light turns on for a few seconds, then off. No one is in frame.",00:10，停车处的感应灯亮了几秒又熄灭。画面里没有人。,00:10，停車場的感應燈亮了幾秒又熄滅。畫面裡沒有人。
+case.case03.clue.corridor_flicker.title,ちらつく外廊下,깜빡이는 복도,Hallway Flicker,闪烁的外走廊,閃爍的外走廊
+case.case03.clue.corridor_flicker.text,23:30、2階外廊下の照明が一瞬暗くなる。人の姿はない。,"23:30, 2층 외부 복도의 조명이 한순간 어두워진다. 사람은 보이지 않는다.",23:30. The 2F hallway light dims for a moment. No one is in frame.,23:30，2楼外走廊的灯光暗了一瞬间。没有人影。,23:30，2樓外走廊的燈光暗了一瞬間。沒有人影。
+case.case03.clue.trash_light.title,ゴミ置き場の明かり,쓰레기장의 불빛,Light at the Trash Area,垃圾放置处的灯光,垃圾放置區的燈光
+case.case03.clue.trash_light.text,23:30、ゴミ置き場のセンサーライトが数秒だけ点き、また消える。画面に人は映らない。,"23:30, 쓰레기장의 센서등이 몇 초 동안 켜졌다가 다시 꺼진다. 화면에 사람은 보이지 않는다.","23:30. The trash area motion light turns on for a few seconds, then off. No one is in frame.",23:30，垃圾放置处的感应灯亮了几秒又熄灭。画面里没有人。,23:30，垃圾放置區的感應燈亮了幾秒又熄滅。畫面裡沒有人。
+case.case04.clue.stair_flicker.title,ちらつく非常階段,깜빡이는 비상계단,Stairwell Flicker,闪烁的安全楼梯,閃爍的逃生梯
+case.case04.clue.stair_flicker.text,翌日23:50、非常階段の照明がちらつく。人の姿はない。,"다음 날 23:50, 비상계단의 조명이 깜빡인다. 사람은 보이지 않는다.","Next day, 23:50. The stairwell light flickers. No one is in frame.",次日23:50，安全楼梯的灯光闪烁。没有人影。,隔天23:50，逃生梯的燈光閃爍。沒有人影。

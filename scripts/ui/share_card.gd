@@ -8,6 +8,8 @@ extends RefCounted
 const SIZE := Vector2i(1080, 1350)
 const PLUGIN := "Share"
 const FILE := "user://share/result.png"
+## Link in the share text (the publisher's App Store page, as jun asked).
+const STORE_URL := "https://apps.apple.com/us/developer/interest-inc/id1499448462"
 
 
 ## info: {case_number, title, keyframe, rank, attempts, time}
@@ -169,6 +171,12 @@ static func info_for_current_case(rank: String) -> Dictionary:
 		"attempts": GameState.attempts,
 		"time": GameState.format_play_time(GameState.play_seconds),
 	}
+
+
+## The message that goes with the image: result, hashtag and the App Store link.
+static func message(info: Dictionary) -> String:
+	return "%s %s\n%s" % [UiText.t("share_text") % [str(info.get("title", "")), str(info.get("rank", "")), str(info.get("time", ""))],
+		UiText.t("share_hashtag"), STORE_URL]
 
 
 ## Save the image and open the share sheet (iOS). Returns "shared", "saved" or "failed".

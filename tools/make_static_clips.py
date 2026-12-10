@@ -12,7 +12,7 @@ Effects ("effect" in case.json):
   lights_sweep  lights switch on for a few seconds, then off (someone passing off-screen)
   day           daytime: brighter, flatter, cooler frame
 
-Usage (repo root):  python tools/make_static_clips.py [case01]
+Usage (repo root):  python tools/make_static_clips.py [case01] [--only=10,11]
 """
 import json
 import pathlib
@@ -44,12 +44,16 @@ def keyframe(case_id: str, camera: str) -> pathlib.Path:
 
 
 def main() -> int:
-    case_id = sys.argv[1] if len(sys.argv) > 1 else "case01"
+    args = [a for a in sys.argv[1:] if not a.startswith("--only=")]
+    only = [a.split("=", 1)[1].split(",") for a in sys.argv[1:] if a.startswith("--only=")]
+    case_id = args[0] if args else "case01"
     case = json.loads((ROOT / "data" / "cases" / case_id / "case.json").read_text(encoding="utf-8"))
     out_dir = ROOT / "assets" / "video" / case_id
     with tempfile.TemporaryDirectory() as tmp:
         for clip in case["clips"]:
             if clip.get("source") != "keyframe":
+                continue
+            if only and clip["id"] not in only[0]:
                 continue
             dur = float(clip.get("duration", 8.0))
             effect = EFFECTS[clip.get("effect", "steady")]

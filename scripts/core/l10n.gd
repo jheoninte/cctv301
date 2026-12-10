@@ -95,7 +95,8 @@ static func keep_tail(s: String) -> String:
 			if i < tail.length() - 1:
 				glued += "\u2060"
 		out.append(head + glued)
-	return _glue_no_start("\n".join(out))
+	var glued_text := _glue_no_start("\n".join(out))
+	return _glue_phrases(glued_text) if current() == "ja" else glued_text
 
 
 static func _glue_no_start(s: String) -> String:
@@ -108,6 +109,54 @@ static func _glue_no_start(s: String) -> String:
 				out += "\u2060"
 		out += ch
 	return out
+
+
+## Japanese has no spaces, and without a word dictionary the line breaker splits
+## anywhere (「食い違ってい/る」). Keep phrases whole instead: a line may break only
+## where a run of hiragana (okurigana, particles) ends and a new word begins, or
+## after punctuation. A phrase longer than PHRASE_MAX may still break inside.
+const PHRASE_MAX := 12
+const PARTICLES := "がをにはでとのもへや"
+const BREAK_AFTER := "、。，．！？）」』】 \n"
+
+
+static func _glue_phrases(s: String) -> String:
+	var out := ""
+	var run := 0
+	var hira_run := 0
+	for i in s.length():
+		var ch := s[i]
+		if ch == "\u2060" or i == 0:
+			out += ch
+			continue
+		var prev := s[i - 1]
+		if prev == "\u2060" and i > 1:
+			prev = s[i - 2]
+		var cjk := _is_cjk(ch)
+		# A lone hiragana after a kanji is okurigana inside a word (食い違う), unless
+		# it is a particle (映像と / 住人が): only then does the phrase end there.
+		var phrase_end: bool = _is_hiragana(prev) and not _is_hiragana(ch) \
+			and (hira_run >= 2 or PARTICLES.contains(prev))
+		var can_break: bool = BREAK_AFTER.contains(prev) or not cjk or not _is_cjk(prev) \
+			or phrase_end or run >= PHRASE_MAX
+		hira_run = hira_run + 1 if _is_hiragana(ch) else 0
+		if can_break:
+			run = 0
+		elif s[i - 1] != "\u2060":
+			out += "\u2060"
+		run += 1
+		out += ch
+	return out
+
+
+static func _is_hiragana(ch: String) -> bool:
+	var c := ch.unicode_at(0)
+	return c >= 0x3041 and c <= 0x309F
+
+
+static func _is_cjk(ch: String) -> bool:
+	var c := ch.unicode_at(0)
+	return (c >= 0x3041 and c <= 0x30FF) or (c >= 0x4E00 and c <= 0x9FFF) or c == 0x3005
 
 
 static func _is_katakana(ch: String) -> bool:

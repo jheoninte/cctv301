@@ -19,8 +19,8 @@
     {"id": "01", "camera": "C6", "slot": 0, "duration": 8.0, "desc": "ベージュのカーディガンの女性が、半透明のゴミ袋を手前左の山に置いていく。", "anomalies": [{"clue": "bag_position", "start": 2.0, "end": 6.5}]},
     {"id": "02", "camera": "C7", "slot": 0, "duration": 8.0, "desc": "203号室から出てきた女性が、膨らんだモバイルバッテリーを振ってからゴミ袋に入れる。", "anomalies": [{"clue": "swollen_battery", "start": 1.0, "end": 6.0}]},
     {"id": "03", "camera": "C1", "slot": 0, "duration": 8.0, "desc": "無人のエントランス。", "anomalies": [], "source": "keyframe", "effect": "steady"},
-    {"id": "04", "camera": "C6", "slot": 1, "duration": 8.0, "desc": "静かなゴミ置き場。", "anomalies": [], "source": "keyframe", "effect": "steady"},
-    {"id": "05", "camera": "C7", "slot": 1, "duration": 8.0, "desc": "無人の外廊下。", "anomalies": [], "source": "keyframe", "effect": "dim_flicker"},
+    {"id": "04", "camera": "C6", "slot": 1, "duration": 8.0, "desc": "静かなゴミ置き場。センサーライトが数秒だけ点き、また消える。", "anomalies": [{"clue": "trash_light", "start": 1.5, "end": 5.5}], "source": "keyframe", "effect": "lights_sweep"},
+    {"id": "05", "camera": "C7", "slot": 1, "duration": 8.0, "desc": "無人の外廊下。", "anomalies": [{"clue": "corridor_flicker", "start": 3.0, "end": 5.2}], "source": "keyframe", "effect": "dim_flicker"},
     {"id": "06", "camera": "C1", "slot": 1, "duration": 8.0, "desc": "紺色のジャンパーの男がタバコを消し、吸い殻を携帯灰皿に入れてエレベーターへ向かう。", "anomalies": [{"clue": "pocket_ashtray", "start": 2.0, "end": 7.0}]},
     {"id": "07", "camera": "C6", "slot": 2, "duration": 8.0, "desc": "暗いゴミ置き場。誰も近づかない。", "anomalies": [{"clue": "nobody_came", "start": 0.5, "end": 7.5}], "source": "keyframe", "effect": "dark"},
     {"id": "08", "camera": "C7", "slot": 2, "duration": 8.0, "desc": "無人の外廊下。", "anomalies": [], "source": "keyframe", "effect": "steady"},
@@ -34,7 +34,9 @@
     {"id": "bag_position", "title": "置かれた袋の位置", "text": "21:00、ベージュのカーディガンの女性が、半透明のゴミ袋を手前左の山に置いていく。", "clip": "01"},
     {"id": "pocket_ashtray", "title": "携帯灰皿", "text": "23:30、紺色のジャンパーの男がタバコを消し、吸い殻を携帯灰皿に入れてエレベーターへ向かう。", "clip": "06"},
     {"id": "nobody_came", "title": "誰も来ない深夜", "text": "02:00、ゴミ置き場に近づく人影はない。", "clip": "07"},
-    {"id": "fire_spot", "title": "煙の出た袋", "text": "03:40、手前左の山のゴミ袋から白い煙。袋の中で小さな火がちらついている。", "clip": "10"}
+    {"id": "fire_spot", "title": "煙の出た袋", "text": "03:40、手前左の山のゴミ袋から白い煙。袋の中で小さな火がちらついている。", "clip": "10"},
+    {"id": "corridor_flicker", "title": "ちらつく外廊下", "text": "23:30、2階外廊下の照明が一瞬暗くなる。人の姿はない。", "clip": "05"},
+    {"id": "trash_light", "title": "ゴミ置き場の明かり", "text": "23:30、ゴミ置き場のセンサーライトが数秒だけ点き、また消える。画面に人は映らない。", "clip": "04"}
   ],
   "report": {
     "questions": [

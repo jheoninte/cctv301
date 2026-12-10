@@ -394,6 +394,10 @@ func _run() -> void:
 	if card.size != Vector2(ShareCard.SIZE) or str(ShareCard.info_for_current_case("S").get("time", "")) == "":
 		return _fail("share card is incomplete")
 	card.free()
+	if not ShareCard.message(ShareCard.info_for_current_case("S")).ends_with(ShareCard.STORE_URL):
+		return _fail("share text has no App Store link")
+	if main.current.find_child("Footer", true, false) == null or not main.current.find_child("Footer", true, false).is_ancestor_of(main.current.next_button):
+		return _fail("next case button is not pinned below the text")
 	if shots_dir != "":
 		var img: Image = await ShareCard.render(self, ShareCard.info_for_current_case(verdict.rank))
 		if img == null:
