@@ -84,6 +84,16 @@ func _ready() -> void:
 		detail.name = "RankDetail"
 		v.add_child(detail)
 		v.add_child(UiKit.label(UiText.t("rank_rule"), 18, Color(UiKit.TEXT_DIM, 0.8)))
+		var share_btn := UiKit.button(UiText.t("share_result"), 76)
+		share_btn.name = "ShareButton"
+		ConsoleStyle.set_icon(share_btn, "share", 30, ConsoleStyle.CYAN)
+		share_btn.add_theme_constant_override("h_separation", 12)
+		share_btn.pressed.connect(share_result)
+		v.add_child(share_btn)
+		_share_note = UiKit.label("", 20, UiKit.TEXT_DIM)
+		_share_note.name = "ShareNote"
+		_share_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(_share_note)
 		var nxt := next_case()
 		if not nxt.is_empty():
 			# Lead straight into the next case (or to the case pack if it is locked).
@@ -113,6 +123,10 @@ func _ready() -> void:
 
 
 var _partial: VBoxContainer
+var _share_note: Label
+var _sharing := false
+## The last share result: "shared", "saved" or "failed" (for the smoke test).
+var share_status := ""
 
 
 func _build_partial() -> void:
@@ -131,12 +145,22 @@ func _build_partial() -> void:
 	count.name = "PartialCount"
 	box.add_child(count)
 	if stage >= 2:
-		# Which questions, and the first one's own advice.
+		# Which questions, each with its own advice.
+		var misses: Dictionary = r.get("misses", {})
+		var general := false
 		for qid in off:
 			var line := UiKit.story_label("・" + Verdict.question_prompt(GameState.case_data, str(qid)), 24, UiKit.HINT)
 			line.name = "OffQuestion"
 			box.add_child(line)
-		box.add_child(UiKit.story_label(str(r.get("text", "")), 24, UiKit.TEXT_DIM))
+			if misses.has(qid):
+				var advice := UiKit.story_label(str(misses[qid]), 23, UiKit.TEXT_DIM)
+				advice.name = "OffAdvice"
+				box.add_child(advice)
+			else:
+				general = true
+		if general or off.is_empty():
+			var case_text: Dictionary = GameState.case_data.raw.get("verdicts", {}).get(str(r.get("result", "")), {})
+			box.add_child(UiKit.story_label(str(case_text.get("text", r.get("text", ""))), 23, UiKit.TEXT_DIM))
 	else:
 		box.add_child(UiKit.story_label(UiText.t("partial_keep_looking"), 24, UiKit.TEXT_DIM))
 	_partial.add_child(panel)
@@ -375,3 +399,19 @@ func skip_recap() -> void:
 	var tw := create_tween()
 	tw.tween_property(_recap, "modulate:a", 0.0, 0.5)
 	tw.tween_callback(_recap.queue_free)
+
+
+## Spoiler-free result image (case, rank, time) to the share sheet.
+func share_result() -> void:
+	if _sharing:
+		return
+	_sharing = true
+	UiKit.click(self)
+	var info := ShareCard.info_for_current_case(rank)
+	var img: Image = await ShareCard.render(self, info)
+	var text := "%s %s" % [UiText.t("share_text") % [str(info.title), rank, str(info.time)], UiText.t("share_hashtag")]
+	share_status = ShareCard.share(img, text)
+	Analytics.log_event("share_result", {"case_id": GameState.case_id, "rank": rank, "status": share_status})
+	if is_instance_valid(_share_note) and share_status == "saved":
+		_share_note.text = UiText.t("share_saved")
+	_sharing = false

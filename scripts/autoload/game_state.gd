@@ -21,6 +21,8 @@ var hint_clips: Array[String] = []
 var hinted_clues: Array[String] = []  # clues the hint button pointed at
 var wrong_marks := 0
 var attempts := 0
+## Seconds spent on the footage and the report for the open case (shown on the share card).
+var play_seconds := 0.0
 ## Reports judged partly right. The verdict tells more each time (see verdict_stage).
 var partial_reports := 0
 ## The player used a hint on this verdict: show what was missed and where.
@@ -56,6 +58,7 @@ func start_case(path: String = DEFAULT_CASE) -> bool:
 	hinted_clues.clear()
 	wrong_marks = 0
 	attempts = 0
+	play_seconds = 0.0
 	partial_reports = 0
 	verdict_revealed = false
 	last_verdict = {}
@@ -222,6 +225,7 @@ func save_progress() -> void:
 	cfg.set_value(case_id, "hinted_clues", hinted_clues.duplicate())
 	cfg.set_value(case_id, "wrong_marks", wrong_marks)
 	cfg.set_value(case_id, "attempts", attempts)
+	cfg.set_value(case_id, "play_seconds", play_seconds)
 	cfg.set_value(case_id, "partial_reports", partial_reports)
 	cfg.set_value(case_id, "report_answers", report_answers.duplicate())
 	cfg.set_value(case_id, "report_evidence", report_evidence.duplicate())
@@ -266,6 +270,7 @@ func _load_progress() -> void:
 		hinted_clues.append(str(c))
 	wrong_marks = int(cfg.get_value(case_id, "wrong_marks", 0))
 	attempts = int(cfg.get_value(case_id, "attempts", 0))
+	play_seconds = float(cfg.get_value(case_id, "play_seconds", 0.0))
 	partial_reports = int(cfg.get_value(case_id, "partial_reports", 0))
 	var ra = cfg.get_value(case_id, "report_answers", {})
 	if ra is Dictionary:
@@ -283,6 +288,20 @@ func saved_found_count(id: String) -> int:
 	if cfg.load(save_path) != OK or not cfg.has_section(id):
 		return -1
 	return (cfg.get_value(id, "found_clues", []) as Array).size()
+
+
+## Count investigation time (not in a solved case's record).
+func add_play_time(delta: float) -> void:
+	if not record_mode and case_id != "":
+		play_seconds += delta
+
+
+## 754 s -> "12:34", 4000 s -> "1:06:40".
+static func format_play_time(seconds: float) -> String:
+	var t := int(seconds)
+	if t >= 3600:
+		return "%d:%02d:%02d" % [t / 3600, (t / 60) % 60, t % 60]
+	return "%d:%02d" % [t / 60, t % 60]
 
 
 ## Solved case shown again from the case list: the true verdict, no new rank.

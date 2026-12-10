@@ -5,6 +5,13 @@ extends RefCounted
 ## Case-specific text lives in case.json.
 
 const JA := {
+	"share_result": "結果をシェア",
+	"share_time": "捜査時間 %s",
+	"share_attempts": "提出 %d回",
+	"share_text": "『%s』を解決しました。評価%s／捜査時間 %s",
+	"share_hashtag": "#防犯カメラ301号室",
+	"share_saved": "結果画像を保存しました。",
+	"swap_slot": "入れ替える",
 	"choose_evidence_short": "証拠を選ぶ",
 	"clear_choice": "選択をはずす",
 	"partial_count": "%d問の結論が、映像と食い違っている。（全%d問）",

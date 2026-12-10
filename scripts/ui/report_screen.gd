@@ -97,18 +97,48 @@ func _ready() -> void:
 	fill(GameState.report_answers, GameState.report_evidence)
 
 
+func _process(delta: float) -> void:
+	GameState.add_play_time(delta)
+
+
 func _slot_button() -> Button:
 	var b := Button.new()
-	b.custom_minimum_size = Vector2(0, 150)
+	b.custom_minimum_size = Vector2(0, 210)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.clip_text = true
-	b.expand_icon = true
-	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	b.add_theme_font_size_override("font_size", UiKit.text_px(19))
-	if UiKit.story_font():
-		b.add_theme_font_override("font", UiKit.story_font())
+	b.add_theme_font_size_override("font_size", UiKit.text_px(23))
+	# A filled slot shows the photo, then the clue's name (up to two lines) and where.
+	var v := UiKit.vbox(4)
+	v.name = "Filled"
+	v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	v.offset_left = 8
+	v.offset_top = 8
+	v.offset_right = -8
+	v.offset_bottom = -8
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var pic := TextureRect.new()
+	pic.name = "Pic"
+	pic.custom_minimum_size = Vector2(0, 92)
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(pic)
+	var title := UiKit.story_label("", 24, ConsoleStyle.TEXT, false)
+	title.name = "Title"
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	title.max_lines_visible = 2
+	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(title)
+	var where := UiKit.label("", 19, ConsoleStyle.CYAN, false)
+	where.name = "Where"
+	where.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	where.clip_text = true
+	where.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(where)
+	b.add_child(v)
 	return b
 
 
@@ -145,16 +175,18 @@ func _refresh() -> void:
 			var id: String = _evidence[qid][n]
 			if id == "":
 				ready = false
+			var filled: Control = b.get_node("Filled")
+			filled.visible = id != "" and not GameState.found_clues.is_empty()
 			if GameState.found_clues.is_empty():
 				b.disabled = true
 				b.text = UiText.t("no_evidence_yet")
-				b.icon = null
 			elif id == "":
 				b.text = "＋ " + UiText.t("choose_evidence_short")
-				b.icon = null
 			else:
-				b.text = "%s\n%s" % [str(c.clue(id).get("title", id)), c.clue_where(id)]
-				b.icon = GameState.clue_photo(id)
+				b.text = ""
+				(filled.get_node("Pic") as TextureRect).texture = GameState.clue_photo(id)
+				(filled.get_node("Title") as Label).text = str(c.clue(id).get("title", id))
+				(filled.get_node("Where") as Label).text = c.clue_where(id)
 			_style_slot(b, id != "")
 	_submit.disabled = not ready
 	var ev := {}
@@ -295,8 +327,7 @@ func _grid_card(id: String, current: bool, used: bool) -> Control:
 	var card := Button.new()
 	card.name = "Pick_" + id
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	card.custom_minimum_size.y = 230
-	card.disabled = used
+	card.custom_minimum_size.y = 270
 	var edge := UiKit.ACCENT if current else ConsoleStyle.EDGE
 	var sb := ConsoleStyle.panel(edge, 0.4 if current else 0.0, ConsoleStyle.PANEL_HI if not current else UiKit.ACCENT.darkened(0.8), 6, 8)
 	var hover := ConsoleStyle.panel(ConsoleStyle.CYAN, 0.35, ConsoleStyle.PANEL_HI, 6, 8)
@@ -318,23 +349,38 @@ func _grid_card(id: String, current: bool, used: bool) -> Control:
 	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(pic)
-	var t := UiKit.story_label(str(c.clue(id).get("title", id)), 21, UiKit.ACCENT if current else ConsoleStyle.TEXT, false)
-	t.clip_text = true
+	var t := UiKit.story_label(str(c.clue(id).get("title", id)), 24, UiKit.ACCENT if current else ConsoleStyle.TEXT, false)
+	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	t.max_lines_visible = 2
+	t.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(t)
-	var w := UiKit.label(c.clue_where(id), 17, ConsoleStyle.CYAN, false)
+	var w := UiKit.label(c.clue_where(id), 19, ConsoleStyle.CYAN, false)
 	w.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(w)
 	card.add_child(v)
 	if used:
-		card.modulate = Color(1, 1, 1, 0.35)
+		# Already in the other slot: tapping it swaps the two slots.
+		pic.modulate = Color(1, 1, 1, 0.45)
+		var tag := UiKit.label("⇄ " + UiText.t("swap_slot"), 17, UiKit.HINT, false)
+		tag.name = "SwapTag"
+		tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.add_child(tag)
 	card.pressed.connect(func(): pick(id))
 	return card
 
 
 ## Choose a clue for the slot the grid was opened for ("" clears it).
 func pick(clue_id: String) -> void:
-	set_evidence(str(_picking[0]), int(_picking[1]), clue_id)
+	var qid := str(_picking[0])
+	var n := int(_picking[1])
+	if clue_id != "" and _evidence.has(qid):
+		# Picked from the other slot: the two slots trade places.
+		var slots: Array = _evidence[qid]
+		var other := slots.find(clue_id)
+		if other >= 0 and other != n:
+			slots[other] = slots[n]
+	set_evidence(qid, n, clue_id)
 	Sfx.play("card")
 	Haptics.play("tick")
 	close_picker()

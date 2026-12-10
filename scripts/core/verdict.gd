@@ -80,12 +80,22 @@ static func evaluate(case_data: CaseData, answers: Dictionary, evidence: Diction
 	var verdict_text: Dictionary = case_data.raw.get("verdicts", {}).get(result, {})
 	var hints: Array = case_data.raw.get("hints", {}).get(result, [])
 	var text := str(verdict_text.get("text", ""))
-	if not missed.is_empty():
-		# A question can say what was missed, and where to look again.
-		if str(missed.get("miss", "")) != "":
-			text = str(missed["miss"])
-		if not (missed.get("hint_clips", []) as Array).is_empty():
-			hints = missed["hint_clips"]
+	# Each wrong question can say what was missed, and where to look again.
+	var misses := {}  # question id -> its own advice
+	var q_hints: Array = []
+	for q in questions:
+		var qid := str(q.get("id", ""))
+		if not wrong_qs.has(qid):
+			continue
+		if str(q.get("miss", "")) != "":
+			misses[qid] = str(q["miss"])
+		for clip in q.get("hint_clips", []):
+			if not q_hints.has(str(clip)):
+				q_hints.append(str(clip))
+	if not missed.is_empty() and str(missed.get("miss", "")) != "":
+		text = str(missed["miss"])
+	if not q_hints.is_empty():
+		hints = q_hints
 	return {
 		"result": result,
 		"title": str(verdict_text.get("title", result)),
@@ -93,6 +103,7 @@ static func evaluate(case_data: CaseData, answers: Dictionary, evidence: Diction
 		"hint_clips": hints.duplicate(),
 		"wrong_questions": wrong_qs,
 		"weak_questions": weak_qs,
+		"misses": misses,
 		"question_count": questions.size(),
 	}
 

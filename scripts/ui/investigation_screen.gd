@@ -368,6 +368,7 @@ func current_clip() -> Dictionary:
 
 
 func _process(delta: float) -> void:
+	GameState.add_play_time(delta)
 	if not _seeking:
 		_seek.set_value_no_signal(player.get_time())
 	_time_label.text = "%04.1f / %04.1f" % [player.get_time(), player.get_length()]

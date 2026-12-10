@@ -99,6 +99,7 @@ for k, v, c in [
  ("ios.NSCameraUsageDescription", "このアプリはカメラを使用しません。", "iOS 권한 문구 (실제로 묻지 않음)"),
  ("ios.NSMicrophoneUsageDescription", "このアプリはマイクを使用しません。", "iOS 권한 문구 (실제로 묻지 않음)"),
  ("ios.NSPhotoLibraryUsageDescription", "このアプリは写真ライブラリを使用しません。", "iOS 권한 문구 (실제로 묻지 않음)"),
+ ("ios.NSPhotoLibraryAddUsageDescription", "解決した事件の結果画像を写真に保存するために使用します。", "iOS 사진 저장 권한 문구 (결과 공유 시트의 '이미지 저장')"),
  ("ios.NSUserTrackingUsageDescription", "ヒント用の広告をお客様に合った内容で表示するために使用します。許可しなくてもすべての機能を利用できます。", "iOS 추적 허용(ATT) 팝업 문구. Apple 심사 대상이라 정중하고 정확하게"),
 ]:
     add(k, "ios/plugins/att/att.gdip / tools/export_presets.ios.cfg", c, 0, v)

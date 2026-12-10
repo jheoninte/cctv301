@@ -5,6 +5,8 @@
   (folders and Xcode project references).
 - Adds the App Tracking Transparency prompt (ios.NSUserTrackingUsageDescription
   in localization/strings.csv) to every language's InfoPlist.strings.
+- Adds the photo-saving prompt for the result share sheet
+  (ios.NSPhotoLibraryAddUsageDescription).
 - Sets the home-screen name per language (ios.CFBundleDisplayName), replacing
   any value Godot wrote.
 - Lists the languages in knownRegions and CFBundleLocalizations.
@@ -22,6 +24,7 @@ RENAME = {"zh_CN": "zh-Hans", "zh_TW": "zh-Hant"}
 KEYS = {
     "ios.NSUserTrackingUsageDescription": "NSUserTrackingUsageDescription",
     "ios.CFBundleDisplayName": "CFBundleDisplayName",  # home-screen name per language
+    "ios.NSPhotoLibraryAddUsageDescription": "NSPhotoLibraryAddUsageDescription",  # share sheet "Save Image"
 }
 
 

@@ -21,12 +21,12 @@ fi
 # Godot 4.7 targets iOS 14+, AdMob needs 15+.
 sed -i '' 's/version-min=12.0/version-min=15.0/g' SConstruct
 # Add our own plugins (tools/ios_plugins/*) to the plugin list and sources.
-for own in att firebase; do
+for own in att firebase share; do
   grep -q "'$own'" SConstruct || sed -i '' "s/'photo_picker'/'photo_picker', '$own'/" SConstruct
   rm -rf plugins/$own && cp -R "$REPO/tools/ios_plugins/$own" plugins/$own
 done
 
-for plugin in inappstore att firebase; do
+for plugin in inappstore att firebase share; do
   for target in release_debug release; do
     rm -f plugins/$plugin/*.o; rm -rf bin/$plugin.$target.xcframework
     ./scripts/generate_xcframework.sh $plugin $target 4.0

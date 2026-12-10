@@ -72,6 +72,18 @@ func _test_verdicts() -> void:
 	check(r.result == "partial" and r.text == str(c.raw["report"]["questions"][1]["miss"]),
 		"a wrong time says what was missed (got %s)" % r.text)
 	check(r.hint_clips == ["13", "15"], "a missed question points at its own clips")
+	bad["courier"] = "resident"
+	r = Verdict.evaluate(c, bad, good_ev)
+	check(r.wrong_questions == ["when", "courier"] and r.misses.has("when") and r.misses.has("courier"),
+		"every wrong question carries its own advice (got %s)" % [r.misses.keys()])
+	check(r.hint_clips.has("13") and r.hint_clips.has("16"), "hint clips cover every wrong question")
+	for cid in ["case01", "case02", "case03", "case04"]:
+		var cd := CaseData.load_from_file("res://data/cases/%s/case.json" % cid)
+		var exp: Dictionary = cd.raw["solution"]["answers"]
+		var wrong_if: Dictionary = cd.raw["solution"].get("wrong_if", {})
+		for q in cd.raw["report"]["questions"]:
+			if exp.has(q.id) and not wrong_if.has(q.id):
+				check(str(q.get("miss", "")) != "", "%s/%s has its own advice" % [cid, q.id])
 	var ev2 := good_ev.duplicate()
 	ev2["what"] = ["bigger_bag", "drunk_neighbor"]
 	r = Verdict.evaluate(c, good, ev2)

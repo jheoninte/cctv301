@@ -309,8 +309,9 @@ func _run() -> void:
 		return _fail("evidence grid did not open")
 	var used_card: Button = grid.find_child("Pick_bigger_bag", true, false)
 	var free_card: Button = grid.find_child("Pick_small_bag", true, false)
-	if used_card == null or not used_card.disabled or free_card == null or free_card.disabled:
-		return _fail("a clue picked once is still offered for the other slot")
+	if used_card == null or used_card.find_child("SwapTag", true, false) == null or free_card == null \
+			or free_card.find_child("SwapTag", true, false) != null:
+		return _fail("a clue in the other slot is not marked for swapping")
 	if shots_dir != "":
 		await get_tree().create_timer(0.4).timeout
 	await _shot("4c_report_grid")
@@ -318,6 +319,13 @@ func _run() -> void:
 	await _frames()
 	if rep.find_child("EvidenceGrid", true, false) != null or rep._evidence["what"] != ["bigger_bag", "small_bag"]:
 		return _fail("picking from the grid did not fill the slot")
+	# Tapping the clue that is in the other slot swaps the two.
+	rep.open_picker("what", 1)
+	await _frames()
+	rep.pick("bigger_bag")
+	await _frames()
+	if rep._evidence["what"] != ["small_bag", "bigger_bag"]:
+		return _fail("picking the other slot's clue did not swap (%s)" % [rep._evidence["what"]])
 	main.current.fill({"what": "abducted", "when": "t0310", "box": "resident_took", "courier": "third_party"},
 		{"what": ["bigger_bag", "small_bag"], "when": ["white_sneakers", "door_closing"],
 		"box": ["box_gone", "courier_stairs"], "courier": ["courier_return", "no_label_box"]})
@@ -379,6 +387,22 @@ func _run() -> void:
 	verdict.skip_recap()
 	await get_tree().create_timer(0.7).timeout
 	await _shot("6_verdict_correct")
+	# Share card: renders (when there is a renderer) and is saved for the share sheet.
+	if verdict.find_child("ShareButton", true, false) == null:
+		return _fail("solved verdict has no share button")
+	var card := ShareCard.build(ShareCard.info_for_current_case(verdict.rank))
+	if card.size != Vector2(ShareCard.SIZE) or str(ShareCard.info_for_current_case("S").get("time", "")) == "":
+		return _fail("share card is incomplete")
+	card.free()
+	if shots_dir != "":
+		var img: Image = await ShareCard.render(self, ShareCard.info_for_current_case(verdict.rank))
+		if img == null:
+			return _fail("share card did not render")
+		img.save_png(shots_dir.path_join("6c_share_card.png"))
+		verdict.share_result()
+		await get_tree().create_timer(0.3).timeout
+		if verdict.share_status != "saved":
+			return _fail("share result was %s" % verdict.share_status)
 	# Reconstruction: steps play in order, and closing it comes back to the same verdict.
 	var rec_btn: Button = verdict.find_child("ReconButton", true, false)
 	if rec_btn == null:
