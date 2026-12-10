@@ -17,7 +17,7 @@
   "slots": ["19:00", "01:05", "01:09", "02:12"],
   "clips": [
     {"id": "01", "camera": "C1", "slot": 0, "duration": 8.0, "desc": "配達員二人が、走る人の絵が描かれた大きな箱をエントランスに運び込む。", "anomalies": [{"clue": "big_box", "start": 1.0, "end": 7.5}]},
-    {"id": "02", "camera": "C7", "slot": 0, "duration": 8.0, "desc": "コートの男性が204号室から出て鍵をかけ、エレベーターの方へ歩いていく。", "anomalies": [{"clue": "leaves_204", "start": 1.5, "end": 6.5}]},
+    {"id": "02", "camera": "C7", "slot": 0, "duration": 8.0, "desc": "コートの男性が204号室から出て鍵をかけ、エレベーターの方へ歩いていく。", "anomalies": [{"clue": "leaves_204", "start": 1.0, "end": 7.0}]},
     {"id": "03", "camera": "C2", "slot": 0, "duration": 8.0, "desc": "大きな箱が302号室に運び込まれ、若い男性が伝票にサインする。", "anomalies": [{"clue": "box_302", "start": 2.0, "end": 7.5}]},
     {"id": "04", "camera": "C1", "slot": 1, "duration": 8.0, "desc": "紺色のジャンパーの男性が、タバコの箱を手にエレベーターから降り、外へ出ていく。", "anomalies": [{"clue": "smoker_out", "start": 0.5, "end": 6.5}]},
     {"id": "05", "camera": "C7", "slot": 1, "duration": 8.0, "desc": "203号室のドアが開き、女性が天井を見上げて顔をしかめる。", "anomalies": [{"clue": "looks_up", "start": 1.0, "end": 7.5}]},
