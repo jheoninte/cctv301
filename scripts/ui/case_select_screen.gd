@@ -1,6 +1,6 @@
 extends ScreenBase
 ## Case list ("事件ファイル"): pick a case (they open in order), buy
-## 広告なし＋ヒント無制限, restore purchases.
+## Ad removal, ad-free hints, and purchase restoration.
 
 var _list: VBoxContainer
 var _last_restore_status := ""

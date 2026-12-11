@@ -2,8 +2,7 @@ class_name Transitions
 extends RefCounted
 ## Screen-to-screen effects on top of main.gd's "channel change" veil.
 ## Two families only: monitor effects while investigating, paper-file effects
-## when a case opens. Every overlay ignores input and frees itself, so a tap
-## never waits for an effect.
+## when a case opens. Overlays free themselves when their effect ends.
 
 ## Which effect goes with a screen change ("" = the plain channel change).
 static func kind(from: String, to: String) -> String:
@@ -129,7 +128,9 @@ static func _rec(layer: Control, tw: Tween) -> void:
 
 ## Report handed in: a beat of waiting before the verdict.
 static func _submit(layer: Control, tw: Tween) -> void:
-	var black := _rect(layer, Color(0, 0, 0, 0.92))
+	# Keep the hidden result controls inactive during the judging beat.
+	layer.mouse_filter = Control.MOUSE_FILTER_STOP
+	var black := _rect(layer, Color.BLACK)
 	var dots := UiKit.label("・・・", 44, UiKit.TEXT_DIM, false)
 	dots.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	dots.grow_horizontal = Control.GROW_DIRECTION_BOTH

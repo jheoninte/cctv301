@@ -1,8 +1,7 @@
 extends Node
 ## Autoload "Store": owned products and the purchase flow.
 ## All cases are free and open in order (solve one to open the next). The one
-## product, "noads" (広告なし＋ヒント無制限), removes the post-case ads and
-## makes hints free.
+## product, "noads", removes automatic ads and unlocks ad-free hints.
 ##
 ## On iOS it talks to the StoreKit plugin singleton "InAppStore" (godot-ios-plugins
 ## API: request_product_info / purchase / restore_purchases + pending events).
@@ -101,7 +100,7 @@ func is_owned(id: String) -> bool:
 const NO_ADS := "noads"
 
 
-## Bought 広告なし＋ヒント無制限.
+## Owns the product that removes automatic ads and unlocks ad-free hints.
 func no_ads() -> bool:
 	return owned.has(NO_ADS)
 

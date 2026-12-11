@@ -31,6 +31,7 @@ var coach: Coach
 var _mark_btn: Button
 var _hint_btn: Button
 var _hint: Control
+var _hint_ad_pending := false
 var _camera_text := {}  # camera id -> base button text (★ is added on top)
 var _report_btn: Button
 var _cams_row: Control
@@ -852,8 +853,9 @@ func show_clue_detail(clue_id: String) -> void:
 		player.seek(float(GameState.found_at.get(clue_id, 0.0))))
 	box.add_child(go)
 	var close := ConsoleStyle.action_icon("close", UiText.t("close"))
+	close.name = "CloseClueDetail"
 	close.pressed.connect(_close_detail)
-	close.size_flags_horizontal = Control.SIZE_SHRINK_END
+	close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	box.add_child(close)
 	_detail = _modal(box, _close_detail)
 
@@ -866,36 +868,30 @@ func _close_detail() -> void:
 
 # --- Hint (rewarded ad) ----------------------------------------------------
 # The hint points at one clue the solution needs that the player has not found:
-# its camera tab and time slot get a ★, like the hints after a wrong report.
-# It costs one rewarded ad watched to the end (free with 広告なし＋ヒント無制限). With no ad loaded the
-# dialog says so and a new ad starts loading for the next try.
+# its camera tab and time slot get a ★ after the player earns the ad reward or uses the paid benefit.
 
 func open_hint() -> void:
+	if _hint_ad_pending:
+		return
 	_close_hint()
 	var box := UiKit.vbox(18)
 	box.add_child(UiKit.story_label("★ " + UiText.t("hint_title"), 32, UiKit.HINT))
 	var clue_id := GameState.next_hint_clue()
+	var entitled := Store.no_ads()
 	if clue_id == "":
 		box.add_child(UiKit.story_label(UiText.t("hint_none"), 26))
-	elif Store.no_ads():
-		# 広告なし＋ヒント無制限: the hint is free.
-		box.add_child(UiKit.story_label(UiText.t("hint_offer_free"), 26))
-		var free_btn := UiKit.button(UiText.t("hint_show"), 88)
-		free_btn.name = "HintGoButton"
-		free_btn.add_theme_color_override("font_color", UiKit.HINT)
-		free_btn.pressed.connect(func():
-			Analytics.log_event("hint_free", {"case_id": GameState.case_id, "clue_id": clue_id})
-			give_hint(clue_id))
-		box.add_child(free_btn)
-	elif not Ads.is_ready():
+	elif not entitled and not Ads.is_ready():
 		Ads.preload_ad()
 		box.add_child(UiKit.story_label(UiText.t("hint_no_ad"), 26))
 	else:
-		box.add_child(UiKit.story_label(UiText.t("hint_offer"), 26))
-		var go := UiKit.button(UiText.t("hint_watch_ad"), 88)
+		box.add_child(UiKit.story_label(UiText.t("hint_offer_free" if entitled else "hint_offer"), 26))
+		var go := UiKit.button(UiText.t("hint_show" if entitled else "hint_watch_ad"), 88)
 		go.name = "HintGoButton"
 		go.add_theme_color_override("font_color", UiKit.HINT)
-		go.icon = UiKit.ad_icon(30)
+		if entitled:
+			ConsoleStyle.set_icon(go, "star", 30, UiKit.HINT)
+		else:
+			go.icon = UiKit.ad_icon(30)
 		go.add_theme_constant_override("h_separation", 12)
 		go.pressed.connect(_on_hint_go)
 		box.add_child(go)
@@ -907,18 +903,26 @@ func open_hint() -> void:
 
 
 func _on_hint_go() -> void:
+	if _hint_ad_pending:
+		return
 	_close_hint()
 	var clue_id := GameState.next_hint_clue()
 	if clue_id == "":
 		return
-	Analytics.log_event("hint_requested", {"case_id": GameState.case_id})
 	player.pause()
 	_refresh_play_button()
+	if Store.no_ads():
+		Analytics.log_event("hint_free", {"case_id": GameState.case_id, "clue_id": clue_id})
+		give_hint(clue_id)
+		return
+	Analytics.log_event("hint_requested", {"case_id": GameState.case_id})
+	_hint_ad_pending = true
 	Ads.show_rewarded(_on_hint_ad.bind(clue_id))
 
 
 func _on_hint_ad(result: String, clue_id: String) -> void:
-	if not is_inside_tree():
+	_hint_ad_pending = false
+	if not is_inside_tree() or is_queued_for_deletion():
 		return
 	Analytics.log_event("hint_" + ("rewarded" if result == "rewarded" else
 		"ad_skipped" if result == "skipped" else "ad_unavailable"),
@@ -946,14 +950,8 @@ func give_hint(clue_id: String) -> void:
 	_close_hint()
 	var box := UiKit.vbox(18)
 	box.add_child(UiKit.story_label("★ " + UiText.t("hint_title"), 32, UiKit.HINT))
-	var qid := Hint.focus_question(c, clue_id, GameState.hint_focus())
-	if qid != "":
-		# After a report: this footage answers the question that went wrong.
-		box.add_child(UiKit.story_label(UiText.t("hint_point_question") % [Verdict.question_prompt(c, qid),
-			cam.get("label", ""), cam.get("name", ""), c.slot_time(slot)], 26))
-	else:
-		box.add_child(UiKit.story_label(UiText.t("hint_point") % [cam.get("label", ""), cam.get("name", ""),
-			c.slot_time(slot)], 26))
+	box.add_child(UiKit.story_label(UiText.t("hint_point") % [cam.get("label", ""), cam.get("name", ""),
+		c.slot_time(slot)], 26))
 	var go := _footage_link_button()
 	go.name = "HintToClipButton"
 	go.pressed.connect(func():

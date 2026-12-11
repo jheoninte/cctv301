@@ -6,7 +6,7 @@ extends RefCounted
 ## A hint goes to a clue the player has not found yet, preferring:
 ##   1. a question that still lacks the clues its report asks for (two each),
 ##   2. a clue that was not hinted before and whose clip has no ★ yet
-##      (a ★ from a wrong report already points there for free),
+##      (a ★ from an earlier hint already points there),
 ##   3. the order the clues are listed in the solution.
 ## Returns "" when every clue the solution can use has been found.
 ##
@@ -34,15 +34,6 @@ static func next_clue(case_data: CaseData, found: Array, hinted: Array = [], sta
 		if not rewatch.is_empty():
 			return rewatch[0]
 	return _next_any(case_data, found, hinted, starred_clips)
-
-
-## The focus question a hinted clue answers ("" if none).
-static func focus_question(case_data: CaseData, clue_id: String, focus: Array) -> String:
-	var evidence: Dictionary = case_data.raw.get("solution", {}).get("evidence", {})
-	for qid in focus:
-		if (evidence.get(qid, []) as Array).has(clue_id):
-			return str(qid)
-	return ""
 
 
 static func _next_any(case_data: CaseData, found: Array, hinted: Array, starred_clips: Array) -> String:

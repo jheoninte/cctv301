@@ -1,6 +1,6 @@
 extends ScreenBase
 ## オプション: language, sound (on/off, music and effects volume), vibration,
-## text size, button glow, restore purchases, reset progress, version.
+## text size, restore purchases, reset progress, version.
 ## Opened from the title and the case list; "back" returns there.
 
 const LANGS := ["", "ja", "ko", "en", "zh_CN", "zh_TW"]
@@ -16,8 +16,8 @@ var _restore_button: Button
 ## The last 友達に共有 result: "shared" or "copied" (for the smoke test).
 var share_status := ""
 var share_text := ""
-var _reset_armed := false
 var _reset_button: Button
+var _reset_dialog: Control
 
 
 func _ready() -> void:
@@ -42,7 +42,7 @@ func _ready() -> void:
 	var v := UiKit.vbox(14)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_last_restore_status = Store.restore_status
-	# 広告なし＋ヒント無制限 first, until it is bought.
+	# Offer ad removal and unlimited ad-free hints until the player buys it.
 	_offer = UiKit.vbox(0)
 	v.add_child(_offer)
 	_rebuild_offer()
@@ -101,14 +101,6 @@ func _ready() -> void:
 	var sample := UiKit.story_label(UiText.t("opt_size_sample"), 19, UiKit.TEXT_DIM)
 	sample.name = "SizeSample"
 	v.add_child(sample)
-	var glow := CheckButton.new()
-	glow.name = "AcceptGlow"
-	glow.text = UiText.t("opt_accept_glow")
-	glow.custom_minimum_size.y = 64
-	glow.set_pressed_no_signal(Settings.animate_accept_glow)
-	glow.toggled.connect(Settings.set_animate_accept_glow)
-	v.add_child(glow)
-
 	# Other
 	v.add_child(_section(UiText.t("opt_others")))
 	# 友達に共有: the app's link and a short introduction, through the share sheet.
@@ -169,17 +161,49 @@ func set_text_size(i: int) -> void:
 	navigate.emit("options")  # rebuild so the sample (and every label) uses it
 
 
-## Two taps: the first arms, the second wipes progress (purchases stay).
 func press_reset() -> void:
-	if not _reset_armed:
-		_reset_armed = true
-		_reset_button.text = UiText.t("opt_reset_confirm")
+	if is_instance_valid(_reset_dialog):
 		return
-	_reset_armed = false
+	_dismiss_toast()
+	var box := UiKit.vbox(16)
+	box.add_child(UiKit.story_label(UiText.t("opt_reset_confirm"), 31, UiKit.ACCENT))
+	box.add_child(UiKit.label(UiText.t("opt_reset_effect"), 24))
+	box.add_child(UiKit.label(UiText.t("opt_reset_kept"), 22, UiKit.TEXT_DIM))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	var cancel := ConsoleStyle.console_button(UiText.t("opt_reset_cancel"), "", 72)
+	cancel.name = "CancelReset"
+	cancel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cancel.pressed.connect(_dismiss_reset)
+	row.add_child(cancel)
+	var confirm := UiKit.button(UiText.t("opt_reset_action"), 72)
+	confirm.name = "ConfirmReset"
+	confirm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ConsoleStyle.style_button(confirm, ConsoleStyle.panel(ConsoleStyle.RED, 0.0, ConsoleStyle.RED_DEEP))
+	confirm.pressed.connect(_confirm_reset)
+	row.add_child(confirm)
+	box.add_child(row)
+	_reset_dialog = UiKit.centered_modal(box, _dismiss_reset)
+	_reset_dialog.name = "ResetProgressDialog"
+	add_child(_reset_dialog)
+	cancel.grab_focus()
+
+
+func _dismiss_reset() -> void:
+	if is_instance_valid(_reset_dialog):
+		remove_child(_reset_dialog)
+		_reset_dialog.queue_free()
+		_reset_dialog = null
+		_reset_button.grab_focus()
+
+
+func _confirm_reset() -> void:
+	if not is_instance_valid(_reset_dialog):
+		return
+	_dismiss_reset()
 	Settings.reset_progress()
 	if return_to == "investigation":
 		return_to = "title"  # the open case's progress is gone too
-	_reset_button.text = UiText.t("opt_reset")
 	_show_toast(UiText.t("opt_reset_done"))
 	Haptics.play("stamp")
 

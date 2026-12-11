@@ -45,15 +45,14 @@ static func evaluate(case_data: CaseData, answers: Dictionary, evidence: Diction
 	# Every question answered wrong (not only the first), in report order.
 	var wrong_qs: Array[String] = []
 	var questions: Array = case_data.raw.get("report", {}).get("questions", [])
-	if result == "correct":
-		for q in questions:
-			var qid := str(q.get("id", ""))
-			if expected.has(qid) and str(answers.get(qid, "")) != str(expected[qid]):
-				wrong_qs.append(qid)
-				if missed.is_empty():
-					missed = q
-		if not wrong_qs.is_empty():
-			result = "partial"
+	for q in questions:
+		var qid := str(q.get("id", ""))
+		if expected.has(qid) and str(answers.get(qid, "")) != str(expected[qid]):
+			wrong_qs.append(qid)
+			if missed.is_empty():
+				missed = q
+	if result == "correct" and not wrong_qs.is_empty():
+		result = "wrong" if wrong_qs.size() == questions.size() else "partial"
 
 	# Answers all right: which questions are not backed by their clues.
 	var weak_qs: Array[String] = []
@@ -100,9 +99,9 @@ static func evaluate(case_data: CaseData, answers: Dictionary, evidence: Diction
 		for clip in q.get("hint_clips", []):
 			if not q_hints.has(str(clip)):
 				q_hints.append(str(clip))
-	if not missed.is_empty() and str(missed.get("miss", "")) != "":
+	if result == "partial" and not missed.is_empty() and str(missed.get("miss", "")) != "":
 		text = str(missed["miss"])
-	if not q_hints.is_empty():
+	if result == "partial" and not q_hints.is_empty():
 		hints = q_hints
 	return {
 		"result": result,
@@ -116,17 +115,6 @@ static func evaluate(case_data: CaseData, answers: Dictionary, evidence: Diction
 		"bad_picks": bad_picks,
 		"question_count": questions.size(),
 	}
-
-
-## The right answer's label for a question ("" if unknown).
-static func answer_label(case_data: CaseData, qid: String) -> String:
-	var expected := str(case_data.raw.get("solution", {}).get("answers", {}).get(qid, ""))
-	for q in case_data.raw.get("report", {}).get("questions", []):
-		if str(q.get("id", "")) == qid:
-			for o in q.get("options", []):
-				if str(o.get("id", "")) == expected:
-					return str(o.get("label", ""))
-	return ""
 
 
 ## The prompt of a report question, for naming it on the verdict.

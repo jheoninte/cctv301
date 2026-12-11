@@ -43,8 +43,6 @@ func _ready() -> void:
 		v.add_child(UiKit.label(UiText.t("need_evidence"), 26, UiKit.HINT))
 
 	var num := 0
-	var focus_question := GameState.report_focus_question
-	GameState.report_focus_question = ""
 	for q in c.raw.get("report", {}).get("questions", []):
 		num += 1
 		var qid := str(q.get("id", ""))
@@ -131,17 +129,13 @@ func _ready() -> void:
 				_guide.add_theme_color_override("font_color", UiKit.HINT)
 				_style_slot(_tutorial_slot, false)
 				break
-	_restore_scroll.call_deferred(focus_question)
+	_restore_scroll.call_deferred()
 
 
-func _restore_scroll(focus_question: String) -> void:
+func _restore_scroll() -> void:
 	await get_tree().process_frame
-	var panel: PanelContainer = _question_panels.get(focus_question)
-	if panel:
-		_scroll.scroll_vertical = roundi(panel.position.y)
-		return
 	var saved := GameState.report_scroll
-	panel = _question_panels.get(str(saved.get("question", "")))
+	var panel: PanelContainer = _question_panels.get(str(saved.get("question", "")))
 	_scroll.scroll_vertical = (roundi(panel.position.y) if panel else 0) + int(saved.get("offset", 0))
 
 
@@ -219,13 +213,6 @@ func _slot_content() -> VBoxContainer:
 	where.clip_text = true
 	where.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	caption.add_child(where)
-	# Verdict feedback belongs alongside the caption so the frame stays visible.
-	var bad := UiKit.label("×", 32, UiKit.ALERT, false)
-	bad.name = "Bad"
-	bad.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	bad.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bad.visible = false
-	details.add_child(bad)
 	var preview := ConsoleStyle.action_icon("play", UiText.t("evidence_preview"), 60)
 	preview.name = "Preview"
 	preview.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -262,7 +249,6 @@ func _refresh() -> void:
 			var b: Button = slots[n]
 			var id: String = _evidence[qid][n]
 			var filled: Control = b.get_parent().get_node("Filled")
-			(filled.get_node("Details/Bad") as Label).visible = id != "" and is_bad_pick(qid, id)
 			filled.visible = id != "" and not GameState.found_clues.is_empty()
 			if GameState.found_clues.is_empty():
 				b.disabled = true
@@ -304,11 +290,6 @@ func _style_slot(b: Button, filled: bool) -> void:
 		b.add_theme_stylebox_override(state, sb)
 	b.add_theme_color_override("font_color", UiKit.HINT if guided else (ConsoleStyle.TEXT if filled else ConsoleStyle.TEXT_DIM))
 	b.add_theme_color_override("font_disabled_color", Color(ConsoleStyle.TEXT_DIM, 0.7))
-
-
-## A report with correct conclusions can flag its unsupported picks immediately.
-func is_bad_pick(qid: String, clue_id: String) -> bool:
-	return (GameState.last_verdict.get("bad_picks", {}).get(qid, []) as Array).has(clue_id)
 
 
 func is_picker_chosen(qid: String, evidence: bool = false) -> bool:

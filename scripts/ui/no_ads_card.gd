@@ -1,6 +1,6 @@
 class_name NoAdsCard
 extends RefCounted
-## The 広告なし＋ヒント無制限 offer: title, what it does and the buy button.
+## The offer to remove automatic ads and use hints without video ads.
 ## Shown at the top of the case list and of Options until it is bought.
 
 

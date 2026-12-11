@@ -85,6 +85,7 @@ func _test_verdicts() -> void:
 	bad["what"] = "abducted"
 	r = Verdict.evaluate(c, bad, good_ev)
 	check(r.result == "wrong", "abducted -> wrong (got %s)" % r.result)
+	check(r.wrong_questions == ["what"], "special wrong conclusion still records the actual mismatch")
 	check(not r.hint_clips.is_empty(), "wrong gives hint clips")
 	bad = good.duplicate()
 	bad["courier"] = "resident"
@@ -122,6 +123,18 @@ func _test_verdicts() -> void:
 	check(Verdict.picks("small_bag") == ["small_bag"], "an old save with one clue still loads")
 	var bicycle := CaseData.load_from_file("res://data/cases/case02/case.json")
 	var bicycle_answers: Dictionary = bicycle.raw["solution"]["answers"]
+	var all_wrong := {}
+	var special_wrong: Dictionary = bicycle.raw["solution"]["wrong_if"]
+	for question in bicycle.raw["report"]["questions"]:
+		for option in question["options"]:
+			var qid: String = question["id"]
+			if option["id"] != bicycle_answers[qid] and option["id"] != special_wrong.get(qid):
+				all_wrong[qid] = option["id"]
+				break
+	check(all_wrong.size() == 3, "case02 has an all-wrong submission outside the special branch")
+	r = Verdict.evaluate(bicycle, all_wrong, {})
+	check(r.result == "wrong" and r.wrong_questions.size() == 3,
+		"a report with zero matching conclusions cannot be partly correct")
 	var bicycle_photos := {"what": ["gray_hoodie", "elevator_keys"], "how": ["key_unlock", "elevator_keys"],
 		"why": ["envelope", "no_cut_chain"]}
 	r = Verdict.evaluate(bicycle, bicycle_answers, bicycle_photos)
@@ -266,7 +279,7 @@ func _test_hint() -> void:
 	for cl in c.clues:
 		all_found.append(str(cl) if cl is String else str(cl.get("id", "")))
 	fh = Hint.next_clue(c, all_found, [], [], ["when"])
-	check(when_clues.has(fh) and Hint.focus_question(c, fh, ["when"]) == "when", "hint re-points at a found clue of the wrong question")
+	check(when_clues.has(fh), "hint re-points at a found clue of the wrong question")
 	check(Hint.next_clue(c, all_found) == "", "no focus and all found: no hint")
 	check(Review.should_ask("case01", []) and Review.should_ask("case02", ["case01"]) and not Review.should_ask("case01", ["case01"]) \
 		and not Review.should_ask("case03", []), "review prompt after case 1 and case 2 only, once each")
@@ -311,10 +324,10 @@ func _test_hint() -> void:
 	var ads_node: Node = ads.new()
 	ads_node._ready()
 	check(ads_node.consent_done, "consent is done at once without the iOS plugin")
-	check(ads_node.is_debug_stand_in() == OS.is_debug_build(), "debug stand-in only in debug builds")
+	check(not ads_node.is_ready(), "ordinary desktop launches have no rewarded ad")
 	var got := []
 	ads_node.show_rewarded(func(r: String) -> void: got.append(r))
-	check(got == ["rewarded"], "debug stand-in rewards once (got %s)" % [got])
+	check(got == ["unavailable"], "missing native ad gives no reward (got %s)" % [got])
 	ads_node.free()
 
 

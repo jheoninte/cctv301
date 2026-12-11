@@ -9,11 +9,6 @@ ui.continue_case,続きから　%s,이어서　%s,Continue: %s,继续　%s,繼�
 ui.opt_support,制作チームを応援する,제작팀 응원하기,Support the Team,支持制作团队,支持製作團隊
 ui.opt_support_note,App Storeでのレビューが、次の事件を作る力になります。,App Store 리뷰가 다음 사건을 만드는 힘이 됩니다.,A review on the App Store helps us make the next case.,您在 App Store 的评价，是我们制作下一个案件的动力。,您在 App Store 的評論，是我們製作下一個案件的動力。
 ui.slow_on,0.5倍速で再生中,0.5배속으로 재생 중,Playing at 0.5× speed,正在以0.5倍速播放,正在以0.5倍速播放
-ui.hint_point_question,「%s」\nその手がかりは、%s %s（%s）の映像にある。,「%s」\n그 단서는 %s %s %s 영상에 있다.,"""%s""\nThe clue for it is in %s %s at %s.",「%s」\n这一题的线索，在 %s %s %s 的影像里。,「%s」\n這一題的線索，在 %s %s %s 的畫面裡。
-ui.answer_show,答えを見る,정답 보기,Show the Answer,查看答案,查看答案
-ui.answer_line,答え：%s,정답: %s,Answer: %s,答案：%s,答案：%s
-ui.answer_evidence,根拠：%s,근거: %s,Evidence: %s,依据：%s,依據：%s
-ui.answer_note,報告書にこの答えを入れておいた。,보고서에 이 답을 넣어 두었다.,These answers are now filled in on your report.,已经把答案填进报告书了。,已經把答案填進報告書了。
 ui.clue_tally,記録 %d件のうち、事件の手がかりは %d／%d,기록 %d건 중 사건의 단서는 %d/%d,You logged %d things. Real clues: %d of %d.,记录了 %d 条，其中案件线索 %d／%d,記錄了 %d 筆，其中案件線索 %d／%d
 ui.share_result,結果をシェア,결과 공유하기,Share Result,分享结果,分享結果
 ui.share_time,捜査時間 %s,수사 시간 %s,Time %s,调查用时 %s,調查時間 %s
@@ -24,11 +19,14 @@ ui.share_saved,結果画像を保存しました。,결과 이미지를 저장�
 ui.swap_slot,入れ替える,자리 바꾸기,Swap,互换位置,互換位置
 ui.choose_evidence_short,証拠を選ぶ,증거 선택,Pick Evidence,选择证据,選擇證據
 ui.clear_choice,選択をはずす,선택 해제,Clear,取消选择,取消選擇
-ui.partial_count,%d問の結論が、映像と食い違っている。（全%d問）,%d개 질문의 결론이 영상과 맞지 않는다. (전체 %d문항),Off the mark: %d of %d conclusions.,有%d个问题的结论与影像不符。（共%d题）,有%d個問題的結論與影像不符。（共%d題）
-ui.partial_evidence_count,結論はすべて合っている。だが、%d問で根拠が足りない。（全%d問）,결론은 모두 맞다. 하지만 %d개 질문의 근거가 부족하다. (전체 %d문항),"Every conclusion is right, but the evidence falls short on %d of %d.",结论全部正确，但有%d个问题的依据不足。（共%d题）,結論全部正確，但有%d個問題的依據不足。（共%d題）
-ui.partial_keep_looking,どの問いが違うのか。映像を見直して、もう一度考えよう。,어느 질문이 틀렸을까. 영상을 다시 보고 한 번 더 생각해 보자.,Which ones? Go back to the footage and think it through again.,是哪几题出了错？回去重看影像，再想一想。,是哪幾題出了錯？回去重看影像，再想一想。
-ui.verdict_hint,ヒント：どこが違うかを見る,힌트: 어디가 틀렸는지 보기,Hint: Show What's Wrong,提示：查看哪里出错,提示：查看哪裡出錯
-ui.verdict_hint_note,報告を重ねるごとに、わかることが少しずつ増えていく。,보고를 거듭할수록 알 수 있는 것이 조금씩 늘어난다.,Each new report reveals a little more.,每多提交一次报告，就会多知道一点。,每多提交一次報告，就會多知道一點。
+ui.verdict_partial_title,一部正解,일부 정답,Partly Correct,部分正确,部分正確
+ui.verdict_partial_body,映像で確かめたことと、推測したことを分けて考えてみよう。,장면에서 직접 본 것과 추측한 것을 구분해 보자.,Separate what you saw in the footage from what you inferred.,试着分清录像中看到的事实与自己的推测。,試著分清畫面中看到的事實與自己的推測。
+ui.verdict_conclusion_title,結論を見直す,결론 재검토,Revisit Your Conclusions,重新审视结论,重新檢視結論
+ui.verdict_conclusion_body,今の結論では、映像の出来事を説明しきれない。まずは、出来事が起きた順に見直してみよう。,지금 결론으로는 영상 속 상황을 설명하기 어려워. 장면이 일어난 순서부터 다시 살펴보자.,Your conclusions don’t explain what happened. Start by revisiting the order of events.,目前的结论无法解释录像里的情况。先按事情发生的顺序再看一遍。,目前的結論無法解釋畫面中的情況。先按事情發生的順序再看一遍。
+ui.verdict_evidence_title,証拠を見直す,증거 재검토,Review Your Evidence,重新检查证据,重新檢查證據
+ui.verdict_evidence_body,結論は映像と合っている。添付した写真だけで、その結論を裏付けられるだろうか。,결론은 영상과 맞아. 첨부한 사진만으로도 그 결론을 뒷받침할 수 있을까?,Your conclusions fit the footage. Do the photos you attached support them?,结论与录像相符。仅凭附上的照片能支持这些结论吗？,結論與畫面相符。光靠附上的照片能支持這些結論嗎？
+ui.verdict_review_report,報告書を見直す,보고서 다시 보기,Review Report,重看报告,重看報告
+ui.verdict_review_footage,映像を見直す,영상 다시 보기,Review Footage,重看录像,重看畫面
 ui.menu_title,メニュー,메뉴,Menu,菜单,選單
 ui.menu_saved,ここまでの証拠は保存されています。,지금까지 찾은 증거는 저장되어 있습니다.,Your evidence so far is saved.,目前找到的证据都已保存。,目前找到的證據都已儲存。
 ui.menu_resume,捜査に戻る,수사로 돌아가기,Back to Investigation,返回调查,返回調查
@@ -61,10 +59,13 @@ ui.opt_size_1,大,크게,Large,大,大
 ui.opt_size_sample,証拠の説明や評価の基準が、この大きさで表示されます。,증거 설명과 평가 기준이 이 크기로 표시됩니다.,Evidence notes and rank rules will look like this.,证据说明和评价标准将以此大小显示。,證據說明和評價標準將以此大小顯示。
 ui.opt_others,その他,기타,Other,其他,其他
 ui.opt_reset,進行状況をリセット,진행 상황 초기화,Reset Progress,重置进度,重置進度
-ui.opt_reset_confirm,もう一度押すとリセットします（購入は残ります）,한 번 더 누르면 초기화됩니다 (구매는 유지),Tap again to reset (purchases are kept),再按一次即重置（购买内容保留）,再按一次即重置（購買內容保留）
+ui.opt_reset_confirm,進行状況をリセットしますか？,진행 상황을 초기화할까요?,Reset your progress?,要重置进度吗？,要重置進度嗎？
+ui.opt_reset_effect,クリア記録とランク、集めた証拠、書きかけの報告書が消えます。事件は第1話から開き直しになります。この操作は取り消せません。,"해결 기록과 등급, 수집한 증거, 작성 중인 보고서가 삭제됩니다. 사건은 1번부터 다시 열어야 합니다. 초기화는 되돌릴 수 없습니다.","This deletes case records, ranks, collected evidence, and report drafts. Cases unlock again from Case 01. This cannot be undone.",结案记录、评级、已收集的证据和报告草稿将被删除。案件将从第1案重新解锁。此操作无法撤销。,結案紀錄、評級、已收集的證據和報告草稿將被刪除。案件將從第1案重新解鎖。這項操作無法復原。
+ui.opt_reset_kept,購入内容と、言語や音量などの設定はそのままです。,구매 내역과 언어·볼륨 등의 설정은 유지됩니다.,Purchases and settings such as language and volume are kept.,购买项目以及语言和音量等设置会保留。,購買項目與語言、音量等設定會保留。
+ui.opt_reset_cancel,キャンセル,취소,Cancel,取消,取消
+ui.opt_reset_action,リセットする,초기화,Reset,重置,重置
 ui.opt_reset_done,進行状況をリセットしました。,진행 상황을 초기화했습니다.,Progress has been reset.,进度已重置。,進度已重置。
 ui.version,バージョン %s,버전 %s,Version %s,版本 %s,版本 %s
-ui.evidence_where,%s（%s）,%s (%s),%s (%s),%s（%s）,%s（%s）
 ui.copyright,Interest LLC. & COMINO Inc. All Rights Reserved.,Interest LLC. & COMINO Inc. All Rights Reserved.,Interest LLC. & COMINO Inc. All Rights Reserved.,Interest LLC. & COMINO Inc. All Rights Reserved.,Interest LLC. & COMINO Inc. All Rights Reserved.
 ui.app_subtitle,防犯カメラ映像から、真相を見つけ出せ。,방범 카메라 영상 속에서 진상을 밝혀내라.,Uncover the truth behind the footage.,从监控录像中找出真相。,從監視器畫面中找出真相。
 ui.start,調査を始める,조사 시작,Start Investigation,开始调查,開始調查
@@ -92,7 +93,6 @@ ui.need_evidence,証拠がまだありません。映像に戻って証拠を集
 ui.submit,報告書を提出,보고서 제출,Submit Report,提交报告书,提交報告書
 ui.back,戻る,돌아가기,Back,返回,返回
 ui.attempts,提出 %d 回目,%d차 제출,Submission #%d,第 %d 次提交,第 %d 次提交
-ui.reinvestigate,再調査する,재조사하기,Reinvestigate,重新调查,重新調查
 ui.case_closed,事件解決,사건 해결,Case Closed,案件解决,案件解決
 ui.rank,評価 %s,평가 %s,Rank %s,评级 %s,評級 %s
 ui.truth,真相,진상,Truth,真相,真相
@@ -111,10 +111,10 @@ ui.case_new,未解決,미해결,Unsolved,未解决,未解決
 ui.case_locked,未解放,잠김,Locked,未解锁,未解鎖
 ui.case_coming,準備中,준비 중,Soon,敬请期待,敬請期待
 ui.buy_pack,%s を購入（%s）,%s 구매 (%s),Buy %s (%s),购买 %s（%s）,購買 %s（%s）
-ui.no_ads_desc,事件解決後の広告が表示されなくなり、ヒントも広告なしで何度でも使えます。,"사건 해결 후 광고가 표시되지 않으며, 힌트도 광고 없이 몇 번이든 사용할 수 있습니다.","No more ads after solved cases, and unlimited hints without watching ads.",解决案件后不再显示广告，提示也无需观看广告，可无限使用。,解決案件後不再顯示廣告，提示也無需觀看廣告，可無限使用。
+ui.no_ads_desc,自動で表示される広告がなくなり、ヒントも広告を見ずに何度でも使えます。,자동 광고가 사라지고 광고 시청 없이 힌트를 무제한 사용할 수 있습니다.,Removes automatic ads and unlocks unlimited hints without watching ads.,移除自动播放的广告，无需观看广告即可无限使用提示。,移除自動播放的廣告，無需觀看廣告即可無限使用提示。
 ui.restore,購入を復元,구매 복원,Restore Purchases,恢复购买,恢復購買
 ui.restore_wait,購入履歴を確認しています…,구매 내역을 확인하는 중…,Checking purchases…,正在检查购买记录…,正在檢查購買記錄…
-ui.restore_done,広告なしと無制限ヒントをご利用いただけます。,광고 제거와 무제한 힌트를 이용할 수 있습니다.,Ads are disabled and unlimited hints are available.,已启用免广告和无限提示。,已啟用免廣告和無限提示。
+ui.restore_done,購入内容を復元しました。,구매 내역을 복원했습니다.,Purchases restored.,已恢复购买项目。,已還原購買項目。
 ui.restore_empty,復元できる購入が見つかりませんでした。,복원할 구매 내역을 찾지 못했습니다.,No purchases found to restore.,没有可恢复的购买记录。,找不到可回復的購買記錄。
 ui.restore_failed,購入を復元できませんでした。もう一度お試しください。,구매를 복원하지 못했습니다. 다시 시도해 주세요.,Could not restore purchases. Try again.,无法恢复购买，请重试。,無法回復購買，請再試一次。
 ui.store_price_wait,価格を確認しています…,가격 확인 중…,Checking price…,正在查询价格…,正在查詢價格…
@@ -126,14 +126,14 @@ ui.purchase_done,購入ありがとうございます。広告が表示されな
 ui.placeholder,仮映像,임시 영상,Temp Clip,临时录像,臨時畫面
 ui.hint,ヒント,힌트,Hint,提示,提示
 ui.hint_title,ヒント,힌트,Hint,提示,提示
-ui.hint_offer,広告を見ると、まだ見つけていない証拠の場所を1つ教えます。,광고를 시청하면 아직 찾지 못한 증거 위치 한 곳을 알려드립니다.,Watch an ad to reveal the location of one unfound clue.,观看广告，即可获知 1 处尚未发现的证据位置。,觀看廣告，即可獲知 1 處尚未發現的證據位置。
-ui.hint_offer_free,まだ見つけていない証拠の場所を1つ教えます。,아직 찾지 못한 증거 위치 1곳을 알려줍니다.,Reveals the location of 1 piece of evidence you have not found.,告诉你1处尚未发现的证据位置。,告訴你1處尚未發現的證據位置。
+ui.hint_offer,動画広告を最後まで見ると、証拠の場所を1つ確認できます。,동영상 광고를 끝까지 보면 증거 위치 한 곳을 확인할 수 있습니다.,Watch the full video ad to see the location of one clue.,看完视频广告即可查看一条线索的位置。,看完影片廣告即可查看一條線索的位置。
+ui.hint_offer_free,証拠の場所を1つ確認できます。,증거 위치 한 곳을 확인할 수 있습니다.,See the location of one clue.,查看一条线索的位置。,查看一條線索的位置。
 ui.hint_show,ヒントを見る,힌트 보기,Show Hint,查看提示,查看提示
 ui.hint_watch_ad,動画広告を見てヒントを得る,동영상 광고 보고 힌트 받기,Watch Ad for Hint,观看视频广告获取提示,觀看影片廣告取得提示
 ui.hint_no_ad,広告を読み込めませんでした。\nしばらくしてからもう一度お試しください。,광고를 불러오지 못했습니다.\n잠시 후 다시 시도해 주세요.,Failed to load ad.\nPlease try again later.,无法加载广告。\n请稍后再试。,無法載入廣告。\n請稍後再試。
 ui.hint_point,%s %s（%s）\nこの映像に、まだ見つけていない証拠がある。,%s %s의 %s 영상에\n아직 찾지 못한 증거가 있다.,Check %s %s at %s —\nthere is still unfound evidence.,在 %s %s %s 的录像中，\n还有尚未发现的证据。,在 %s %s %s 的畫面中，\n還有尚未發現的證據。
 ui.hint_none,必要な証拠はすべて見つけている。\n「報告書」で真相を答えよう。,필요한 증거는 모두 찾았다.\n'보고서'에서 진상을 밝혀내자.,You've found all key evidence.\nHead to Report to solve the case.,所需证据已全部集齐。\n前往“报告书”揭晓真相吧。,所需證據已全部集齊。\n前往「報告書」揭曉真相吧。
-ui.hint_skipped,広告を最後まで見るとヒントがもらえます,광고를 끝까지 보면 힌트를 드립니다,Watch the full ad to get a hint,看完广告即可获得提示,看完廣告即可獲得提示
+ui.hint_skipped,動画広告を最後まで見ると確認できます。,동영상 광고를 끝까지 시청하면 확인할 수 있습니다.,Watch the full video ad to continue.,请看完视频广告后再继续。,請看完影片廣告後再繼續。
 ui.to_clip,この映像を見る,이 영상 보기,View Footage,查看该录像,查看該畫面
 ui.close,閉じる,닫기,Close,关闭,關閉
 ui.sound_on,サウンド：オン,사운드: 켜짐,Sound: ON,声音：开,聲音：開
@@ -176,7 +176,7 @@ ios.NSPhotoLibraryUsageDescription,このアプリは写真ライブラリを使
 ios.NSPhotoLibraryAddUsageDescription,解決した事件の結果画像を写真に保存するために使用します。,해결한 사건의 결과 이미지를 사진에 저장할 때 사용합니다.,Used to save your case result image to Photos.,用于将已破案件的结果图片保存到照片。,用於將已破案件的結果圖片儲存到照片。
 ios.NSUserTrackingUsageDescription,ヒント用の広告をお客様に合った内容で表示するために使用します。許可しなくてもすべての機能を利用できます。,힌트용 광고를 사용자에게 맞춤 제공하기 위해 사용됩니다. 허용하지 않아도 모든 기능을 이용할 수 있습니다.,Used to deliver personalized ads for hints. You can still use all app features even if you do not allow tracking.,用于为您展示更贴合需求的提示广告。即使不允许，您仍可使用本应用的全部功能。,用於為您顯示更符合需求的提示廣告。即使不允許，您仍可使用本應用程式的全部功能。
 ios.CFBundleDisplayName,防犯カメラ301,CCTV 301호,CCTV Room 301,301号监控室,監視器301號房
-index.product.noads.title,広告なし＋ヒント無制限,광고 제거 + 힌트 무제한,No Ads + Unlimited Hints,去广告＋无限提示,移除廣告＋無限提示
+index.product.noads.title,広告なし＋ヒント無制限,자동 광고 제거 + 힌트 무제한,No Automatic Ads + Unlimited Hints,移除自动广告＋无限提示,移除自動廣告＋無限提示
 index.case01.title,301号室の宅配便,301호의 택배,Delivery at Room 301,301室的快递,301室的快遞
 index.case02.title,消えた自転車,사라진 자전거,The Missing Bicycle,消失的自行车,消失的腳踏車
 index.case03.title,ゴミ置き場の煙,쓰레기장의 연기,Smoke in the Trash Area,垃圾站的烟雾,垃圾站的煙霧
@@ -709,12 +709,9 @@ ui.submit_missing_answers,まだ答えていない質問があります。各質
 ui.submit_missing_evidence,証拠欄が空いています。空欄をタップして、答えの根拠となる写真を選んでください。,빈 증거 칸이 있습니다. 빈 칸을 눌러 답을 뒷받침할 사진을 골라 주세요.,Some evidence slots are empty. Tap an empty slot to add photos that support your answer.,还有空白证据栏。请点击空白栏，选一张能支持答案的照片。,還有空白證據欄。請點選空白欄，選一張能支持答案的照片。
 ui.submit_missing_both,まだ答えと証拠がそろっていません。質問に答え、空いている証拠欄に写真を添えてください。,아직 답변과 증거가 빠져 있습니다. 질문에 답하고 빈 증거 칸에 사진을 첨부해 주세요.,Some answers and evidence are missing. Answer the questions and attach photos to the empty slots.,还有答案和证据未填写。请回答问题，并在空白证据栏中附上照片。,還有答案和證據未填寫。請回答問題，並在空白證據欄中附上照片。
 ui.submit_find_more,証拠が足りません。映像に戻り、あと%d件の証拠を記録してください。,증거가 부족합니다. 영상으로 돌아가 증거를 %d개 더 기록해 주세요.,You need more evidence. Return to the footage and record %d more.,证据不足。请返回录像，再记录%d条证据。,證據不足。請返回錄影，再記錄%d項證據。
-ui.opt_accept_glow,依頼ボタンの光の演出,의뢰 수락 버튼 빛 애니메이션,Animate the Accept button glow,接受委托按钮光效动画,接受委託按鈕光效動畫
 ui.mark_near,この前後を見直そう。映像を一時停止してからマークできる。,이 장면의 앞뒤를 살펴보세요. 영상을 멈춘 상태에서도 마크할 수 있습니다.,Replay the moments just before and after this. You can mark the footage while paused.,回看这一幕的前后片段。暂停录像时也能标记。,回看這一幕的前後片段。暫停錄影時也能標記。
 ui.rank_criteria,評価の基準,평가 기준,Rank criteria,评级标准,評級標準
 ui.selected_answer,選んだ答え：%s,내가 선택한 답: %s,Your answer: %s,你选择的答案：%s,你選擇的答案：%s
-ui.edit_evidence,この問いの証拠を見直す,이 질문의 증거 수정,Review evidence for this question,复查这道题的证据,複查這道題的證據
-ui.evidence_verdict_hint,ヒント：根拠を見直す手がかりを見る,힌트: 근거를 다시 살펴보기,Hint: find a lead for your evidence,提示：查找能支持结论的线索,提示：尋找能支持結論的線索
 ui.evidence_pick_count,選択 %d / %d,선택 %d / %d,Selected %d / %d,已选 %d / %d,已選 %d / %d
 ui.evidence_pick_limit,別の写真を選ぶには、選択済みの写真を1枚外してください。,다른 사진을 고르려면 선택한 사진 한 장을 해제해 주세요.,Deselect a photo before choosing another.,请先取消选择一张照片，再选择其他照片。,請先取消選擇一張照片，再選擇其他照片。
 ui.evidence_confirm,証拠を確定,증거 확정,Confirm evidence,确认所选证据,確認所選證據
@@ -729,8 +726,6 @@ ui.footage_position,映像の再生位置,영상 재생 위치,Footage position,
 ui.choose_evidence_count,答えの根拠となる写真を%d枚選ぼう。,답을 뒷받침하는 사진을 %d장 고르세요.,Pick %d photos that support your answer.,选择%d张能支持答案的照片。,選擇%d張能支持答案的照片。
 ui.inspect_evidence,証拠写真を拡大,증거 사진 확대,Enlarge evidence photo,放大证据照片,放大證據照片
 ui.show_saved_photo,記録した写真を表示,저장한 사진 보기,View saved photo,查看已保存的照片,查看已儲存的照片
-ui.evidence_pick_rejected,根拠として弱い写真：%s,근거가 부족한 사진 — %s,Photo to reconsider: %s,需要重新考虑的照片：%s,需要重新考慮的照片：%s
-ui.evidence_pick_review,答えを直接裏付ける場面を選ぼう。迷ったら、別のカメラや前後の時間帯も見比べてみよう。,답을 직접 뒷받침하는 장면을 골라 보세요. 다른 카메라나 앞뒤 시간대를 비교해도 좋습니다.,Look for footage that directly supports your answer. Compare nearby times or other camera angles if needed.,选择能直接支持答案的画面。可以对照其他镜头或前后的时段。,選擇能直接支持答案的畫面。也可以比對其他鏡頭或前後時段。
 case.case02.question.how.evidence_miss,鍵を持っているだけでは、チェーンをどう外したかまでは分からない。チェーンを外す場面と、その前後の状態を見比べよう。,열쇠를 들고 있는 모습만으로는 체인을 어떻게 풀었는지 알기 어렵습니다. 체인을 푸는 장면과 그 앞뒤에 체인이 어떤 상태였는지 비교해 보세요.,Holding keys alone does not show how the chain came off. Compare the moment it was removed with the chain’s condition before and after.,手里有钥匙并不能说明链锁是怎么打开的。请对照拆下链锁的画面和链锁前后的状态。,光是手上有鑰匙，還無法判斷鏈鎖是怎麼解開的。試著比對解開鏈鎖的畫面，以及鎖在前後的狀態。
 ui.absence_tip,何も起きなかった場面も、手がかりになる。映像を最後まで確かめよう。,아무 일도 일어나지 않은 장면도 단서가 될 수 있습니다. 영상을 끝까지 확인해 보세요.,Even a clip where nothing happens can be a clue. Watch it to the end.,什么都没发生的画面也可能是线索。把影片看完吧。,什麼都沒發生的畫面也可能是線索。把影片看完吧。
 ui.mark_watch_first,映像を最初から最後まで確認してから、もう一度マークしよう。,영상을 처음부터 끝까지 본 뒤 다시 마크해 보세요.,Watch the whole clip from start to finish and try marking it again.,请从头到尾看完这段影片，再标记一次。,請從頭到尾看完這段影片，再標記一次。

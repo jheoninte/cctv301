@@ -1,7 +1,7 @@
 extends ScreenBase
 ## First-launch prologue (about 50 s): an old CCTV monitor replays two moments
 ## from Case 1, the hooded figure looks up at the camera, then the request arrives.
-## Skippable at any time. Ends by opening Case 1's briefing.
+## First launch leads to the first case. Replays return to the title.
 
 const CASE_PATH := "res://data/cases/case01/case.json"
 const MONITOR_TOP := 170.0
@@ -79,18 +79,19 @@ func _ready() -> void:
 	skip_button.pressed.connect(skip)
 	add_child(skip_button)
 
-	start_button = UiKit.button(UiText.t("pro_start"), 100)
-	start_button.name = "StartCaseButton"
-	ConsoleStyle.style_button(start_button,
-		ConsoleStyle.panel(ConsoleStyle.CYAN_DIM, ACCEPT_GLOW_REST, Color("#133039")),
-		ConsoleStyle.panel(ConsoleStyle.CYAN, ACCEPT_GLOW_PEAK, Color("#1e4853")))
-	start_button.add_theme_stylebox_override("focus",
-		ConsoleStyle.panel(ConsoleStyle.CYAN, 0.0, Color.TRANSPARENT, 6, 0))
-	start_button.position = Vector2(60, 1110)
-	start_button.size = Vector2(600, 100)
-	start_button.visible = false
-	start_button.pressed.connect(_on_start_case)
-	add_child(start_button)
+	if previous_screen != "title":
+		start_button = UiKit.button(UiText.t("pro_start"), 100)
+		start_button.name = "StartCaseButton"
+		ConsoleStyle.style_button(start_button,
+			ConsoleStyle.panel(ConsoleStyle.CYAN_DIM, ACCEPT_GLOW_REST, Color("#133039")),
+			ConsoleStyle.panel(ConsoleStyle.CYAN, ACCEPT_GLOW_PEAK, Color("#1e4853")))
+		start_button.add_theme_stylebox_override("focus",
+			ConsoleStyle.panel(ConsoleStyle.CYAN, 0.0, Color.TRANSPARENT, 6, 0))
+		start_button.position = Vector2(60, 1110)
+		start_button.size = Vector2(600, 100)
+		start_button.visible = false
+		start_button.pressed.connect(_on_start_case)
+		add_child(start_button)
 
 	Bgm.play("prologue", 0.5)
 	_run.call_deferred()
@@ -227,8 +228,9 @@ func skip() -> void:
 	_finish()
 
 
-## Final card: who you are, and the button that opens Case 1.
 func _finish() -> void:
+	if _done:
+		return
 	_done = true
 	skip_button.visible = false
 	player.pause()
@@ -236,15 +238,24 @@ func _finish() -> void:
 	_red.color.a = 0.0
 	text.modulate.a = 1.0
 	_say(UiText.t("pro_10"), 30.0)
+	if not _skipped:
+		Analytics.log_event("prologue_complete")
+	Settings.set_prologue_seen()
+	if previous_screen == "title":
+		if _skipped:
+			navigate.emit("title")
+		else:
+			# Let the final line finish typing before fading back to the title.
+			var reading_time := float(text.get_total_character_count()) / 30.0 + 1.2
+			var outro := create_tween()
+			outro.tween_property(text, "modulate:a", 0.0, 0.35).set_delay(maxf(2.8, reading_time))
+			outro.tween_callback(func(): navigate.emit("title"))
+		return
 	start_button.visible = true
 	start_button.modulate.a = 0.0
 	var reveal := create_tween()
 	reveal.tween_property(start_button, "modulate:a", 1.0, 0.8).set_delay(1.2)
-	if Settings.animate_accept_glow:
-		reveal.tween_callback(_pulse_accept_glow)
-	if not _skipped:
-		Analytics.log_event("prologue_complete")
-	Settings.set_prologue_seen()
+	reveal.tween_callback(_pulse_accept_glow)
 
 
 func _pulse_accept_glow() -> void:
@@ -261,6 +272,8 @@ func _pulse_accept_glow() -> void:
 
 
 func _on_start_case() -> void:
+	if previous_screen == "title":
+		return
 	Sfx.play("click")
 	if GameState.start_case(CASE_PATH):
 		navigate.emit("briefing")

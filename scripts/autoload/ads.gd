@@ -1,7 +1,7 @@
 extends Node
 ## Autoload "Ads": the rewarded ad behind the investigation hint button, and
 ## one interstitial shown only after a case is solved (never mid-investigation).
-## Players who bought 広告なし＋ヒント無制限 (Store.no_ads()) see neither.
+## Paid players skip the interstitial and can use hints without requesting an ad.
 ##
 ## iOS only, through the poing-studios AdMob plugin (native singleton
 ## "PoingGodotAdMob") and our ATT plugin (singleton "ATT", ios/plugins/att).
@@ -17,9 +17,7 @@ extends Node
 ##   "rewarded"    the player watched to the end
 ##   "skipped"     the ad was closed before the reward
 ##   "unavailable" no ad (not loaded, failed to show); a new one starts loading
-## The hint needs "rewarded". Debug builds without the native plugin (editor,
-## desktop, smoke tests) stand in for the ad and reward at once; release builds
-## without ads give no reward.
+## Only automated smoke tests may simulate a reward without a native ad.
 
 signal ready_changed
 signal consent_finished
@@ -62,13 +60,12 @@ func unit_id() -> String:
 	return TEST_REWARDED_UNIT if OS.is_debug_build() else REWARDED_UNIT
 
 
-## Debug stand-in for the ad where there is no native plugin.
-func is_debug_stand_in() -> bool:
-	return not has_native() and OS.is_debug_build()
+func _simulates_reward() -> bool:
+	return not has_native() and OS.is_debug_build() and "--smoke" in OS.get_cmdline_user_args()
 
 
 func is_ready() -> bool:
-	return _ad != null or is_debug_stand_in()
+	return _ad != null or _simulates_reward()
 
 
 ## Start loading an ad now if none is loaded or loading (e.g. after a failure).
@@ -108,7 +105,7 @@ func show_after_case(done: Callable) -> void:
 
 
 func show_rewarded(done: Callable) -> void:
-	if is_debug_stand_in():
+	if _simulates_reward():
 		done.call("rewarded")
 		return
 	if _ad == null:
@@ -124,7 +121,8 @@ func show_rewarded(done: Callable) -> void:
 			return
 		finished[0] = true
 		ad.destroy()
-		done.call(result)
+		if done.is_valid():
+			done.call(result)
 		_load()
 	var callbacks := FullScreenContentCallback.new()
 	callbacks.on_ad_dismissed_full_screen_content = func() -> void:

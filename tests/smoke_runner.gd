@@ -72,12 +72,28 @@ func _shot(shot_name: String) -> void:
 	get_viewport().get_texture().get_image().save_png(shots_dir.path_join(shot_name + ".png"))
 
 
+func _label_text(key: String) -> String:
+	var label := UiKit.story_label(UiText.t(key), 28)
+	var formatted := label.text
+	label.free()
+	return formatted
+
+
+func _verdict_exposes_answers() -> bool:
+	for node_name in ["PartialCount", "OffQuestion", "OffAdvice", "BadPicks", "AnswerButton", "AnswerBox"]:
+		if main.current.find_child(node_name, true, false) != null:
+			return true
+	return false
+
+
 func _run() -> void:
 	await _frames()
 	var first: String = main.current_name
 	if first != ("title" if Settings.prologue_seen else "prologue"):
 		return _fail("wrong first screen: " + first)
 	# Prologue: plays on its own, can be skipped, and opens Case 1.
+	if first == "title":
+		main.go("cases")
 	main.go("prologue")
 	await _frames()
 	var pro = main.current
@@ -121,6 +137,23 @@ func _run() -> void:
 		return _fail("title did not open")
 	if main.current.find_child("PrologueButton", true, false) == null:
 		return _fail("title lost the prologue replay button")
+	var before_replay := GameState.case_data
+	main.current.find_child("PrologueButton", true, false).pressed.emit()
+	await _frames()
+	var replay = main.current
+	if main.current_name != "prologue" or replay.find_child("StartCaseButton", true, false) != null:
+		return _fail("title replay offered to restart the case")
+	replay._finish()
+	var final_read_time := float(replay.text.get_total_character_count()) / 30.0 + 1.2
+	await get_tree().create_timer(maxf(2.8, final_read_time) + 0.55).timeout
+	if main.current_name != "title" or GameState.case_data != before_replay:
+		return _fail("prologue did not return to the title with the current case intact")
+	main.current.find_child("PrologueButton", true, false).pressed.emit()
+	await _frames()
+	main.current.find_child("SkipButton", true, false).pressed.emit()
+	await _frames()
+	if main.current_name != "title" or GameState.case_data != before_replay:
+		return _fail("skipping the title replay did not return to the title")
 	main.current._on_start()
 	await _frames()
 	if main.current_name != "cases":
@@ -174,6 +207,8 @@ func _run() -> void:
 	await _frames()
 	if main.current.find_child("PrologueButton", true, false) != null:
 		return _fail("options still has a prologue replay button")
+	if main.current.find_child("AcceptGlow", true, false) != null:
+		return _fail("options still has the accept button glow toggle")
 	var option_scroll: ScrollContainer = main.current.find_children("*", "ScrollContainer", true, false)[0]
 	var volume_slider := main.current.find_child("BgmSlider", true, false) as HSlider
 	option_scroll.ensure_control_visible(volume_slider)
@@ -197,6 +232,30 @@ func _run() -> void:
 	if main.current.share_status != "copied" or not main.current.share_text.ends_with(ShareCard.STORE_URL):
 		return _fail("share with friends did not give the link (%s)" % main.current.share_status)
 	await _shot("1d_options")
+	Store.debug_unlock(Store.NO_ADS)
+	Settings.solved["case01"] = true
+	Settings.ranks["case01"] = "S"
+	GameState.found_clues.append("small_bag")
+	main.current.find_child("ResetButton", true, false).pressed.emit()
+	await _frames()
+	var reset_dialog := main.current.find_child("ResetProgressDialog", true, false) as Control
+	if reset_dialog == null or not Settings.solved.has("case01") or GameState.found_clues.is_empty():
+		return _fail("opening the reset confirmation changed progress")
+	await _shot("1e_reset_confirmation")
+	reset_dialog.find_child("CancelReset", true, false).pressed.emit()
+	await _frames()
+	if is_instance_valid(reset_dialog) or not Settings.ranks.has("case01") or GameState.found_clues.is_empty():
+		return _fail("canceling the reset changed progress")
+	main.current.find_child("ResetButton", true, false).pressed.emit()
+	await _frames()
+	reset_dialog = main.current.find_child("ResetProgressDialog", true, false)
+	reset_dialog.find_child("ConfirmReset", true, false).pressed.emit()
+	await _frames()
+	if is_instance_valid(reset_dialog) or not Settings.solved.is_empty() or not Settings.ranks.is_empty() \
+			or not GameState.found_clues.is_empty() or not GameState.case_id.is_empty() \
+			or not Store.no_ads() or Settings.text_size != 1:
+		return _fail("confirmed reset did not clear case progress or preserve purchases and settings")
+	Store.debug_reset()
 	main.current.set_language("en")
 	await _frames()
 	if L10n.current() != "en" or main.current.find_child("BackButton", true, false).accessibility_name != "Back":
@@ -344,12 +403,16 @@ func _run() -> void:
 	var hint_clue := GameState.next_hint_clue()
 	if hint_clue == "":
 		return _fail("no hint available at the start")
+	inv._on_hint_ad("skipped", hint_clue)
+	inv._on_hint_ad("unavailable", hint_clue)
+	if not GameState.hint_clips.is_empty() or not GameState.hinted_clues.is_empty():
+		return _fail("an unfinished or unavailable ad revealed a clue")
 	inv.open_hint()
 	await _frames()
 	await _shot("3g_hint_offer")
 	var hint_go: Button = inv.find_child("HintGoButton", true, false)
-	if hint_go == null:
-		return _fail("hint dialog has no button")
+	if hint_go == null or hint_go.text != UiText.t("hint_watch_ad"):
+		return _fail("free investigation hint did not offer a rewarded ad")
 	hint_go.pressed.emit()
 	await _frames()
 	var hint_clip := GameState.case_data.clip_by_id(str(GameState.case_data.clue(hint_clue).get("clip", "")))
@@ -365,6 +428,27 @@ func _run() -> void:
 	await _frames()
 	if inv.current_clip().get("id") != hint_clip.get("id"):
 		return _fail("hint jump went to %s" % inv.current_clip().get("id"))
+	Store.debug_unlock(Store.NO_ADS)
+	var ad_requests := Analytics.recent.filter(func(e): return e["name"] == "hint_requested").size()
+	for i in 2:
+		var paid_clue := GameState.next_hint_clue()
+		inv.open_hint()
+		await _frames()
+		var paid_hint := inv.find_child("HintGoButton", true, false) as Button
+		if paid_clue == "" or paid_hint == null or paid_hint.text != UiText.t("hint_show"):
+			return _fail("paid investigation hint required an ad")
+		paid_hint.pressed.emit()
+		await _frames()
+		if not GameState.hinted_clues.has(paid_clue):
+			return _fail("paid player did not receive a new hint")
+	if Analytics.recent.filter(func(e): return e["name"] == "hint_requested").size() != ad_requests:
+		return _fail("paid hints requested a video ad")
+	var continued := [false]
+	Ads.show_after_case(func(): continued[0] = true)
+	if not continued[0] or Analytics.last("interstitial_skipped").get("params", {}).get("reason") != "no_ads":
+		return _fail("paid player's automatic ad was not skipped")
+	inv._close_hint()
+	Store.debug_reset()
 	GameState.hint_clips.clear()
 
 	# Visit every clip and mark once.
@@ -426,6 +510,16 @@ func _run() -> void:
 	inv.show_clue_detail("courier_stairs")
 	await _frames()
 	await _shot("3b_clue_detail")
+	var detail_close := inv._detail.find_child("CloseClueDetail", true, false) as Button
+	detail_panel = inv._detail.get_child(1).get_child(0)
+	if detail_close == null or absf(detail_close.get_global_rect().get_center().x \
+			- detail_panel.get_global_rect().get_center().x) > 1.0:
+		return _fail("clue detail close button is not centered")
+	await _tap_at(detail_close.get_global_rect().get_center())
+	if is_instance_valid(inv._detail):
+		return _fail("centered close button did not dismiss the clue detail")
+	inv.show_clue_detail("courier_stairs")
+	await _frames()
 	var to_clip: Button = inv.find_child("ToClipButton", true, false)
 	if to_clip == null:
 		return _fail("clue detail has no jump button")
@@ -595,7 +689,7 @@ func _run() -> void:
 	await _tap_at(Vector2(8, 8))
 	if is_instance_valid(rep._preview) or rep._evidence["what"] != ["bigger_bag", "small_bag"]:
 		return _fail("closing the preview changed the report")
-	main.current.fill({"what": "abducted", "when": "t0310", "box": "resident_took", "courier": "third_party"},
+	main.current.fill({"what": "abducted", "when": "t0400", "box": "courier_took", "courier": "resident"},
 		{"what": ["bigger_bag", "small_bag"], "when": ["white_sneakers", "door_closing"],
 		"box": ["box_gone", "courier_stairs"], "courier": ["courier_return", "no_label_box"]})
 	await _shot("4_report")
@@ -613,15 +707,36 @@ func _run() -> void:
 	await _frames()
 	if main.current_name != "verdict" or GameState.last_verdict.get("result") != "wrong":
 		return _fail("wrong report not judged wrong")
-	if GameState.hint_clips.is_empty():
-		return _fail("no hints after wrong report")
+	var submit_overlay := main.get_node_or_null("Transition_submit")
+	if submit_overlay == null or main.current._result_announced:
+		return _fail("wrong verdict announced during the judging transition")
+	await submit_overlay.tree_exited
+	if not main.current._result_announced:
+		return _fail("wrong verdict was not announced when the transition cleared")
+	var wrong_hint := main.current.find_child("VerdictHint", true, false) as Button
+	if wrong_hint == null or not GameState.hint_clips.is_empty() \
+			or main.current.find_child("StarClip", true, false) != null:
+		return _fail("the wrong verdict showed hint clips before a rewarded ad")
 	await _shot("5_verdict_wrong")
-
-	# Correct report. The answers from the wrong report are still filled in.
-	main.go("report")
+	wrong_hint.pressed.emit()
 	await _frames()
-	if not main.current.is_picker_chosen("what") or not main.current.is_picker_chosen("courier", true):
-		return _fail("report answers were cleared after reinvestigating")
+	if not GameState.verdict_revealed or GameState.hint_clips.is_empty() \
+			or main.current.find_child("StarClip", true, false) == null:
+		return _fail("the ad did not reveal the wrong-verdict hints")
+
+	var wrong_title := main.current.find_child("VerdictTitle", true, false) as Label
+	if wrong_title == null or wrong_title.text != _label_text("verdict_conclusion_title"):
+		return _fail("a report with no correct conclusions did not get the conclusion review heading")
+	var saved_answers := GameState.report_answers.duplicate()
+	var saved_evidence := GameState.report_evidence.duplicate(true)
+	main.current.next_button.pressed.emit()
+	await _frames()
+	if main.current_name != "investigation":
+		return _fail("review footage did not return to the investigation")
+	main.current.find_child("ReportButton", true, false).pressed.emit()
+	await _frames()
+	if GameState.report_answers != saved_answers or GameState.report_evidence != saved_evidence:
+		return _fail("reviewing footage changed the report draft")
 	var draft_scroll := main.current.find_children("*", "ScrollContainer", true, false)[0] as ScrollContainer
 	var draft_question := main.current.find_child("Question_when", true, false) as Control
 	var draft_offset := roundi(draft_question.position.y) + 45
@@ -635,61 +750,99 @@ func _run() -> void:
 	var restored_scroll := main.current.find_children("*", "ScrollContainer", true, false)[0] as ScrollContainer
 	if restored_scroll.scroll_vertical != draft_offset or not main.current.is_picker_chosen("when"):
 		return _fail("returning to the report moved the draft away from its saved reading position")
-	# A correct conclusion with weak evidence gets a free route to that question immediately.
-	main.current.fill({"what": "left", "when": "t0310"},
+	# Correct conclusions with a weak photo get general evidence feedback.
+	main.current.fill({"what": "left", "when": "t0310", "box": "resident_took", "courier": "third_party"},
 		{"box": ["box_gone", "small_bag"]})
 	main.current._submit.pressed.emit()
 	await _frames()
-	var revise := main.current.find_child("EditEvidence", true, false) as Button
-	var rejected := main.current.find_child("BadPicks", true, false) as Label
-	var rejected_title := str(c.clue("small_bag").get("title")).replace("\u2060", "")
-	if (GameState.last_verdict.get("result") != "partial_evidence" or revise == null
-			or rejected == null or not rejected.text.replace("\u2060", "").contains(rejected_title)
-			or main.current.find_child("EvidenceAdvice", true, false) == null):
-		return _fail("first weak-evidence verdict did not point to the photo to reconsider")
-	revise.pressed.emit()
-	await _frames(4)
-	var target := main.current.find_child("Question_box", true, false) as PanelContainer
-	var scroll: ScrollContainer = main.current.find_children("*", "ScrollContainer", true, false)[0]
-	if (target == null or absf(target.get_global_rect().position.y - scroll.get_global_rect().position.y) > 4.0
-			or not main.current.is_picker_chosen("box", true) or not main.current.is_bad_pick("box", "small_bag")):
-		return _fail("editing evidence did not align the question header or preserve the draft")
+	submit_overlay = main.get_node_or_null("Transition_submit")
+	if submit_overlay == null or main.current._result_announced:
+		return _fail("weak-evidence verdict announced during the judging transition")
+	await submit_overlay.tree_exited
+	if not main.current._result_announced:
+		return _fail("weak-evidence verdict was not announced when the transition cleared")
+	var evidence_title := main.current.find_child("VerdictTitle", true, false) as Label
+	if (GameState.last_verdict.get("result") != "partial_evidence" or evidence_title == null
+			or evidence_title.text != _label_text("verdict_evidence_title") or _verdict_exposes_answers()):
+		return _fail("the evidence verdict exposed details or showed the wrong heading")
+	var review_report := main.current.find_child("ReviewReportButton", true, false) as Button
+	if review_report == null:
+		return _fail("the verdict has no review report action")
+	review_report.pressed.emit()
+	await _frames(5)
+	var review_scroll: ScrollContainer = main.current.find_children("*", "ScrollContainer", true, false)[0]
+	if (main.current_name != "report" or review_scroll.scroll_vertical != draft_offset
+			or main.current._evidence["box"] != ["box_gone", "small_bag"]
+			or main.current.find_child("Bad", true, false) != null):
+		return _fail("review report did not restore the draft privately at its saved position")
 	main.current.set_evidence("box", 1, "courier_stairs")
-	GameState.attempts -= 1
-	GameState.partial_reports = 0
-	# A wrong time alone: partial, with that question's own advice.
+	# A wrong time alone shows general partial feedback.
 	main.current.fill({"what": "left", "when": "t0400"}, {})
 	main.current._on_submit()
 	await _frames()
 	if GameState.last_verdict.get("result") != "partial":
 		return _fail("wrong time judged %s" % GameState.last_verdict.get("result"))
-	# First partly right report: only how many are off, no ★ clips yet.
 	var pv = main.current
-	if pv.find_child("PartialCount", true, false) == null or pv.find_child("OffQuestion", true, false) != null \
-			or pv.find_child("StarClip", true, false) != null or pv.find_child("VerdictHint", true, false) == null:
+	submit_overlay = main.get_node_or_null("Transition_submit")
+	if submit_overlay == null or pv._result_announced:
+		return _fail("partial verdict announced during the judging transition")
+	await submit_overlay.tree_exited
+	if not pv._result_announced:
+		return _fail("partial verdict was not announced when the transition cleared")
+	var partial_title := pv.find_child("VerdictTitle", true, false) as Label
+	var initial_feedback := pv.find_child("VerdictFeedback", true, false) as Label
+	if (partial_title == null or partial_title.text != _label_text("verdict_partial_title")
+			or initial_feedback == null or initial_feedback.text != _label_text("verdict_partial_body")
+			or _verdict_exposes_answers() or pv.find_child("StarClip", true, false) != null
+			or pv.find_child("VerdictHint", true, false) == null):
 		return _fail("first partial verdict tells too much or too little")
+	var expected_feedback := initial_feedback.text
 	await _shot("5b_verdict_partial")
-	pv.reveal()
+	pv._on_hint_ad_result("skipped")
+	pv._on_hint_ad_result("unavailable")
+	if GameState.verdict_revealed or pv.find_child("StarClip", true, false) != null:
+		return _fail("a failed or skipped ad revealed the verdict hints")
+	pv.find_child("VerdictHint", true, false).pressed.emit()
 	await _frames()
-	if pv.find_child("OffQuestion", true, false) == null or pv.find_child("StarClip", true, false) == null \
-			or pv.find_child("VerdictHint", true, false) != null or GameState.hint_clips.is_empty():
-		return _fail("verdict hint did not reveal the questions and clips")
+	if (pv.find_child("StarClip", true, false) == null or pv.find_child("VerdictHint", true, false) != null
+			or GameState.hint_clips.is_empty() or _verdict_exposes_answers()):
+		return _fail("the rewarded verdict hint did not stay limited to footage")
+	var hint_toast := pv.find_child("FeedbackToast", true, false) as Control
+	if hint_toast != null and hint_toast.visible:
+		return _fail("the rewarded hint kept showing an earlier ad failure")
 	await _shot("5c_verdict_revealed")
 	if not GameState.hint_segments.has("13"):
 		return _fail("the ★ clip has no marked part to watch")
-	# Still stuck by the 4th partly right report: the answer, for one ad.
-	GameState.partial_reports = 4
-	GameState.verdict_revealed = false
-	pv._build_partial()
+	# Resubmitting the same draft past the old reveal threshold keeps the same feedback.
+	for i in 3:
+		pv.find_child("ReviewReportButton", true, false).pressed.emit()
+		await _frames()
+		main.current._on_submit()
+		await _frames()
+		submit_overlay = main.get_node_or_null("Transition_submit")
+		if submit_overlay == null:
+			return _fail("resubmitting the report did not produce a verdict")
+		await submit_overlay.tree_exited
+		pv = main.current
+		var repeat_feedback := pv.find_child("VerdictFeedback", true, false) as Label
+		if (repeat_feedback == null or repeat_feedback.text != expected_feedback or _verdict_exposes_answers()
+				or pv.find_child("StarClip", true, false) != null or GameState.verdict_revealed):
+			return _fail("repeated reports exposed details before an explicit hint")
+		if i == 1:
+			Store.debug_unlock(Store.NO_ADS)
+	ad_requests = Analytics.recent.filter(func(e): return e["name"] == "hint_requested").size()
+	var paid_verdict := pv.find_child("VerdictHint", true, false) as Button
+	if paid_verdict == null or paid_verdict.text != UiText.t("hint_show"):
+		return _fail("paid verdict hint still requires an ad")
+	paid_verdict.pressed.emit()
 	await _frames()
-	if pv.find_child("AnswerButton", true, false) == null:
-		return _fail("no answer button on the 4th partly right report")
-	pv.show_answer()
-	await _frames()
-	if pv.find_child("AnswerBox", true, false) == null or str(GameState.report_answers.get("when", "")) != "t0310":
-		return _fail("showing the answer did not fill the report")
-	await _shot("5d_verdict_answer")
-	main.go("report")
+	if (not GameState.verdict_revealed or pv.find_child("StarClip", true, false) == null
+			or _verdict_exposes_answers() or GameState.report_answers.get("when") != "t0400"):
+		return _fail("paid verdict hint did not stay limited to footage or altered the draft")
+	if Analytics.recent.filter(func(e): return e["name"] == "hint_requested").size() != ad_requests:
+		return _fail("paid verdict requested an ad")
+	Store.debug_reset()
+	pv.find_child("ReviewReportButton", true, false).pressed.emit()
 	await _frames()
 	main.current.fill({"what": "left", "when": "t0310"}, {})
 	main.current._on_submit()
@@ -709,11 +862,21 @@ func _run() -> void:
 		return _fail("no next case after case01")
 	if not Store.case_unlocked(verdict.next_case()):
 		return _fail("case02 not unlocked after solving case01")
+	submit_overlay = main.get_node_or_null("Transition_submit")
+	if submit_overlay == null or verdict._result_announced:
+		return _fail("correct verdict announced during the judging transition")
+	await submit_overlay.tree_exited
+	if verdict._result_announced:
+		return _fail("correct verdict announced before the recap stamp")
 	if shots_dir != "" and DisplayServer.get_name() != "headless":
 		await get_tree().create_timer(verdict.recap_clues().size() * 1.1 + 1.0).timeout
+		if not verdict._result_announced:
+			return _fail("the recap stamp did not announce the correct verdict")
 		await _shot("6a_recap_stamp")
 	verdict.skip_recap()
 	await get_tree().create_timer(0.7).timeout
+	if not verdict._result_announced:
+		return _fail("skipping the recap did not announce the correct verdict")
 	await _shot("6_verdict_correct")
 	# Share card: renders (when there is a renderer) and is saved for the share sheet.
 	if not Review.should_ask("case01", []):
@@ -741,8 +904,19 @@ func _run() -> void:
 	var rec_btn: Button = verdict.find_child("ReconButton", true, false)
 	if rec_btn == null:
 		return _fail("solved verdict has no reconstruction button")
+	var verdict_scroll := verdict.find_children("*", "ScrollContainer", true, false)[0] as ScrollContainer
+	verdict_scroll.ensure_control_visible(rec_btn)
+	await _frames()
+	var scroll_bounds := verdict_scroll.get_global_rect()
+	var bar := verdict_scroll.get_v_scroll_bar()
+	var content_right := bar.get_global_rect().position.x if bar.visible else scroll_bounds.end.x
+	var rec_bounds := rec_btn.get_global_rect()
+	var style := rec_btn.get_theme_stylebox("normal") as StyleBoxFlat
+	var edge_room := absf(style.skew.x) * rec_bounds.size.y + style.shadow_size + 1.0
+	if rec_bounds.position.x - scroll_bounds.position.x < edge_room or content_right - rec_bounds.end.x < edge_room:
+		return _fail("reconstruction button's angled edges or glow extend into the scroll boundary")
 	var solved_count := Analytics.recent.filter(func(e): return e["name"] == "case_solved").size()
-	rec_btn.pressed.emit()
+	await _tap_at(rec_bounds.get_center())
 	await _frames(3)
 	if main.current_name != "reconstruction" or main.current.step != 0:
 		return _fail("reconstruction did not open at step 1")
@@ -758,6 +932,8 @@ func _run() -> void:
 	await _frames(3)
 	if main.current_name != "verdict" or main.current.find_child("Recap", true, false) != null:
 		return _fail("closing the reconstruction did not return to the verdict quietly")
+	if main.current._result_announced:
+		return _fail("returning from the reconstruction replayed the result sound")
 	if Analytics.recent.filter(func(e): return e["name"] == "case_solved").size() != solved_count:
 		return _fail("returning to the verdict counted the solve twice")
 	for ev in ["prologue_skip", "case_start", "clue_found", "hint_requested", "hint_rewarded",
