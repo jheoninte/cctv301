@@ -42,7 +42,8 @@ const SEEK_STEP_SECONDS := 1.0
 
 
 func _ready() -> void:
-	Bgm.play("investigation")
+	# Acts 2 and 3 get a darker night loop so ten cases do not share one track.
+	Bgm.play("investigation" if Store.act_of(GameState.case_id) <= 1 else "investigation_night")
 	var c := GameState.case_data
 	var root := UiKit.vbox(14)
 	add_child(UiKit.screen_margin(root, 20))

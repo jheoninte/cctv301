@@ -9,11 +9,14 @@ const VOLUME_DB := {
 	"title": -8.0,
 	"prologue": -4.0,
 	"investigation": -15.0,  # sits under the footage's own sound
+	"investigation_night": -15.0,  # acts 2-3 investigation
+	"briefing": -10.0,
+	"interlude": -6.0,
 	"report": -12.0,
 	"solved": -8.0,
 }
 ## Tracks that play once instead of looping.
-const ONE_SHOT := ["prologue"]
+const ONE_SHOT := ["prologue", "interlude"]
 const SILENT_DB := -60.0
 
 var current := ""

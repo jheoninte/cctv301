@@ -9,7 +9,7 @@ var _tween: Tween
 
 
 func _ready() -> void:
-	Bgm.play("prologue", 2.0)
+	Bgm.play("interlude", 2.0)
 	var bg := ColorRect.new()
 	bg.color = Color.BLACK
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
