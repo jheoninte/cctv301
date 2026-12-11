@@ -14,6 +14,7 @@ func _initialize() -> void:
 	_test_timestamp()
 	_test_case_index()
 	_test_haptics()
+	_test_bgm_tracks()
 	_test_rank()
 	_test_hint()
 	_test_ui_bits()
@@ -244,6 +245,13 @@ func _test_haptics() -> void:
 	check(ok, "haptic pulses are [start, 1..200 ms, 0..1]")
 	for k in ["tap", "shutter", "miss", "heartbeat", "stinger", "stamp", "correct", "wrong"]:
 		check(patterns.has(k), "haptic pattern %s exists" % k)
+
+
+func _test_bgm_tracks() -> void:
+	var volumes: Dictionary = load("res://scripts/autoload/bgm.gd").VOLUME_DB
+	for t in ["title", "prologue", "briefing", "investigation", "investigation_night", "report", "solved", "interlude"]:
+		check(ResourceLoader.exists("res://assets/audio/bgm/%s.ogg" % t), "bgm track %s exists" % t)
+		check(volumes.has(t), "bgm track %s has a volume" % t)
 
 
 func _test_rank() -> void:

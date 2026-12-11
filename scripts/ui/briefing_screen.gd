@@ -2,6 +2,7 @@ extends ScreenBase
 
 
 func _ready() -> void:
+	Bgm.play("briefing")
 	var c := GameState.case_data
 	var outer := UiKit.vbox(20)
 	add_child(UiKit.screen_margin(outer, 40))
