@@ -170,6 +170,67 @@ static func reset_fonts() -> void:
 	_story_font = null
 
 
+## Captures the complete tap so dismissal never forwards it to the screen below.
+static func modal_backdrop(color: Color, dismiss: Callable) -> ColorRect:
+	var dim := ColorRect.new()
+	dim.name = "ModalBackdrop"
+	dim.color = color
+	dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var tap := {"origin": Vector2.INF}
+	dim.gui_input.connect(func(event: InputEvent):
+		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+			if event.pressed:
+				tap.origin = event.position
+			else:
+				if not event.is_canceled() and event.position.distance_to(tap.origin) <= 12.0:
+					dismiss.call()
+				tap.origin = Vector2.INF
+		elif event is InputEventMouseMotion and event.position.distance_to(tap.origin) > 12.0:
+			tap.origin = Vector2.INF)
+	return dim
+
+
+static func centered_modal(content: Control, dismiss: Callable) -> Control:
+	var layer := Control.new()
+	layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(modal_backdrop(Color(0, 0, 0, 0.6), dismiss))
+	var center := CenterContainer.new()
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(center)
+	var panel := PanelContainer.new()
+	panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	panel.custom_minimum_size.x = 600
+	panel.add_theme_stylebox_override("panel", ConsoleStyle.panel(ConsoleStyle.CYAN_DIM, 0.35, Color(0.04, 0.1, 0.12, 0.97), 8, 28))
+	panel.add_child(content)
+	center.add_child(panel)
+	return layer
+
+
+static func vertical_scroll() -> ScrollContainer:
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.scroll_deadzone = 12
+	scroll.child_entered_tree.connect(_pass_scroll_input)
+	return scroll
+
+
+## Keep controls clickable while allowing the native scroll container to see the
+## press and drag. Its scroll-begin notification cancels pending button taps.
+static func _pass_scroll_input(node: Node) -> void:
+	var control := node as Control
+	if control == null or control not in control.get_parent().get_children():
+		return  # Internal scrollbars and popup windows keep their own input handling.
+	if control.mouse_filter == Control.MOUSE_FILTER_STOP:
+		control.mouse_filter = Control.MOUSE_FILTER_PASS
+	if not control.child_entered_tree.is_connected(_pass_scroll_input):
+		control.child_entered_tree.connect(_pass_scroll_input)
+		for child in control.get_children():
+			_pass_scroll_input(child)
+
+
 static func label(text: String, size: int = 26, color: Color = TEXT, wrap: bool = true) -> Label:
 	var l := Label.new()
 	l.text = L10n.keep_tail(text) if wrap else text

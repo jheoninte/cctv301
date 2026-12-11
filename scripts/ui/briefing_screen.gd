@@ -2,10 +2,25 @@ extends ScreenBase
 
 
 func _ready() -> void:
+	Bgm.play("briefing")
 	var c := GameState.case_data
+	var outer := UiKit.vbox(20)
+	add_child(UiKit.screen_margin(outer, 40))
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 18)
+	var back := ConsoleStyle.action_icon("back", UiText.t("back"))
+	back.name = "BackButton"
+	back.pressed.connect(func(): navigate.emit("title" if previous_screen == "title" else "cases"))
+	top.add_child(back)
+	var number := UiKit.label(str(c.raw.get("subtitle", "")), 24, UiKit.ACCENT, false)
+	number.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	top.add_child(number)
+	outer.add_child(top)
+	var scroll := UiKit.vertical_scroll()
+	outer.add_child(scroll)
 	var v := UiKit.vbox(20)
-	add_child(UiKit.screen_margin(v, 40))
-	v.add_child(UiKit.label(str(c.raw.get("subtitle", "")), 24, UiKit.ACCENT))
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(v)
 	v.add_child(UiKit.story_label(c.title, 48))
 	v.add_child(UiKit.label(UiText.t("briefing_header"), 24, UiKit.TEXT_DIM))
 	var panel := PanelContainer.new()
@@ -14,16 +29,21 @@ func _ready() -> void:
 	for line in c.raw.get("briefing", []):
 		lines.add_child(UiKit.story_label(str(line), 28))
 	v.add_child(panel)
-	# How the rank is decided, so players know wrong marks count.
+	var rank_toggle := ConsoleStyle.console_button(UiText.t("rank_criteria"), "", 64)
+	rank_toggle.name = "RankCriteria"
+	rank_toggle.toggle_mode = true
+	rank_toggle.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	v.add_child(rank_toggle)
 	var rule := UiKit.label(UiText.t("rank_rule"), 22, UiKit.TEXT_DIM)
 	rule.name = "RankRule"
+	rule.hide()
+	rank_toggle.toggled.connect(func(expanded: bool): rule.visible = expanded)
 	v.add_child(rule)
-	v.add_child(UiKit.spacer())
 	var go_btn := UiKit.button(UiText.t("go_footage"), 100)
 	ConsoleStyle.primary(go_btn, "camera")
 	go_btn.name = "GoButton"
 	go_btn.pressed.connect(func(): navigate.emit("investigation"))
-	v.add_child(go_btn)
+	outer.add_child(go_btn)
 	_title_card(c)
 
 

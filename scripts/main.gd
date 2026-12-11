@@ -48,11 +48,18 @@ func go(screen_name: String) -> void:
 		current.queue_free()
 	var from := current_name
 	current = SCREENS[screen_name].new()
+	current.previous_screen = from
 	current_name = screen_name
 	current.navigate.connect(go)
 	add_child(current)
 	_transition()
-	Transitions.play(self, from, screen_name)
+	var overlay := Transitions.play(self, from, screen_name)
+	if screen_name == "verdict":
+		var present := Callable(current, "present_result")
+		if overlay:
+			overlay.tree_exited.connect(present)
+		else:
+			present.call()
 
 
 ## Brief "channel change" between screens: a dark veil with faint static that clears.

@@ -2,8 +2,7 @@ class_name Transitions
 extends RefCounted
 ## Screen-to-screen effects on top of main.gd's "channel change" veil.
 ## Two families only: monitor effects while investigating, paper-file effects
-## when a case opens. Every overlay ignores input and frees itself, so a tap
-## never waits for an effect.
+## when a case opens. Overlays free themselves when their effect ends.
 
 ## Which effect goes with a screen change ("" = the plain channel change).
 static func kind(from: String, to: String) -> String:
@@ -82,13 +81,21 @@ static func _power(layer: Control, tw: Tween) -> void:
 
 ## Case file opening: the cover lifts away upwards.
 static func _file(layer: Control, tw: Tween) -> void:
-	var cover := _rect(layer, Color("d9cfb6"))
-	var tab := UiKit.label("CONFIDENTIAL", 28, Color("8a2a24"), false)
+	var cover := _rect(layer, ConsoleStyle.DEEP)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cover.add_child(center)
+	var plate := PanelContainer.new()
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plate.add_theme_stylebox_override("panel",
+		ConsoleStyle.panel(ConsoleStyle.EDGE, 0.0, ConsoleStyle.PANEL, 4, 16))
+	center.add_child(plate)
+	var tab := UiKit.label("CONFIDENTIAL", 26, Color("#c39086"), false)
+	tab.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if UiKit.mono_font():
 		tab.add_theme_font_override("font", UiKit.mono_font())
-	tab.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	tab.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	cover.add_child(tab)
+	plate.add_child(tab)
 	var h := layer.get_viewport_rect().size.y
 	tw.tween_interval(0.12)
 	tw.tween_property(cover, "position:y", -h, 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
@@ -121,7 +128,9 @@ static func _rec(layer: Control, tw: Tween) -> void:
 
 ## Report handed in: a beat of waiting before the verdict.
 static func _submit(layer: Control, tw: Tween) -> void:
-	var black := _rect(layer, Color(0, 0, 0, 0.92))
+	# Keep the hidden result controls inactive during the judging beat.
+	layer.mouse_filter = Control.MOUSE_FILTER_STOP
+	var black := _rect(layer, Color.BLACK)
 	var dots := UiKit.label("・・・", 44, UiKit.TEXT_DIM, false)
 	dots.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	dots.grow_horizontal = Control.GROW_DIRECTION_BOTH

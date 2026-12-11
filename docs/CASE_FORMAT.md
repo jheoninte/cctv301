@@ -27,10 +27,12 @@
 
 ## 판정 순서 (`scripts/core/verdict.gd`)
 
-1. `wrong_if`에 걸리면 `wrong`
-2. 정답과 다른 답이 하나라도 있으면 `partial`
-3. 어떤 질문의 근거 단서가 `solution.evidence`에 없으면 `partial_evidence`
+1. `wrong_if`에 걸리거나 모든 결론이 틀리면 `wrong`
+2. 맞는 결론과 틀린 결론이 섞여 있으면 `partial`
+3. 결론이 모두 맞고 필요한 근거가 부족하거나 선택한 사진이 `solution.evidence`에 없으면 `partial_evidence`
 4. 나머지는 `correct`
+
+결과 화면은 실제로 맞춘 결론의 유무와 증거 부족 여부에 따라 다시 살펴볼 방향을 안내한다. 영상 힌트를 요청하면 관련 카메라와 시간대가 표시된다.
 
 ## 개발 중인 사건
 

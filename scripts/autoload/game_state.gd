@@ -9,6 +9,7 @@ const DEFAULT_CASE := "res://data/cases/case01/case.json"
 ## Unsolved progress per case survives app restarts (cleared once solved).
 const SAVE_PATH := "user://progress.cfg"
 const PHOTO_DIR := "user://photos"
+const NEAR_MARK_SECONDS := 0.45
 
 var case_data: CaseData
 var case_id := ""
@@ -17,23 +18,22 @@ var found_clues: Array[String] = []
 var found_at: Dictionary = {}  # clue id -> seconds into its clip where it was marked
 var clue_photos: Dictionary = {}  # clue id -> Texture2D snapshot of the frame where it was found
 var viewed_clips: Dictionary = {}  # clip id -> true
+var completed_clips: Dictionary = {}  # clip id -> watched from start to finish
 var hint_clips: Array[String] = []
 var hinted_clues: Array[String] = []  # clues the hint button pointed at
 var wrong_marks := 0
 var attempts := 0
 ## Seconds spent on the footage and the report for the open case (shown on the share card).
 var play_seconds := 0.0
-## Reports judged partly right. The verdict tells more each time (see verdict_stage).
-var partial_reports := 0
-## The player used a hint on this verdict: show what was missed and where.
+## The player requested a footage hint for this verdict.
 var verdict_revealed := false
-## 答えを見る was used for the current verdict.
-var answer_shown := false
 ## Clip id -> [start, end]: the part of a ★ clip to watch (gold band on the seek bar).
 var hint_segments := {}
 var last_verdict: Dictionary = {}
 var report_answers: Dictionary = {}  # question id -> answer id (draft report)
 var report_evidence: Dictionary = {}  # question id -> clue id (draft report)
+var report_scroll: Dictionary = {}  # question id and offset within the question
+var absence_tip_seen := false
 ## Save progress to disk. Off for automated test / demo runs.
 var persist := true
 var save_path := SAVE_PATH
@@ -54,25 +54,7 @@ func start_case(path: String = DEFAULT_CASE) -> bool:
 	case_data = CaseData.load_from_file(path)
 	case_id = case_data.id
 	case_path = path
-	found_clues.clear()
-	found_at.clear()
-	clue_photos.clear()
-	viewed_clips.clear()
-	hint_clips.clear()
-	hinted_clues.clear()
-	wrong_marks = 0
-	attempts = 0
-	play_seconds = 0.0
-	partial_reports = 0
-	verdict_revealed = false
-	answer_shown = false
-	hint_segments = {}
-	last_verdict = {}
-	record_mode = false
-	verdict_seen = false
-	view = {}
-	report_answers.clear()
-	report_evidence.clear()
+	_reset_case_state()
 	if not case_data.is_valid():
 		push_error("Case failed to load: %s" % "\n".join(case_data.load_errors))
 		return false
@@ -80,6 +62,44 @@ func start_case(path: String = DEFAULT_CASE) -> bool:
 		_load_progress()
 	Analytics.log_event("case_start", {"case_id": case_id})
 	return true
+
+
+func _reset_case_state() -> void:
+	found_clues.clear()
+	found_at.clear()
+	clue_photos.clear()
+	viewed_clips.clear()
+	completed_clips.clear()
+	hint_clips.clear()
+	hinted_clues.clear()
+	wrong_marks = 0
+	attempts = 0
+	play_seconds = 0.0
+	verdict_revealed = false
+	hint_segments = {}
+	last_verdict = {}
+	record_mode = false
+	verdict_seen = false
+	view = {}
+	report_answers.clear()
+	report_evidence.clear()
+	report_scroll.clear()
+	absence_tip_seen = false
+
+
+func clear_all_progress() -> void:
+	case_data = null
+	case_id = ""
+	case_path = ""
+	_reset_case_state()
+	if not persist:
+		return
+	if FileAccess.file_exists(save_path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(save_path))
+	var photos := DirAccess.open(photo_dir)
+	if photos:
+		for file in photos.get_files():
+			photos.remove(file)
 
 
 ## Reload the case text in the current language, keeping all progress.
@@ -108,6 +128,14 @@ func mark_viewed(clip: Dictionary) -> void:
 	save_progress()
 
 
+func mark_clip_completed(clip: Dictionary) -> void:
+	var id := str(clip.get("id", ""))
+	if id.is_empty() or completed_clips.has(id):
+		return
+	completed_clips[id] = true
+	save_progress()
+
+
 ## Keep the frame where a clue was found (also written to disk).
 func set_clue_photo(clue_id: String, tex: Texture2D) -> void:
 	clue_photos[clue_id] = tex
@@ -128,13 +156,20 @@ func set_report_draft(answers: Dictionary, evidence: Dictionary) -> void:
 
 
 ## Player tapped "mark anomaly" at time t (seconds) in clip.
-## Returns {"status": "new"|"already"|"none", "clue": clue id or ""}.
+## A near miss offers replay advice and still counts as an incorrect mark.
 func mark(clip: Dictionary, t: float) -> Dictionary:
+	var near := false
+	var watch_first := false
 	for a in clip.get("anomalies", []):
-		if t >= float(a.get("start", 0.0)) and t <= float(a.get("end", 0.0)):
-			var clue_id := str(a.get("clue", ""))
+		var start := float(a.get("start", 0.0))
+		var end := float(a.get("end", 0.0))
+		var clue_id := str(a.get("clue", ""))
+		if t >= start and t <= end:
 			if found_clues.has(clue_id):
 				return {"status": "already", "clue": clue_id}
+			if a.get("requires_full_view", false) and not completed_clips.has(str(clip.get("id", ""))):
+				watch_first = true
+				continue
 			found_clues.append(clue_id)
 			found_at[clue_id] = t
 			Analytics.log_event("clue_found", {"case_id": case_id, "clue_id": clue_id,
@@ -142,9 +177,13 @@ func mark(clip: Dictionary, t: float) -> Dictionary:
 			save_progress()
 			clue_found.emit(clue_id)
 			return {"status": "new", "clue": clue_id}
+		if not found_clues.has(clue_id) and minf(absf(t - start), absf(t - end)) <= NEAR_MARK_SECONDS:
+			near = true
+	if watch_first:
+		return {"status": "watch_first", "clue": ""}
 	wrong_marks += 1
 	save_progress()
-	return {"status": "none", "clue": ""}
+	return {"status": "near" if near else "none", "clue": ""}
 
 
 func clip_has_found_clue(clip: Dictionary) -> bool:
@@ -155,62 +194,35 @@ func clip_has_found_clue(clip: Dictionary) -> bool:
 
 
 func submit_report(answers: Dictionary, evidence: Dictionary) -> Dictionary:
+	var verdict := Verdict.evaluate(case_data, answers, evidence)
+	var result := str(verdict.get("result", ""))
+	if result == "correct":
+		var rank := Rank.compute(attempts + 1, wrong_marks)
+		if Settings.set_solved(case_id, rank) != OK:
+			push_warning("Could not save completion for %s; keeping the case draft." % case_id)
+			return {}
 	attempts += 1
-	last_verdict = Verdict.evaluate(case_data, answers, evidence)
+	last_verdict = verdict
 	verdict_seen = false
 	Analytics.log_event("report_submit", {"case_id": case_id,
 		"result": str(last_verdict.get("result", "")),
 		"correct": str(last_verdict.get("result", "")) == "correct", "attempt": attempts})
 	verdict_revealed = false
-	answer_shown = false
-	var result := str(last_verdict.get("result", ""))
-	if result.begins_with("partial"):
-		partial_reports += 1
-	# A wrong conclusion points at the footage at once; a partly right report
-	# keeps its ★ clips back until the third try or a hint (verdict_stage).
-	if result == "wrong" or (result.begins_with("partial") and verdict_stage() >= 3):
-		_star_verdict_clips()
 	if result == "correct":
-		clear_progress(case_id)  # solved: replaying starts fresh
+		clear_progress(case_id)  # Keep the draft until the completion is on disk.
 	else:
 		save_progress()
 	hints_changed.emit()
 	return last_verdict
 
 
-## How much a partly right verdict tells: 1 = only how many questions are off,
-## 2 = also which ones, what to rethink and which evidence photos are wrong (✕),
-## 3 = also the ★ clips to rewatch, with the part to watch marked,
-## 4 = also a 答えを見る button.
-func verdict_stage() -> int:
-	var stage := clampi(partial_reports, 1, 4)
-	return maxi(stage, 3) if verdict_revealed else stage
-
-
-## The questions a partly right verdict is about.
-func off_questions() -> Array:
+## The questions used internally to choose relevant footage hints.
+func _hint_questions() -> Array:
 	var r := last_verdict
 	return r.get("weak_questions" if str(r.get("result", "")) == "partial_evidence" else "wrong_questions", [])
 
 
-## 答えを見る: put the right answers (and the right evidence already found) into
-## the report draft for the questions this verdict is about.
-func show_answer() -> void:
-	answer_shown = true
-	var sol: Dictionary = case_data.raw.get("solution", {})
-	for qid in off_questions():
-		report_answers[qid] = str(sol.get("answers", {}).get(qid, ""))
-		var picks: Array = []
-		for id in sol.get("evidence", {}).get(qid, []):
-			if found_clues.has(str(id)) and picks.size() < Verdict.picks_needed(case_data, str(qid)):
-				picks.append(str(id))
-		while picks.size() < Verdict.picks_needed(case_data, str(qid)):
-			picks.append("")
-		report_evidence[qid] = picks
-	save_progress()
-
-
-## A hint on the verdict screen: tell everything about this report now.
+## A verdict hint marks the relevant footage.
 func reveal_verdict() -> void:
 	verdict_revealed = true
 	_star_verdict_clips()
@@ -224,7 +236,7 @@ func _star_verdict_clips() -> void:
 			hint_clips.append(str(clip_id))
 	# Mark where in each ★ clip a clue for the questions in doubt shows.
 	var valid := []
-	for qid in off_questions():
+	for qid in _hint_questions():
 		valid.append_array(case_data.raw.get("solution", {}).get("evidence", {}).get(qid, []))
 	for clip_id in last_verdict.get("hint_clips", []):
 		var clip := case_data.clip_by_id(str(clip_id))
@@ -236,20 +248,7 @@ func _star_verdict_clips() -> void:
 
 ## Hint button: the clue to point at next ("" when nothing is left to find).
 func next_hint_clue() -> String:
-	return Hint.next_clue(case_data, found_clues, hinted_clues, hint_clips, hint_focus())
-
-
-## Questions the last report got wrong (or could not back), for the hint to start from.
-func hint_focus() -> Array:
-	var result := str(last_verdict.get("result", ""))
-	if result == "wrong":
-		var out: Array = []
-		for qid in case_data.raw.get("solution", {}).get("wrong_if", {}):
-			out.append(str(qid))
-		return out
-	if result.begins_with("partial"):
-		return off_questions()
-	return []
+	return Hint.next_clue(case_data, found_clues, hinted_clues, hint_clips, _hint_questions())
 
 
 ## Give the hint: remember it and put a ★ on the clue's clip. Returns the clip.
@@ -275,15 +274,17 @@ func save_progress() -> void:
 	cfg.set_value(case_id, "found_clues", found_clues.duplicate())
 	cfg.set_value(case_id, "found_at", found_at.duplicate())
 	cfg.set_value(case_id, "viewed_clips", viewed_clips.keys())
+	cfg.set_value(case_id, "completed_clips", completed_clips.keys())
 	cfg.set_value(case_id, "hint_clips", hint_clips.duplicate())
 	cfg.set_value(case_id, "hinted_clues", hinted_clues.duplicate())
 	cfg.set_value(case_id, "wrong_marks", wrong_marks)
 	cfg.set_value(case_id, "attempts", attempts)
 	cfg.set_value(case_id, "play_seconds", play_seconds)
-	cfg.set_value(case_id, "partial_reports", partial_reports)
 	cfg.set_value(case_id, "hint_segments", hint_segments.duplicate())
 	cfg.set_value(case_id, "report_answers", report_answers.duplicate())
 	cfg.set_value(case_id, "report_evidence", report_evidence.duplicate())
+	cfg.set_value(case_id, "report_scroll", report_scroll.duplicate())
+	cfg.set_value(case_id, "absence_tip_seen", absence_tip_seen)
 	cfg.save(save_path)
 
 
@@ -319,6 +320,8 @@ func _load_progress() -> void:
 		found_at = at
 	for c in cfg.get_value(case_id, "viewed_clips", []):
 		viewed_clips[str(c)] = true
+	for c in cfg.get_value(case_id, "completed_clips", []):
+		completed_clips[str(c)] = true
 	for c in cfg.get_value(case_id, "hint_clips", []):
 		hint_clips.append(str(c))
 	for c in cfg.get_value(case_id, "hinted_clues", []):
@@ -326,7 +329,6 @@ func _load_progress() -> void:
 	wrong_marks = int(cfg.get_value(case_id, "wrong_marks", 0))
 	attempts = int(cfg.get_value(case_id, "attempts", 0))
 	play_seconds = float(cfg.get_value(case_id, "play_seconds", 0.0))
-	partial_reports = int(cfg.get_value(case_id, "partial_reports", 0))
 	var seg = cfg.get_value(case_id, "hint_segments", {})
 	if seg is Dictionary:
 		hint_segments = seg
@@ -336,6 +338,10 @@ func _load_progress() -> void:
 	var re = cfg.get_value(case_id, "report_evidence", {})
 	if re is Dictionary:
 		report_evidence = re
+	var saved_scroll = cfg.get_value(case_id, "report_scroll", {})
+	if saved_scroll is Dictionary:
+		report_scroll = saved_scroll
+	absence_tip_seen = bool(cfg.get_value(case_id, "absence_tip_seen", false))
 
 
 ## Clues found so far in a case's saved (unsolved) progress, -1 when there is none.

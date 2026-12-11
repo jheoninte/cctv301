@@ -204,6 +204,8 @@ static func localize_case(d: Dictionary) -> void:
 			o["label"] = t("%s.option.%s" % [qk, o.get("id", "")], str(o.get("label", "")))
 		if q.has("miss"):
 			q["miss"] = t(qk + ".miss", str(q.get("miss", "")))
+		if q.has("evidence_miss"):
+			q["evidence_miss"] = t(qk + ".evidence_miss", str(q["evidence_miss"]))
 	var recon: Array = d.get("reconstruction", [])
 	for i in recon.size():
 		if recon[i] is Dictionary:
