@@ -28,6 +28,36 @@ func _frames(n: int = 2) -> void:
 		await get_tree().process_frame
 
 
+func _pointer_button(point: Vector2, pressed: bool) -> void:
+	var event := InputEventMouseButton.new()
+	event.position = point
+	event.global_position = point
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.pressed = pressed
+	event.button_mask = MOUSE_BUTTON_MASK_LEFT if pressed else 0
+	get_viewport().push_input(event, true)
+
+
+func _swipe_up(point: Vector2) -> void:
+	_pointer_button(point, true)
+	for i in 4:
+		var event := InputEventMouseMotion.new()
+		event.relative = Vector2(0, -22)
+		event.position = point + event.relative * (i + 1)
+		event.global_position = event.position
+		event.button_mask = MOUSE_BUTTON_MASK_LEFT
+		get_viewport().push_input(event, true)
+		await _frames(1)
+	_pointer_button(point + Vector2(0, -88), false)
+	await _frames(2)
+
+
+func _tap_at(point: Vector2) -> void:
+	_pointer_button(point, true)
+	_pointer_button(point, false)
+	await _frames()
+
+
 func _shot(shot_name: String) -> void:
 	if shots_dir == "" or DisplayServer.get_name() == "headless":
 		return
@@ -62,12 +92,26 @@ func _run() -> void:
 	await _frames()
 	if not pro.start_button.visible or not Settings.prologue_seen:
 		return _fail("skip did not reach the final card")
+	var accept_style: StyleBoxFlat = pro.start_button.get_theme_stylebox("normal")
+	if accept_style.shadow_color.a <= 0.0:
+		return _fail("accept button has no visible glow")
 	await get_tree().create_timer(2.5).timeout
 	await _shot("0c_prologue_end")
 	pro._on_start_case()
+	if not shots_dir.is_empty() and DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(shots_dir.path_join("0d_case_file.png"))
 	await _frames()
 	if main.current_name != "briefing" or GameState.case_id != "case01":
 		return _fail("prologue did not open case01 briefing")
+	var rank_rule := main.current.find_child("RankRule", true, false) as Label
+	var rank_toggle := main.current.find_child("RankCriteria", true, false) as Button
+	if rank_rule == null or rank_rule.visible or rank_toggle == null:
+		return _fail("briefing rank criteria should start collapsed")
+	rank_toggle.toggled.emit(true)
+	if not rank_rule.visible:
+		return _fail("rank criteria did not open")
+	rank_toggle.toggled.emit(false)
 	Settings.solved.clear()  # a fresh player: the title's main button opens the case files
 	main.go("title")
 	await _frames(3)
@@ -75,11 +119,14 @@ func _run() -> void:
 	await _shot("1_title")
 	if main.current_name != "title":
 		return _fail("title did not open")
+	if main.current.find_child("PrologueButton", true, false) == null:
+		return _fail("title lost the prologue replay button")
 	main.current._on_start()
 	await _frames()
 	if main.current_name != "cases":
 		return _fail("start did not open the case list")
 	await _shot("1b_cases")
+	var case_scroll: ScrollContainer = main.current.find_children("*", "ScrollContainer", true, false)[0]
 	# Cases are free and open in order: case02 is locked until case01 is solved.
 	Store.debug_reset()
 	Settings.solved.clear()
@@ -92,12 +139,30 @@ func _run() -> void:
 	var locked: Button = main.current.find_child("Case_case02", true, false)
 	if locked == null or locked.modulate.a > 0.9:
 		return _fail("case02 not shown as locked before case01 is solved")
+	await _swipe_up(locked.get_global_rect().get_center())
+	if case_scroll.scroll_vertical <= 0 or main.current_name != "cases" \
+			or main.current.find_child("FeedbackToast", false, false) != null:
+		return _fail("swiping a case card did not scroll without triggering the card")
+	case_scroll.scroll_vertical = 0
+	await _frames()
 	# Tapping a locked case says how to open it instead of doing nothing.
 	main.current.open_case("case02")
 	await _frames()
-	if main.current_name != "cases" or main.current._status.text == "":
+	var toast: PanelContainer = main.current.find_child("FeedbackToast", false, false)
+	if main.current_name != "cases" or toast == null or not toast.visible:
 		return _fail("locked case tap gave no feedback")
 	await _shot("1c_locked_tap")
+	Store.purchase_finished.emit(Store.NO_ADS, false, "test")
+	await _frames()
+	var toast_label := toast.get_child(0) as Label
+	if toast_label.text != L10n.keep_tail(UiText.t("purchase_failed")):
+		return _fail("purchase failure did not replace the previous toast")
+	if toast.anchor_top <= 0.5 or toast.mouse_filter != Control.MOUSE_FILTER_IGNORE \
+			or toast_label.mouse_filter != Control.MOUSE_FILTER_IGNORE:
+		return _fail("toast position or input handling is wrong")
+	await main.current._toast_timer.finished
+	if toast.visible:
+		return _fail("purchase failure toast did not dismiss")
 	main.current.buy("noads")
 	await _frames(3)
 	if not Store.no_ads() or main.current.find_child("Buy_noads", true, false) != null:
@@ -107,6 +172,18 @@ func _run() -> void:
 	# Options: text size and language switch rebuild the screen.
 	main.go("options")
 	await _frames()
+	if main.current.find_child("PrologueButton", true, false) != null:
+		return _fail("options still has a prologue replay button")
+	var option_scroll: ScrollContainer = main.current.find_children("*", "ScrollContainer", true, false)[0]
+	var volume_slider := main.current.find_child("BgmSlider", true, false) as HSlider
+	option_scroll.ensure_control_visible(volume_slider)
+	await _frames()
+	var old_scroll := option_scroll.scroll_vertical
+	var old_volume := Settings.bgm_volume
+	await _swipe_up(volume_slider.get_global_rect().get_center())
+	if option_scroll.scroll_vertical <= old_scroll or not is_equal_approx(Settings.bgm_volume, old_volume) \
+			or not is_equal_approx(volume_slider.value, old_volume):
+		return _fail("swiping over the volume slider did not scroll without changing volume")
 	main.current.set_text_size(1)
 	await _frames()
 	if Settings.text_size != 1 or main.current_name != "options":
@@ -122,7 +199,7 @@ func _run() -> void:
 	await _shot("1d_options")
 	main.current.set_language("en")
 	await _frames()
-	if L10n.current() != "en" or main.current.find_child("BackButton", true, false).text != "Back":
+	if L10n.current() != "en" or main.current.find_child("BackButton", true, false).accessibility_name != "Back":
 		return _fail("language option did not switch to English")
 	main.current.set_language("")
 	L10n.set_lang(_start_lang)
@@ -137,7 +214,20 @@ func _run() -> void:
 	await _frames()
 	if main.current_name != "briefing":
 		return _fail("case01 did not open briefing")
+	if not shots_dir.is_empty():
+		var title_card: Node = main.current.get_node_or_null("TitleCard")
+		if title_card:
+			await title_card.tree_exited
 	await _shot("2_briefing")
+	var briefing_back := main.current.find_child("BackButton", true, false) as Button
+	if briefing_back == null or briefing_back.icon == null or not briefing_back.text.is_empty():
+		return _fail("briefing has no icon-only back button")
+	briefing_back.pressed.emit()
+	await _frames()
+	if main.current_name != "cases":
+		return _fail("briefing back did not return to the case list")
+	main.current.open_case("case01")
+	await _frames()
 	# Report before any evidence: the evidence fields say so and can't be opened.
 	GameState.found_clues.clear()
 	main.go("report")
@@ -150,6 +240,14 @@ func _run() -> void:
 				return _fail("evidence slot usable with no evidence")
 	if main.current._slots.size() < 3:
 		return _fail("report has fewer than 3 questions")
+	var empty_submit := main.current.find_child("SubmitButton", true, false) as Button
+	if empty_submit == null or empty_submit.disabled:
+		return _fail("an incomplete report must let the player ask how to submit")
+	empty_submit.pressed.emit()
+	var empty_feedback := main.current.find_child("FeedbackToast", false, false) as PanelContainer
+	if empty_feedback == null or (empty_feedback.get_child(0) as Label).text != L10n.keep_tail(UiText.t("need_evidence")) \
+			or GameState.attempts != 0 or main.current_name != "report":
+		return _fail("empty submission did not explain how to collect evidence")
 	await _shot("4b_report_empty")
 	main.go("investigation")
 	await _frames(3)
@@ -159,6 +257,13 @@ func _run() -> void:
 	await get_tree().create_timer(0.5).timeout
 	if inv.player.get_time() <= 0.0:
 		return _fail("placeholder clip does not play")
+	var opening_clip := str(inv.current_clip().get("id", ""))
+	if GameState.completed_clips.has(opening_clip):
+		return _fail("opening a clip was counted as watching it")
+	await inv.player.finished
+	await _frames()
+	if not GameState.completed_clips.has(opening_clip):
+		return _fail("playing footage from its start to its end did not mark it as watched")
 	# Pausing, then switching clip, must not leave the new clip frozen.
 	inv.player.pause()
 	inv.select("C2", 1)
@@ -178,6 +283,14 @@ func _run() -> void:
 	await _frames(3)
 	if inv.guide_step != "mark":
 		return _fail("guide did not stop on the clue (step %s)" % inv.guide_step)
+	inv.player.seek(float(first_a["end"]) + 0.2)
+	await _frames(3)
+	if inv.guide_step != "rewind":
+		return _fail("guide did not offer rewind after the moment was missed")
+	inv.player.seek((float(first_a["start"]) + float(first_a["end"])) / 2.0)
+	await _frames(3)
+	if inv.guide_step != "mark":
+		return _fail("rewinding did not return to the mark prompt")
 	await get_tree().create_timer(0.4).timeout
 	await _shot("3d_coach_mark")
 	inv._on_mark()
@@ -196,6 +309,35 @@ func _run() -> void:
 	await _shot("3f_coach_report")
 	inv.end_guide()
 	await _frames()
+	# The walkthrough continues when the player actually opens and uses the report.
+	Settings.report_tutorial_done = false
+	main.go("report")
+	await _frames()
+	var guided_slot := main.current.find_child("TutorialEvidenceSlot", true, false) as Button
+	if guided_slot == null or guided_slot.disabled:
+		return _fail("first report did not highlight an available evidence slot")
+	if main.current._submission_feedback() != (UiText.t("submit_find_more") % 1):
+		return _fail("one-clue report did not say how many more clues to find")
+	await _shot("4d_report_tutorial")
+	guided_slot.pressed.emit()
+	await _frames()
+	await _tap_at(Vector2(8, 8))
+	if main.current.find_child("EvidenceGrid", true, false) != null or Settings.report_tutorial_done:
+		return _fail("closing the picker completed the report tutorial")
+	guided_slot.pressed.emit()
+	var tutorial_card := main.current.find_child("Pick_" + GameState.found_clues[0], true, false) as Button
+	if tutorial_card == null:
+		return _fail("collected evidence missing from the first report picker")
+	tutorial_card.pressed.emit()
+	if Settings.report_tutorial_done:
+		return _fail("selecting a photo before confirmation completed the tutorial")
+	main.current.find_child("ConfirmEvidence", true, false).pressed.emit()
+	if not Settings.report_tutorial_done or GameState.report_evidence.is_empty():
+		return _fail("attaching evidence did not complete the report tutorial")
+	GameState.report_evidence.clear()
+	main.go("investigation")
+	await _frames()
+	inv = main.current
 
 	# Hint button: no ad plugin here, so the debug stand-in rewards at once. It stars the clue's
 	# camera and time slot and can jump straight to that clip.
@@ -255,8 +397,32 @@ func _run() -> void:
 	inv.select("C2", 1)
 	await get_tree().create_timer(1.2).timeout
 	await _shot("3_investigation")
+	inv.player.pause()
+	inv.player.seek(3.0)
+	var rewind := inv.find_child("RewindOneSecond", true, false) as Button
+	var forward := inv.find_child("ForwardOneSecond", true, false) as Button
+	await _tap_at(rewind.get_global_rect().get_center())
+	if not is_equal_approx(inv.player.get_time(), 2.0):
+		return _fail("rewind did not move paused footage back by one second")
+	await _tap_at(forward.get_global_rect().get_center())
+	if not is_equal_approx(inv.player.get_time(), 3.0):
+		return _fail("forward did not move paused footage ahead by one second")
 
 	# Evidence card detail jumps to its clip at the marked time.
+	inv.show_clue_detail("courier_stairs")
+	await _frames()
+	var detail_panel: Control = inv._detail.get_child(1).get_child(0)
+	await _tap_at(detail_panel.get_global_rect().position + Vector2(8, 8))
+	if not is_instance_valid(inv._detail):
+		return _fail("tapping inside the evidence panel closed it")
+	var report_button := inv.find_child("ReportButton", true, false) as Button
+	var behind := report_button.get_global_rect().get_center()
+	await _swipe_up(behind)
+	if not is_instance_valid(inv._detail):
+		return _fail("swiping the backdrop dismissed the evidence panel")
+	await _tap_at(behind)
+	if is_instance_valid(inv._detail) or main.current_name != "investigation":
+		return _fail("backdrop tap did not dismiss evidence or reached the report button")
 	inv.show_clue_detail("courier_stairs")
 	await _frames()
 	await _shot("3b_clue_detail")
@@ -280,6 +446,11 @@ func _run() -> void:
 	var had := GameState.found_clues.size()
 	inv.open_menu()
 	await _frames()
+	await _tap_at(Vector2(8, 8))
+	if is_instance_valid(inv._menu) or not inv.player.is_playing():
+		return _fail("closing the investigation menu from outside did not resume playback")
+	inv.open_menu()
+	await _frames()
 	if inv.find_child("MenuCases", true, false) == null or inv.find_child("MenuTitle", true, false) == null:
 		return _fail("investigation menu has no way out")
 	await _shot("3d_menu")
@@ -294,12 +465,35 @@ func _run() -> void:
 	inv = main.current
 	if inv.current_camera != "C3" or inv.current_slot != 1 or absf(inv.player.get_time() - float(GameState.found_at["courier_stairs"])) > 0.6:
 		return _fail("back from options lost the camera / time slot being watched (%s %d)" % [inv.current_camera, inv.current_slot])
-	if inv._count_label.text != str(had) or inv.find_child("AllFound", true, false).visible:
+	if inv._count_box.text != str(had) or inv.find_child("AllFound", true, false).visible:
 		return _fail("evidence counter tells more than how many were logged")
 	if had == GameState.case_data.clues.size():
 		await _shot("3e_all_found")
 
 	# First-run tutorial pages through and is remembered.
+	var board_scroll: ScrollContainer = inv._board_scroll
+	var board_card: Control = inv._board.get_child(0)
+	var visible_card := board_card.get_global_rect().intersection(board_scroll.get_global_rect())
+	await _swipe_up(visible_card.get_center())
+	if board_scroll.scroll_vertical <= 0 or is_instance_valid(inv._detail):
+		return _fail("evidence swipe: y=%d, detail=%s, board=%s, card=%s, viewport=%s" % [
+			board_scroll.scroll_vertical, is_instance_valid(inv._detail), board_scroll.get_global_rect(),
+			visible_card, get_viewport().get_visible_rect()])
+	inv._count_box.pressed.emit()
+	await _frames()
+	var compare: Control = inv.find_child("EvidencePanel", true, false)
+	if compare == null or compare.find_children("Evidence_*", "Button", true, false).size() != had:
+		return _fail("expanded evidence board is missing recorded photos")
+	await _shot("3i_evidence_comparison")
+	var compared_card := compare.find_child("Evidence_courier_stairs", true, false) as Button
+	compared_card.pressed.emit()
+	await _frames()
+	await _tap_at(Vector2(8, 8))
+	if is_instance_valid(inv._detail) or not is_instance_valid(inv._evidence_panel):
+		return _fail("dismissing evidence details did not return to the expanded list")
+	await _tap_at(Vector2(8, 8))
+	if is_instance_valid(inv._evidence_panel):
+		return _fail("expanded evidence board did not dismiss")
 	inv._show_tutorial()
 	await _frames()
 	await _shot("3c_tutorial")
@@ -310,6 +504,8 @@ func _run() -> void:
 	await _frames()
 	var rep = main.current
 	rep.fill({"what": "abducted"}, {"what": ["bigger_bag"]})
+	if rep._submission_feedback() != UiText.t("submit_missing_both"):
+		return _fail("incomplete report did not explain that answers and photos are missing")
 	await _frames()
 	var chosen_btn: Button = rep._answer_buttons["what"]["abducted"]
 	var other_btn: Button = rep._answer_buttons["what"]["left"]
@@ -319,38 +515,101 @@ func _run() -> void:
 	if shots_dir != "":
 		await get_tree().create_timer(0.6).timeout
 	await _shot("4a_report_partial")
-	# Evidence comes from a photo grid; a clue already in the other slot is greyed out.
-	rep.open_picker("what", 1)
+	# Select multiple photos in the same grid; the draft changes only on confirmation.
+	rep.open_picker("what")
 	await _frames()
 	var grid = rep.find_child("EvidenceGrid", true, false)
 	if grid == null:
 		return _fail("evidence grid did not open")
+	var picker_guide := grid.find_child("EvidencePickerGuide", true, false) as Label
+	if picker_guide.text != L10n.keep_tail(UiText.t("choose_evidence_count") % 2):
+		return _fail("evidence picker did not explain how many photos to select")
+	var answer_context := grid.find_child("EvidenceAnswerContext", true, false) as Label
+	if answer_context == null or answer_context.text != L10n.keep_tail(UiText.t("selected_answer") % chosen_btn.text):
+		return _fail("evidence picker did not show the selected answer")
 	var used_card: Button = grid.find_child("Pick_bigger_bag", true, false)
 	var free_card: Button = grid.find_child("Pick_small_bag", true, false)
-	if used_card == null or used_card.find_child("SwapTag", true, false) == null or free_card == null \
-			or free_card.find_child("SwapTag", true, false) != null:
-		return _fail("a clue in the other slot is not marked for swapping")
+	if used_card == null or not used_card.button_pressed or free_card == null or free_card.button_pressed:
+		return _fail("evidence picker did not preselect the saved photo")
 	if shots_dir != "":
 		await get_tree().create_timer(0.4).timeout
 	await _shot("4c_report_grid")
 	free_card.pressed.emit()
 	await _frames()
+	if not is_instance_valid(grid) or rep._evidence["what"] != ["bigger_bag", ""]:
+		return _fail("a pending selection closed the picker or changed the draft")
+	var picks_count := grid.find_child("EvidencePickCount", true, false) as Label
+	if picks_count.text != UiText.t("evidence_pick_count") % [2, 2]:
+		return _fail("the picker did not count both photos")
+	var inspect := grid.find_child("Inspect_small_bag", true, false) as Button
+	var picker_scroll := grid.find_children("*", "ScrollContainer", true, false)[0] as ScrollContainer
+	picker_scroll.ensure_control_visible(inspect)
+	await _frames(4)
+	var picker_position := picker_scroll.scroll_vertical
+	await _tap_at(inspect.get_global_rect().get_center())
+	var still := rep.find_child("EvidenceStill", true, false) as TextureRect
+	if still == null or still.texture == null or rep._pending_evidence != ["bigger_bag", "small_bag"]:
+		return _fail("enlarging a photo changed the picker selection or showed no photo")
+	await _shot("4f_evidence_still")
+	rep.find_child("PlayEvidenceExcerpt", true, false).pressed.emit()
+	if still.visible or not rep._preview_player.is_playing():
+		return _fail("playing from the photo preview did not open the original clip")
+	var show_photo := rep.find_child("ShowSavedPhoto", true, false) as Button
+	if show_photo.disabled:
+		return _fail("there was no way back to the saved photo during playback")
+	show_photo.pressed.emit()
+	if not still.visible or rep._preview_player.is_playing() or not show_photo.disabled:
+		return _fail("returning to the photo did not pause playback and restore the image")
+	await _tap_at(Vector2(8, 8))
+	if is_instance_valid(rep._preview) or picker_scroll.scroll_vertical != picker_position \
+			or rep._pending_evidence != ["bigger_bag", "small_bag"]:
+		return _fail("closing the photo preview did not preserve the picker")
+	rep.pick("door_closing")
+	if rep._pending_evidence != ["bigger_bag", "small_bag"]:
+		return _fail("the picker accepted a third photo")
+	rep._picked_buttons[1].pressed.emit()
+	if free_card.button_pressed or rep._pending_evidence != ["bigger_bag"]:
+		return _fail("removing a photo from the selected row did not update the grid")
+	free_card.pressed.emit()
+	rep.find_child("ConfirmEvidence", true, false).pressed.emit()
+	await _frames()
 	if rep.find_child("EvidenceGrid", true, false) != null or rep._evidence["what"] != ["bigger_bag", "small_bag"]:
 		return _fail("picking from the grid did not fill the slot")
-	# Tapping the clue that is in the other slot swaps the two.
-	rep.open_picker("what", 1)
+	# Closing an edit discards pending changes, and a preview stays on the report.
+	rep.open_picker("what")
 	await _frames()
 	rep.pick("bigger_bag")
+	rep.close_picker()
 	await _frames()
-	if rep._evidence["what"] != ["small_bag", "bigger_bag"]:
-		return _fail("picking the other slot's clue did not swap (%s)" % [rep._evidence["what"]])
+	if rep._evidence["what"] != ["bigger_bag", "small_bag"]:
+		return _fail("closing an evidence edit cleared a saved photo")
+	var slot: Button = rep._slots["what"][0]
+	var preview_button := slot.get_parent().get_node("Filled/Details/Preview") as Button
+	var photo := slot.get_parent().get_node("Filled/Pic") as TextureRect
+	if preview_button.get_global_rect().position.y < photo.get_global_rect().end.y:
+		return _fail("evidence playback control overlaps the photo")
+	await _tap_at(preview_button.get_global_rect().get_center())
+	if rep.find_child("EvidencePreview", true, false) == null or is_instance_valid(rep._picker):
+		return _fail("preview tap did not play footage independently of the picker")
+	await _shot("4e_evidence_preview")
+	await _tap_at(Vector2(8, 8))
+	if is_instance_valid(rep._preview) or rep._evidence["what"] != ["bigger_bag", "small_bag"]:
+		return _fail("closing the preview changed the report")
 	main.current.fill({"what": "abducted", "when": "t0310", "box": "resident_took", "courier": "third_party"},
 		{"what": ["bigger_bag", "small_bag"], "when": ["white_sneakers", "door_closing"],
 		"box": ["box_gone", "courier_stairs"], "courier": ["courier_return", "no_label_box"]})
 	await _shot("4_report")
 	if main.current._submit.disabled:
 		return _fail("submit disabled after filling report")
-	main.current._on_submit()
+	rep.set_evidence("what", 1, "")
+	if rep._submission_feedback() != UiText.t("submit_missing_evidence"):
+		return _fail("report with all answers did not identify the empty evidence slot")
+	rep.set_evidence("what", 1, "small_bag")
+	rep._answers["what"] = ""
+	if rep._submission_feedback() != UiText.t("submit_missing_answers"):
+		return _fail("report with full evidence did not identify the missing answer")
+	rep.choose_answer("what", "abducted")
+	rep._submit.pressed.emit()
 	await _frames()
 	if main.current_name != "verdict" or GameState.last_verdict.get("result") != "wrong":
 		return _fail("wrong report not judged wrong")
@@ -363,6 +622,41 @@ func _run() -> void:
 	await _frames()
 	if not main.current.is_picker_chosen("what") or not main.current.is_picker_chosen("courier", true):
 		return _fail("report answers were cleared after reinvestigating")
+	var draft_scroll := main.current.find_children("*", "ScrollContainer", true, false)[0] as ScrollContainer
+	var draft_question := main.current.find_child("Question_when", true, false) as Control
+	var draft_offset := roundi(draft_question.position.y) + 45
+	draft_scroll.scroll_vertical = draft_offset
+	main.current.find_child("BackButton", true, false).pressed.emit()
+	await _frames(3)
+	if main.current_name != "investigation":
+		return _fail("report back button did not return to investigation")
+	main.current.find_child("ReportButton", true, false).pressed.emit()
+	await _frames(5)
+	var restored_scroll := main.current.find_children("*", "ScrollContainer", true, false)[0] as ScrollContainer
+	if restored_scroll.scroll_vertical != draft_offset or not main.current.is_picker_chosen("when"):
+		return _fail("returning to the report moved the draft away from its saved reading position")
+	# A correct conclusion with weak evidence gets a free route to that question immediately.
+	main.current.fill({"what": "left", "when": "t0310"},
+		{"box": ["box_gone", "small_bag"]})
+	main.current._submit.pressed.emit()
+	await _frames()
+	var revise := main.current.find_child("EditEvidence", true, false) as Button
+	var rejected := main.current.find_child("BadPicks", true, false) as Label
+	var rejected_title := str(c.clue("small_bag").get("title")).replace("\u2060", "")
+	if (GameState.last_verdict.get("result") != "partial_evidence" or revise == null
+			or rejected == null or not rejected.text.replace("\u2060", "").contains(rejected_title)
+			or main.current.find_child("EvidenceAdvice", true, false) == null):
+		return _fail("first weak-evidence verdict did not point to the photo to reconsider")
+	revise.pressed.emit()
+	await _frames(4)
+	var target := main.current.find_child("Question_box", true, false) as PanelContainer
+	var scroll: ScrollContainer = main.current.find_children("*", "ScrollContainer", true, false)[0]
+	if (target == null or absf(target.get_global_rect().position.y - scroll.get_global_rect().position.y) > 4.0
+			or not main.current.is_picker_chosen("box", true) or not main.current.is_bad_pick("box", "small_bag")):
+		return _fail("editing evidence did not align the question header or preserve the draft")
+	main.current.set_evidence("box", 1, "courier_stairs")
+	GameState.attempts -= 1
+	GameState.partial_reports = 0
 	# A wrong time alone: partial, with that question's own advice.
 	main.current.fill({"what": "left", "when": "t0400"}, {})
 	main.current._on_submit()
@@ -399,6 +693,8 @@ func _run() -> void:
 	await _frames()
 	main.current.fill({"what": "left", "when": "t0310"}, {})
 	main.current._on_submit()
+	if not Settings.solved.has("case01") or not Settings.ranks.has("case01"):
+		return _fail("completion was not recorded during report submission")
 	await _frames()
 	if GameState.last_verdict.get("result") != "correct":
 		return _fail("correct report judged %s" % GameState.last_verdict.get("result"))
@@ -538,6 +834,49 @@ func _run() -> void:
 	if (main.current.find_child("StartButton", true, false) as Button).text != UiText.t("start"):
 		return _fail("title should not offer to continue when no case is open")
 	Settings.solved = saved_solved
+	GameState.start_case("res://data/cases/case02/case.json")
+	main.go("investigation")
+	await _frames()
+	inv = main.current
+	inv.select("C5", 0)
+	inv.player.pause()
+	inv.player.seek(7.0)
+	await _frames()
+	inv.select("C1", 0)
+	if not is_zero_approx(inv.player.get_time()):
+		return _fail("switching to the shorter clip jumped to the previous seek position")
+	await get_tree().create_timer(inv.player.get_length() + 0.6).timeout
+	if not GameState.completed_clips.has("03"):
+		return _fail("the shorter clip did not count as watched after natural playback")
+	GameState.start_case("res://data/cases/case03/case.json")
+	main.go("investigation")
+	await _frames()
+	inv = main.current
+	if not GameState.absence_tip_seen or not inv._toast_panel.visible:
+		return _fail("case03 did not show the general observation tip on first entry")
+	await _shot("10_case03_observation_tip")
+	main.go("report")
+	await _frames()
+	var fresh_scroll := main.current.find_children("*", "ScrollContainer", true, false)[0] as ScrollContainer
+	if fresh_scroll.scroll_vertical != 0:
+		return _fail("case03 inherited another case's report position")
+	main.current.find_child("BackButton", true, false).pressed.emit()
+	await _frames()
+	inv = main.current
+	if is_instance_valid(inv._toast_panel) and inv._toast_panel.visible:
+		return _fail("case03 repeated its observation tip after opening a report")
+	inv.select("C6", 2)
+	inv.player.seek(inv.player.get_length() - 0.1)
+	await get_tree().create_timer(0.5).timeout
+	inv._on_mark()
+	if GameState.completed_clips.has("07") or GameState.found_clues.has("nobody_came") or GameState.wrong_marks != 0:
+		return _fail("seeking to the end awarded the full-clip clue or penalized the early mark")
+	inv.player.seek(0.0)
+	inv.player.play()
+	await get_tree().create_timer(inv.player.get_length() + 0.5).timeout
+	inv._on_mark()
+	if not GameState.found_clues.has("nobody_came"):
+		return _fail("marking the completed observation at its final frame did not award it")
 	print("SMOKE OK (%d clues, %d attempts)" % [clues_found, attempts])
 	# Let the verdict jingle finish so its stream is released before quitting.
 	await get_tree().create_timer(1.2).timeout

@@ -50,6 +50,9 @@
 - [x] R11 첫 실행 프롤로그(스킵 가능, Case 1 브리핑으로 연결), 타이틀 CCTV 모니터 루프, 효과음 4종 추가, `Bgm` 오토로드 — Claude
 - [ ] R12 BGM 5곡 (Suno Pro, jun 생성 → `assets/audio/bgm/<name>.ogg`) — 프롬프트: [prompts/bgm.md](prompts/bgm.md)
 - [x] R13 체험형 튜토리얼 (첫 단서에서 멈춤 → 마크 → 카메라 → 시간 → 보고서) — Claude
+- [x] R14 영어 첫 플레이 개선 (문구·증거 사진·영상 탐색) — 완료 (Codex)
+- [x] R15 번체 플레이 개선 (증거 피드백·사진 확인·시청 표시) — 완료 (Codex)
+- [x] R16 보고서 복귀 위치와 3번 사건 관찰 안내 — 완료 (Codex)
 - [ ] R10 IAP 심사용 스크린샷, Case 2~4 일본어 문구 검수 — 할 일
 
 ## 아이디어 (MVP 이후)

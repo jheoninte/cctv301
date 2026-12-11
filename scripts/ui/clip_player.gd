@@ -12,6 +12,7 @@ signal finished
 var _clip: Dictionary = {}
 var _length := 8.0
 var _position := 0.0
+var _watched_until := 0.0
 var _playing := false
 var _use_video := false
 ## Playback speed: 1.0, or 0.5 for slow motion.
@@ -122,6 +123,7 @@ func set_clip(clip: Dictionary, camera: Dictionary, slot_time: String, date: Str
 	_clip = clip
 	_length = float(clip.get("duration", 8.0))
 	_position = 0.0
+	_watched_until = 0.0
 	_playing = false
 	var offset := int(camera.get("clock_offset", 0))
 	_base_unix = _compute_base_unix(date, str(clip.get("start", slot_time)), not clip.get("same_day", false)) + offset
@@ -212,6 +214,10 @@ func get_length() -> float:
 	return _length
 
 
+func watched_to_end() -> bool:
+	return _watched_until >= _length - 0.25
+
+
 func seek(t: float) -> void:
 	_position = clampf(t, 0.0, _length)
 	if _use_video:
@@ -226,12 +232,15 @@ func seek(t: float) -> void:
 
 func _process(delta: float) -> void:
 	if _playing:
+		var previous := _position
 		if _use_video:
 			_position = minf(_video.stream_position, _length)
 		else:
-			_position += delta * speed
+			_position = minf(_position + delta * speed, _length)
+		if previous <= _watched_until + 0.05 and _position - previous <= maxf(0.15, delta * speed * 3.0):
+			_watched_until = maxf(_watched_until, _position)
+		if not _use_video:
 			if _position >= _length:
-				_position = _length
 				_playing = false
 				finished.emit()
 	if not _use_video:

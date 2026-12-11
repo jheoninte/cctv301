@@ -25,7 +25,6 @@ func _ready() -> void:
 	elif solved:
 		rank = Rank.compute(GameState.attempts, GameState.wrong_marks)
 		if not again:
-			Settings.set_solved(GameState.case_id, rank)
 			Analytics.log_event("case_solved", {"case_id": GameState.case_id, "rank": rank,
 				"attempts": GameState.attempts, "hints": GameState.hinted_clues.size()})
 		Bgm.play("solved", 2.5)
@@ -35,9 +34,7 @@ func _ready() -> void:
 
 	var outer := UiKit.vbox(0)
 	add_child(UiKit.screen_margin(outer, 44))
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var scroll := UiKit.vertical_scroll()
 	outer.add_child(scroll)
 	var v := UiKit.vbox(24)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -107,10 +104,6 @@ func _ready() -> void:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 12)
 		row.add_child(share_btn)
-		_share_note = UiKit.label("", 20, UiKit.TEXT_DIM)
-		_share_note.name = "ShareNote"
-		_share_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		v.add_child(_share_note)
 		var nxt := next_case()
 		var act_ends := not nxt.is_empty() and int(nxt.get("act", 1)) != Store.act_of(GameState.case_id)
 		if not act_ends and not nxt.is_empty() and not Store.case_installed(nxt):
@@ -151,7 +144,6 @@ func _ready() -> void:
 
 
 var _partial: VBoxContainer
-var _share_note: Label
 var _sharing := false
 ## The last share result: "shared", "saved" or "failed" (for the smoke test).
 var share_status := ""
@@ -174,7 +166,7 @@ func _build_partial() -> void:
 	var count := UiKit.story_label(UiText.t(count_key) % [off.size(), int(r.get("question_count", 0))], 28)
 	count.name = "PartialCount"
 	box.add_child(count)
-	if stage >= 2:
+	if stage >= 2 or evidence_only:
 		# Which questions, each with its own advice.
 		var misses: Dictionary = r.get("misses", {})
 		var general := false
@@ -182,16 +174,32 @@ func _build_partial() -> void:
 			var line := UiKit.story_label("・" + Verdict.question_prompt(GameState.case_data, str(qid)), 24, UiKit.HINT)
 			line.name = "OffQuestion"
 			box.add_child(line)
+			if evidence_only:
+				var bad: Array = r.get("bad_picks", {}).get(qid, [])
+				if not bad.is_empty():
+					var names := PackedStringArray()
+					for id in bad:
+						names.append(str(GameState.case_data.clue(str(id)).get("title", id)))
+					var rejected := UiKit.label(UiText.t("evidence_pick_rejected") % " / ".join(names), 22, UiKit.ALERT)
+					rejected.name = "BadPicks"
+					box.add_child(rejected)
+				var advice_text := str(r.get("evidence_misses", {}).get(qid, UiText.t("evidence_pick_review")))
+				var advice := UiKit.label(advice_text, 22, UiKit.TEXT_DIM)
+				advice.name = "EvidenceAdvice"
+				box.add_child(advice)
+				var edit := ConsoleStyle.console_button(UiText.t("edit_evidence"), "report")
+				edit.name = "EditEvidence"
+				edit.pressed.connect(_edit_evidence.bind(str(qid)))
+				box.add_child(edit)
+				continue
+			if stage < 2:
+				continue
 			if misses.has(qid):
 				var advice := UiKit.story_label(str(misses[qid]), 23, UiKit.TEXT_DIM)
 				advice.name = "OffAdvice"
 				box.add_child(advice)
 			else:
 				general = true
-			# The evidence photos that do not back this answer get a ✕.
-			var bad: Array = r.get("bad_picks", {}).get(qid, [])
-			if not bad.is_empty():
-				box.add_child(_bad_photos(bad))
 		if general or off.is_empty():
 			var case_text: Dictionary = GameState.case_data.raw.get("verdicts", {}).get(str(r.get("result", "")), {})
 			box.add_child(UiKit.story_label(str(case_text.get("text", r.get("text", ""))), 23, UiKit.TEXT_DIM))
@@ -218,6 +226,8 @@ func _build_partial() -> void:
 		# A hint tells it all now: free with 広告なし＋ヒント無制限, else one rewarded ad.
 		var hint := UiKit.button(UiText.t("verdict_hint"), 80)
 		hint.name = "VerdictHint"
+		if evidence_only:
+			hint.text = UiText.t("evidence_verdict_hint")
 		hint.add_theme_color_override("font_color", UiKit.HINT)
 		if Store.no_ads():
 			ConsoleStyle.set_icon(hint, "star", 30, UiKit.HINT)
@@ -227,6 +237,11 @@ func _build_partial() -> void:
 		hint.pressed.connect(_on_verdict_hint)
 		_partial.add_child(hint)
 		_partial.add_child(UiKit.label(UiText.t("verdict_hint_note"), 20, UiKit.TEXT_DIM))
+
+
+func _edit_evidence(qid: String) -> void:
+	GameState.report_focus_question = qid
+	navigate.emit("report")
 
 
 func _on_verdict_hint() -> void:
@@ -284,27 +299,6 @@ func _answer_box(off: Array) -> Control:
 		box.add_child(UiKit.story_label(UiText.t("answer_evidence") % " / ".join(names), 21, UiKit.TEXT_DIM))
 	box.add_child(UiKit.label(UiText.t("answer_note"), 20, ConsoleStyle.GOLD))
 	return panel
-
-
-## Small evidence photos with a red ✕: picked, but they do not back the answer.
-func _bad_photos(ids: Array) -> Control:
-	var row := HBoxContainer.new()
-	row.name = "BadPicks"
-	row.add_theme_constant_override("separation", 10)
-	for id in ids:
-		var pic := TextureRect.new()
-		pic.texture = GameState.clue_photo(str(id))
-		pic.custom_minimum_size = Vector2(132, 84)
-		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		pic.modulate = Color(1, 1, 1, 0.7)
-		var x := UiKit.label("×", 64, UiKit.ALERT, false)
-		x.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		x.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		x.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		pic.add_child(x)
-		row.add_child(pic)
-	return row
 
 
 ## Show everything about this partly right report (also used by the smoke test).
@@ -535,6 +529,6 @@ func share_result() -> void:
 	var text := ShareCard.message(info)
 	share_status = ShareCard.share(img, text)
 	Analytics.log_event("share_result", {"case_id": GameState.case_id, "rank": rank, "status": share_status})
-	if is_instance_valid(_share_note) and share_status == "saved":
-		_share_note.text = UiText.t("share_saved")
+	if share_status == "saved":
+		_show_toast(UiText.t("share_saved"))
 	_sharing = false

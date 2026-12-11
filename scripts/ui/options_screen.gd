@@ -1,6 +1,6 @@
 extends ScreenBase
 ## オプション: language, sound (on/off, music and effects volume), vibration,
-## text size, prologue replay, restore purchases, reset progress, version.
+## text size, button glow, restore purchases, reset progress, version.
 ## Opened from the title and the case list; "back" returns there.
 
 const LANGS := ["", "ja", "ko", "en", "zh_CN", "zh_TW"]
@@ -9,8 +9,10 @@ const LANG_NAMES := {"ja": "日本語", "ko": "한국어", "en": "English", "zh_
 
 static var return_to := "title"
 
-var _status: Label
+var _last_restore_status := ""
 var _no_ads: Control
+var _offer: VBoxContainer
+var _restore_button: Button
 ## The last 友達に共有 result: "shared" or "copied" (for the smoke test).
 var share_status := ""
 var share_text := ""
@@ -23,9 +25,8 @@ func _ready() -> void:
 	var outer := UiKit.vbox(18)
 	add_child(UiKit.screen_margin(outer, 36))
 	var top := HBoxContainer.new()
-	var back := UiKit.button(UiText.t("back"), 64)
+	var back := ConsoleStyle.action_icon("back", UiText.t("back"))
 	back.name = "BackButton"
-	back.custom_minimum_size.x = 140
 	back.pressed.connect(func(): navigate.emit(return_to))
 	top.add_child(back)
 	var h := UiKit.story_label(UiText.t("options"), 40, UiKit.ACCENT)
@@ -33,22 +34,21 @@ func _ready() -> void:
 	h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	top.add_child(h)
 	var pad := Control.new()
-	pad.custom_minimum_size.x = 140
+	pad.custom_minimum_size.x = back.custom_minimum_size.x
 	top.add_child(pad)
 	outer.add_child(top)
 
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var scroll := UiKit.vertical_scroll()
 	var v := UiKit.vbox(14)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_status = UiKit.label("", 22, UiKit.HINT)
-	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_last_restore_status = Store.restore_status
 	# 広告なし＋ヒント無制限 first, until it is bought.
-	if not Store.no_ads():
-		_no_ads = NoAdsCard.build(_status)
-		v.add_child(_no_ads)
-		Store.purchase_finished.connect(_on_purchase_finished)
+	_offer = UiKit.vbox(0)
+	v.add_child(_offer)
+	_rebuild_offer()
+	Store.products_changed.connect(_rebuild_offer)
+	Store.purchase_finished.connect(_on_purchase_finished)
+	Store.restore_status_changed.connect(_update_restore_status)
 	scroll.add_child(v)
 	outer.add_child(scroll)
 
@@ -70,8 +70,8 @@ func _ready() -> void:
 	var sound := _toggle("SoundButton", func(): return UiText.t("sound_on" if Settings.sound_on else "sound_off"),
 		func(): Settings.set_sound_on(not Settings.sound_on))
 	v.add_child(sound)
-	v.add_child(_slider("BgmSlider", UiText.t("opt_bgm"), Settings.bgm_volume, Settings.set_bgm_volume))
-	v.add_child(_slider("SeSlider", UiText.t("opt_se"), Settings.se_volume, func(x: float):
+	v.add_child(_slider(scroll, "BgmSlider", UiText.t("opt_bgm"), Settings.bgm_volume, Settings.set_bgm_volume))
+	v.add_child(_slider(scroll, "SeSlider", UiText.t("opt_se"), Settings.se_volume, func(x: float):
 		Settings.set_se_volume(x)
 		Sfx.play("click")))
 
@@ -101,13 +101,16 @@ func _ready() -> void:
 	var sample := UiKit.story_label(UiText.t("opt_size_sample"), 19, UiKit.TEXT_DIM)
 	sample.name = "SizeSample"
 	v.add_child(sample)
+	var glow := CheckButton.new()
+	glow.name = "AcceptGlow"
+	glow.text = UiText.t("opt_accept_glow")
+	glow.custom_minimum_size.y = 64
+	glow.set_pressed_no_signal(Settings.animate_accept_glow)
+	glow.toggled.connect(Settings.set_animate_accept_glow)
+	v.add_child(glow)
 
 	# Other
 	v.add_child(_section(UiText.t("opt_others")))
-	var pro := UiKit.button(UiText.t("prologue"), 72)
-	pro.name = "PrologueButton"
-	pro.pressed.connect(func(): navigate.emit("prologue"))
-	v.add_child(pro)
 	# 友達に共有: the app's link and a short introduction, through the share sheet.
 	var tell := UiKit.button(UiText.t("opt_share_app"), 72)
 	tell.name = "ShareAppButton"
@@ -129,6 +132,7 @@ func _ready() -> void:
 		var r := UiKit.button(UiText.t("restore"), 72)
 		r.name = "RestoreButton"
 		r.pressed.connect(Store.restore)
+		_restore_button = r
 		v.add_child(r)
 	_reset_button = UiKit.button(UiText.t("opt_reset"), 72)
 	_reset_button.name = "ResetButton"
@@ -136,7 +140,7 @@ func _ready() -> void:
 	_reset_button.pressed.connect(press_reset)
 	v.add_child(_reset_button)
 
-	v.add_child(_status)
+	_update_restore_status()
 	var ver := UiKit.label(UiText.t("version") % str(ProjectSettings.get_setting("application/config/version", "1.0")),
 		18, UiKit.TEXT_DIM, false)
 	ver.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -176,7 +180,7 @@ func press_reset() -> void:
 	if return_to == "investigation":
 		return_to = "title"  # the open case's progress is gone too
 	_reset_button.text = UiText.t("opt_reset")
-	_status.text = UiText.t("opt_reset_done")
+	_show_toast(UiText.t("opt_reset_done"))
 	Haptics.play("stamp")
 
 
@@ -194,7 +198,7 @@ func _toggle(node_name: String, label_fn: Callable, action: Callable) -> Button:
 	return b
 
 
-func _slider(node_name: String, text: String, value: float, on_change: Callable) -> Control:
+func _slider(scroll: ScrollContainer, node_name: String, text: String, value: float, on_change: Callable) -> Control:
 	var box := UiKit.vbox(6)
 	box.add_child(UiKit.label(text, 22, UiKit.TEXT_DIM))
 	var s := HSlider.new()
@@ -203,8 +207,27 @@ func _slider(node_name: String, text: String, value: float, on_change: Callable)
 	s.max_value = 1.0
 	s.step = 0.05
 	s.value = value
+	s.scrollable = false
 	s.custom_minimum_size = Vector2(0, 56)
-	s.value_changed.connect(func(x: float): on_change.call(x))
+	# Hold changes from the pointer until the scroll container has recognized
+	# whether this is a volume adjustment or a vertical swipe.
+	var drag := {"active": false, "scrolled": false, "start": value}
+	s.drag_started.connect(func():
+		drag.active = true
+		drag.scrolled = false
+		drag.start = s.value)
+	scroll.scroll_started.connect(func():
+		if drag.active:
+			drag.scrolled = true)
+	s.drag_ended.connect(func(changed: bool):
+		drag.active = false
+		if drag.scrolled:
+			s.set_value_no_signal(float(drag.start))
+		elif changed:
+			on_change.call(s.value))
+	s.value_changed.connect(func(x: float):
+		if not drag.active:
+			on_change.call(x))
 	box.add_child(s)
 	return box
 
@@ -226,10 +249,27 @@ func _all_scripts_font() -> Font:
 func _on_purchase_finished(_product: String, ok: bool, _message: String) -> void:
 	if not is_inside_tree():
 		return
-	_status.text = UiText.t("purchase_done" if ok else "purchase_failed")
-	if ok and is_instance_valid(_no_ads) and Store.no_ads():
-		_no_ads.get_parent().remove_child(_no_ads)
+	_show_toast(UiText.t("purchase_done" if ok else "purchase_failed"))
+
+
+func _rebuild_offer() -> void:
+	if is_instance_valid(_no_ads):
+		_offer.remove_child(_no_ads)
 		_no_ads.queue_free()
+		_no_ads = null
+	if not Store.no_ads():
+		_no_ads = NoAdsCard.build(_show_toast)
+		_offer.add_child(_no_ads)
+
+
+func _update_restore_status() -> void:
+	if Store.restore_status != _last_restore_status:
+		_last_restore_status = Store.restore_status
+		if not _last_restore_status.is_empty():
+			_show_toast(UiText.t(_last_restore_status))
+	if is_instance_valid(_restore_button):
+		_restore_button.disabled = not Store.can_restore()
+		_restore_button.text = UiText.t("restore_wait" if Store.restore_status == "restore_wait" else "restore")
 
 
 ## 友達に共有: share sheet with the app icon, a short introduction and the link
@@ -249,4 +289,4 @@ func share_app() -> void:
 	else:
 		DisplayServer.clipboard_set(text)
 		share_status = "copied"
-		_status.text = UiText.t("share_app_copied")
+		_show_toast(UiText.t("share_app_copied"))

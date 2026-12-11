@@ -220,6 +220,8 @@ for cid in sorted(os.listdir(os.path.join(ROOT, "data/cases"))):
             add(f"{K}.question.{q['id']}.option.{o['id']}", f, f"보고서 답 선택지 (드롭다운){mark}", 30, o["label"])
         if q.get("miss"):
             add(f"{K}.question.{q['id']}.miss", f, "이 질문을 틀렸을 때 판정 문구 (어디를 다시 볼지)", 0, q["miss"])
+        if q.get("evidence_miss"):
+            add(f"{K}.question.{q['id']}.evidence_miss", f, "결론은 맞지만 증거가 부족할 때 확인할 내용", 0, q["evidence_miss"])
     for i, st in enumerate(d.get("reconstruction", [])):
         add(f"{K}.recon.{i}", f, "해결 후 「사건 재구성」 한 장면 설명 (명조체)", 0, st["text"])
     for i, line in enumerate(d.get("epilogue", [])):

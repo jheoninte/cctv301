@@ -95,6 +95,18 @@ static func console_button(text: String, icon_name: String = "", min_h: int = 64
 	return b
 
 
+## Compact controls share the console chrome and keep their localized action name.
+static func action_icon(icon_name: String, label: String, side: int = 72) -> Button:
+	var b := console_button("", icon_name, side)
+	b.custom_minimum_size.x = side
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.tooltip_text = label
+	b.accessibility_name = label
+	var focus_ring := panel(CYAN, 0.0, Color.TRANSPARENT, 6, 0)
+	b.add_theme_stylebox_override("focus", focus_ring)
+	return b
+
+
 static func set_icon(b: Button, icon_name: String, size: int = 30, tint: Color = Color.WHITE) -> void:
 	if icon_name == "":
 		return

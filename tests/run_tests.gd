@@ -20,9 +20,33 @@ func _initialize() -> void:
 	_test_l10n()
 	_test_analytics()
 	_test_progress_save()
+	_test_watch_completion()
 	_test_keep_tail()
+	_test_store_events()
 	print("%d checks, %d failed" % [_count, _failures])
 	quit(1 if _failures > 0 else 0)
+
+
+func _test_store_events() -> void:
+	var store = load("res://scripts/autoload/store.gd").new()
+	store.products = [{"id": "noads", "store_id": "test.noads", "fallback_price": "¥300"}]
+	check(store.price("noads") == "", "purchase has no price before StoreKit responds")
+	store._handle_event({"type": "product_info", "result": "ok",
+		"ids": PackedStringArray(["test.noads"]), "localized_prices": PackedStringArray(["$1.99"])})
+	check(store.price("noads") == "$1.99", "reads StoreKit packed localized prices")
+	store.restore_status = "restore_wait"
+	store._handle_event({"type": "restore", "result": "completed"})
+	check(store.restore_status == "restore_empty", "finished restore with no purchase")
+	store.restore_status = "restore_wait"
+	store._handle_event({"type": "restore", "result": "error"})
+	check(store.restore_status == "restore_failed", "failed restore gives feedback")
+	store.restore_status = "restore_wait"
+	store.owned["noads"] = true
+	store._handle_event({"type": "restore", "result": "ok", "product_id": "test.noads"})
+	check(store.restore_status == "restore_wait", "restore waits for terminal StoreKit event")
+	store._handle_event({"type": "restore", "result": "completed"})
+	check(store.restore_status == "restore_done", "finished restore with purchase")
+	store.free()
 
 
 func check(cond: bool, what: String) -> void:
@@ -96,6 +120,17 @@ func _test_verdicts() -> void:
 	r = Verdict.evaluate(c, good, ev2)
 	check(r.result == "partial_evidence", "one clue where two are asked -> partial_evidence (got %s)" % r.result)
 	check(Verdict.picks("small_bag") == ["small_bag"], "an old save with one clue still loads")
+	var bicycle := CaseData.load_from_file("res://data/cases/case02/case.json")
+	var bicycle_answers: Dictionary = bicycle.raw["solution"]["answers"]
+	var bicycle_photos := {"what": ["gray_hoodie", "elevator_keys"], "how": ["key_unlock", "elevator_keys"],
+		"why": ["envelope", "no_cut_chain"]}
+	r = Verdict.evaluate(bicycle, bicycle_answers, bicycle_photos)
+	check(r.weak_questions == ["how"] and r.bad_picks.get("how") == ["elevator_keys"],
+		"case02: holding keys does not show how the lock was opened")
+	check(r.evidence_misses.has("how"), "case02: a weak lock explanation has its own advice")
+	bicycle_photos["how"] = ["key_unlock", "no_cut_chain"]
+	r = Verdict.evaluate(bicycle, bicycle_answers, bicycle_photos)
+	check(r.result == "correct" and r.evidence_misses.is_empty(), "case02: stronger photos resolve the feedback")
 	# Every case: answers exist, each question accepts 2+ clues that are real, reconstruction clips exist.
 	for n in range(1, 11):
 		if not FileAccess.file_exists("res://data/cases/case%02d/case.json" % n):
@@ -307,6 +342,9 @@ func _test_l10n() -> void:
 		L10n.set_lang(lang)
 		check(UiText.t("start") != ja_start, "%s: UI text translated" % lang)
 		check(UiText.t("hint_point").count("%s") == 3, "%s: hint keeps its 3 placeholders" % lang)
+		check(UiText.t("choose_evidence_count").count("%d") == 1, "%s: evidence count keeps its placeholder" % lang)
+		if lang == "en":
+			check(UiText.t("coach_mark").contains(UiText.t("mark")), "en: tutorial uses the mark button label")
 		for entry in ["case01", "case02", "case03", "case04"]:
 			var c := CaseData.load_from_file("res://data/cases/%s/case.json" % entry)
 			check(c.is_valid(), "%s %s still valid after translation" % [lang, entry])
@@ -351,22 +389,61 @@ func _test_progress_save() -> void:
 			clip = cl
 			break
 	var a: Dictionary = clip["anomalies"][0]
+	var moment := float(a["end"]) + 0.2
+	var single := {"anomalies": [a]}
+	check(gs.mark(single, moment)["status"] == "near" and gs.found_clues.is_empty(),
+		"mark: near misses offer guidance without awarding evidence")
 	gs.mark(clip, (float(a["start"]) + float(a["end"])) / 2.0)
-	gs.mark(clip, -1.0)
+	check(gs.mark(single, moment)["status"] == "none", "mark: a recorded clue no longer gives a near hint")
+	check(gs.mark(clip, -1.0)["status"] == "none", "mark: a distant miss gets ordinary feedback")
 	gs.mark_viewed(clip)
+	gs.mark_clip_completed(clip)
 	gs.set_report_draft({"q1": "x"}, {"q1": str(a["clue"])})
+	gs.report_scroll = {"question": "q1", "offset": 72}
+	gs.absence_tip_seen = true
+	gs.save_progress()
 	var img := Image.create(8, 8, false, Image.FORMAT_RGB8)
 	gs.set_clue_photo(str(a["clue"]), ImageTexture.create_from_image(img))
 	gs.start_case()  # simulates the next launch
 	check(gs.found_clues == [str(a["clue"])], "progress: found evidence comes back after restart")
-	check(gs.wrong_marks == 1 and gs.viewed_clips.has(str(clip["id"])), "progress: wrong marks and viewed clips come back")
+	check(gs.wrong_marks == 3 and gs.viewed_clips.has(str(clip["id"])), "progress: near marks and other misses count across restarts")
+	check(gs.completed_clips.has(str(clip["id"])), "progress: completed footage survives restart")
 	check(gs.report_answers.get("q1") == "x", "progress: report draft comes back")
+	check(gs.report_scroll == {"question": "q1", "offset": 72} and gs.absence_tip_seen,
+		"progress: report position and observation tip survive restart")
 	check(gs.clue_photos.has(str(a["clue"])), "progress: evidence photo comes back")
 	gs.clear_progress(gs.case_id)
 	gs.start_case()
 	check(gs.found_clues.is_empty(), "progress: cleared after the case is solved")
+	check(gs.report_scroll.is_empty() and not gs.absence_tip_seen, "progress: a fresh case starts without the old report position")
+	gs.persist = false
+	gs.start_case("res://data/cases/case03/case.json")
+	var absence: Dictionary = gs.case_data.clip_by_id("07")
+	check(gs.mark(absence, 4.0).status == "watch_first" and gs.wrong_marks == 0 and gs.found_clues.is_empty(),
+		"case03: a full-clip observation asks the player to finish watching without penalizing them")
+	gs.mark_clip_completed(absence)
+	check(gs.mark(absence, 8.0).status == "new" and gs.mark(absence, 0.0).status == "already",
+		"case03: after watching, the whole clip is valid and the clue is awarded once")
 	gs.free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
+func _test_watch_completion() -> void:
+	var player := ClipPlayer.new()
+	var clip := {"duration": 2.0}
+	player.set_clip(clip, {}, "22:00", "2026/12/06", "", "", false)
+	player.seek(1.8)
+	player.play()
+	player._process(0.3)
+	check(not player.watched_to_end(), "watch status: scrubbing to the end does not count")
+	player.seek(0.0)
+	player.play()
+	for i in 20:
+		player._process(0.1)
+	check(player.watched_to_end(), "watch status: continuous playback counts")
+	player.set_clip(clip, {}, "22:00", "2026/12/06", "", "", false)
+	check(not player.watched_to_end(), "watch status: progress does not leak between clips")
+	player.free()
 
 
 func _test_keep_tail() -> void:

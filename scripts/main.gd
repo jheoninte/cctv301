@@ -48,6 +48,7 @@ func go(screen_name: String) -> void:
 		current.queue_free()
 	var from := current_name
 	current = SCREENS[screen_name].new()
+	current.previous_screen = from
 	current_name = screen_name
 	current.navigate.connect(go)
 	add_child(current)

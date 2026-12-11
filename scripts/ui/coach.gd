@@ -37,11 +37,13 @@ func _init() -> void:
 	bubble.add_theme_stylebox_override("panel", UiKit.box(Color("efeae0"), 12, 18))
 	bubble.mouse_filter = Control.MOUSE_FILTER_STOP
 	var v := UiKit.vbox(10)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bubble.add_child(v)
 	text_label = UiKit.story_label("", 26, Color("1d1d1d"))
 	text_label.custom_minimum_size.x = 620
 	v.add_child(text_label)
-	ok_button = UiKit.button(UiText.t("coach_ok"), 64)
+	ok_button = ConsoleStyle.action_icon("check_on", UiText.t("coach_ok"))
+	ok_button.size_flags_horizontal = Control.SIZE_SHRINK_END
 	ok_button.pressed.connect(func(): continued.emit())
 	v.add_child(ok_button)
 	add_child(bubble)
@@ -52,6 +54,8 @@ func _init() -> void:
 func focus(rect: Rect2, text: String, blocking: bool = true, with_ok: bool = false) -> void:
 	visible = true
 	var vp := get_viewport_rect().size
+	text_label.custom_minimum_size.x = minf(620.0, maxf(0.0, vp.x - 76.0))
+	bubble.mouse_filter = Control.MOUSE_FILTER_STOP if blocking else Control.MOUSE_FILTER_IGNORE
 	var r := rect.grow(8)
 	var a := 0.62 if blocking else 0.0
 	_place(_dims[0], Rect2(0, 0, vp.x, r.position.y), a)
@@ -74,9 +78,12 @@ func focus(rect: Rect2, text: String, blocking: bool = true, with_ok: bool = fal
 	bubble.reset_size()
 	var bs := bubble.get_combined_minimum_size()
 	var x := clampf(r.get_center().x - bs.x / 2.0, 20.0, vp.x - bs.x - 20.0)
+	var insets := UiKit.safe_insets()
+	var bottom := vp.y - insets.y - 12.0
 	var y := r.end.y + 18.0
-	if y + bs.y > vp.y - 20.0:
+	if y + bs.y > bottom:
 		y = r.position.y - bs.y - 18.0
+	y = clampf(y, insets.x + 12.0, maxf(insets.x + 12.0, bottom - bs.y))
 	bubble.position = Vector2(x, y)
 	bubble.modulate.a = 0.0
 	create_tween().tween_property(bubble, "modulate:a", 1.0, 0.25)

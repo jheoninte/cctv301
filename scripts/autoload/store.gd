@@ -13,6 +13,7 @@ extends Node
 
 signal products_changed
 signal purchase_finished(product: String, ok: bool, message: String)
+signal restore_status_changed
 
 const PATH := "user://store.cfg"
 const INDEX_PATH := "res://data/cases/index.json"
@@ -22,6 +23,10 @@ var cases: Array = []  # from index.json
 var acts: Array = []  # from index.json: {act, label, name}
 var owned: Dictionary = {}  # product id -> true
 var prices: Dictionary = {}  # product id -> localized price string from the store
+var restore_status := ""
+var purchasing := false
+var price_loading := false
+var _restored_product := false
 
 var _cfg := ConfigFile.new()
 var _iap: Object = null
@@ -36,11 +41,7 @@ func _ready() -> void:
 		_iap = Engine.get_singleton("InAppStore")
 		if _iap.has_method("set_auto_finish_transaction"):
 			_iap.set_auto_finish_transaction(true)
-		var ids := PackedStringArray()
-		for p in products:
-			ids.append(str(p["store_id"]))
-		_iap.request_product_info({"product_ids": ids})
-		_iap.restore_purchases()
+		refresh_prices()
 
 
 ## After a language change: titles in the case list follow the new language.
@@ -76,7 +77,21 @@ func product(id: String) -> Dictionary:
 
 
 func price(id: String) -> String:
-	return str(prices.get(id, product(id).get("fallback_price", "")))
+	return str(prices.get(id, ""))
+
+
+func can_restore() -> bool:
+	return has_store() and not purchasing and restore_status != "restore_wait"
+
+
+func refresh_prices() -> void:
+	if not can_restore() or price_loading:
+		return
+	var ids := PackedStringArray()
+	for p in products:
+		ids.append(str(p["store_id"]))
+	price_loading = _iap.request_product_info({"product_ids": ids}) == OK
+	products_changed.emit()
 
 
 func is_owned(id: String) -> bool:
@@ -147,17 +162,36 @@ func buy(id: String) -> void:
 		purchase_finished.emit(id, false, "unknown product")
 		return
 	if _iap:
+		if not can_restore() or price(id).is_empty() or is_owned(id):
+			return
+		purchasing = true
+		restore_status = ""
+		restore_status_changed.emit()
+		products_changed.emit()
 		var err = _iap.purchase({"product_id": str(p["store_id"])})
 		if err != OK:
+			purchasing = false
+			restore_status_changed.emit()
+			products_changed.emit()
 			purchase_finished.emit(id, false, "purchase failed to start")
 		return
 	purchase_finished.emit(id, false, "no store")
 
 
 func restore() -> void:
+	if not can_restore():
+		return
 	Analytics.log_event("purchase_restore")
-	if _iap:
-		_iap.restore_purchases()
+	_restored_product = false
+	_set_restore_status("restore_wait")
+	if _iap.restore_purchases() != OK:
+		_set_restore_status("restore_failed")
+
+
+func _set_restore_status(status: String) -> void:
+	restore_status = status
+	restore_status_changed.emit()
+	products_changed.emit()
 
 
 ## Debug builds only: pretend the purchase went through.
@@ -188,17 +222,21 @@ func _handle_event(e: Dictionary) -> void:
 	var id := _id_for_store_id(str(e.get("product_id", "")))
 	match type:
 		"product_info":
+			price_loading = false
 			if result == "ok":
-				var ids: Array = e.get("ids", [])
-				var localized: Array = e.get("localized_prices", [])
+				var ids = e.get("ids", PackedStringArray())
+				var localized = e.get("localized_prices", PackedStringArray())
 				for i in ids.size():
 					var pid := _id_for_store_id(str(ids[i]))
 					if pid != "" and i < localized.size():
 						prices[pid] = str(localized[i])
-				products_changed.emit()
+			products_changed.emit()
 		"purchase":
 			if result == "progress":
 				return  # purchasing / deferred (Ask to Buy): wait for the final event
+			purchasing = false
+			restore_status_changed.emit()
+			products_changed.emit()
 			if result == "ok" and id != "":
 				_grant(id)
 				Analytics.log_event("purchase_success", {"product": id})
@@ -208,6 +246,11 @@ func _handle_event(e: Dictionary) -> void:
 		"restore":
 			if result == "ok" and id != "":
 				_grant(id)
+				_restored_product = true
+			elif restore_status == "restore_wait" and result == "completed":
+				_set_restore_status("restore_done" if _restored_product or no_ads() else "restore_empty")
+			elif restore_status == "restore_wait" and result == "error":
+				_set_restore_status("restore_failed")
 
 
 func _id_for_store_id(store_id: String) -> String:

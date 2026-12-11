@@ -3,7 +3,7 @@ extends ScreenBase
 ## 広告なし＋ヒント無制限, restore purchases.
 
 var _list: VBoxContainer
-var _status: Label
+var _last_restore_status := ""
 
 
 func _ready() -> void:
@@ -11,11 +11,13 @@ func _ready() -> void:
 	var v := UiKit.vbox(18)
 	add_child(UiKit.screen_margin(v, 36))
 	var top := HBoxContainer.new()
-	var back := UiKit.button(UiText.t("back"), 64)
+	var back := ConsoleStyle.action_icon("back", UiText.t("back"))
 	back.name = "BackButton"
-	back.custom_minimum_size.x = 140
 	back.pressed.connect(func(): navigate.emit("title"))
-	top.add_child(back)
+	var leading := HBoxContainer.new()
+	leading.custom_minimum_size.x = 140
+	leading.add_child(back)
+	top.add_child(leading)
 	var h := UiKit.story_label(UiText.t("cases_header"), 40, UiKit.ACCENT)
 	h.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -30,20 +32,17 @@ func _ready() -> void:
 	top.add_child(opts)
 	v.add_child(top)
 
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var scroll := UiKit.vertical_scroll()
 	_list = UiKit.vbox(14)
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(_list)
 	v.add_child(scroll)
 
-	_status = UiKit.label("", 24, UiKit.HINT)
-	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(_status)
+	_last_restore_status = Store.restore_status
 
 	Store.products_changed.connect(_rebuild)
 	Store.purchase_finished.connect(_on_purchase_finished)
+	Store.restore_status_changed.connect(_update_restore_status)
 	_rebuild()
 
 
@@ -53,7 +52,7 @@ func _rebuild() -> void:
 		c.queue_free()
 	# The no-ads offer leads the list.
 	if not Store.no_ads():
-		_list.add_child(NoAdsCard.build(_status))
+		_list.add_child(NoAdsCard.build(_show_toast))
 	var act := 0
 	for entry in Store.cases:
 		var a := int(entry.get("act", 1))
@@ -62,8 +61,9 @@ func _rebuild() -> void:
 			_list.add_child(_act_header(a))
 		_list.add_child(_case_button(entry))
 	if Store.has_store():
-		var r := UiKit.button(UiText.t("restore"), 64)
+		var r := UiKit.button(UiText.t("restore_wait" if Store.restore_status == "restore_wait" else "restore"), 64)
 		r.name = "RestoreButton"
+		r.disabled = not Store.can_restore()
 		r.add_theme_color_override("font_color", UiKit.TEXT_DIM)
 		r.pressed.connect(Store.restore)
 		_list.add_child(r)
@@ -208,7 +208,7 @@ func _act_header(act: int) -> Control:
 
 
 func buy(product: String) -> void:
-	NoAdsCard.buy(product, _status)
+	NoAdsCard.buy(product, _show_toast)
 
 
 func _clue_total(path: String) -> int:
@@ -232,7 +232,14 @@ func open_case(id: String) -> void:
 
 
 func _on_purchase_finished(_product: String, ok: bool, _message: String) -> void:
-	_status.text = UiText.t("purchase_done" if ok else "purchase_failed")
+	_show_toast(UiText.t("purchase_done" if ok else "purchase_failed"))
+
+
+func _update_restore_status() -> void:
+	if Store.restore_status != _last_restore_status:
+		_last_restore_status = Store.restore_status
+		if not _last_restore_status.is_empty():
+			_show_toast(UiText.t(_last_restore_status))
 
 
 ## A solved case: look back at the ending, or investigate again
@@ -241,6 +248,7 @@ var _choice: Control
 
 
 func _solved_choice(entry: Dictionary) -> void:
+	_dismiss_toast()
 	close_choice()
 	var id := str(entry.get("id", ""))
 	var path := str(entry.get("path", ""))
@@ -275,24 +283,12 @@ func _solved_choice(entry: Dictionary) -> void:
 			navigate.emit("briefing"))
 	box.add_child(again)
 	box.add_child(UiKit.label(UiText.t("replay_note"), 20, UiKit.TEXT_DIM))
-	var close := UiKit.button(UiText.t("close"), 64)
+	var close := ConsoleStyle.action_icon("close", UiText.t("close"))
 	close.pressed.connect(close_choice)
+	close.size_flags_horizontal = Control.SIZE_SHRINK_END
 	box.add_child(close)
-	var layer := Control.new()
+	var layer := UiKit.centered_modal(box, close_choice)
 	layer.name = "SolvedChoice"
-	layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.6)
-	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	layer.add_child(dim)
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	layer.add_child(center)
-	var panel := PanelContainer.new()
-	panel.custom_minimum_size.x = 600
-	panel.add_theme_stylebox_override("panel", ConsoleStyle.panel(ConsoleStyle.CYAN_DIM, 0.35, Color(0.04, 0.1, 0.12, 0.97), 8, 28))
-	panel.add_child(box)
-	center.add_child(panel)
 	add_child(layer)
 	_choice = layer
 
@@ -307,7 +303,7 @@ func close_choice() -> void:
 func _locked_tap(id: String) -> void:
 	Sfx.play("click")
 	Haptics.play("tick")
-	_status.text = UiText.t("locked_tap")
+	_show_toast(UiText.t("locked_tap"))
 	var prev: Control = null
 	for e in Store.cases:
 		if str(e.get("id", "")) == id:

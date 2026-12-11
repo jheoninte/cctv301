@@ -7,8 +7,20 @@ var _evidence := {}  # question id -> Array of clue ids, one per slot ("" = empt
 var _answer_buttons := {}  # question id -> {option id: Button}
 var _slots := {}  # question id -> Array[Button]
 var _submit: Button
+var _scroll: ScrollContainer
+var _question_panels: Dictionary = {}
 var _picker: Control
-var _picking := ["", 0]  # question id, slot being filled
+var _picking := ""
+var _pending_evidence: Array[String] = []
+var _picker_cards: Dictionary = {}
+var _picked_buttons: Array[Button] = []
+var _pick_count: Label
+var _preview: Control
+var _preview_player: ClipPlayer
+var _preview_focus: Control
+var _preview_end := 0.0
+var _guide: Label
+var _tutorial_slot: Button
 
 
 func _ready() -> void:
@@ -17,27 +29,29 @@ func _ready() -> void:
 	var outer := UiKit.vbox(14)
 	add_child(UiKit.screen_margin(outer, 32))
 	outer.add_child(UiKit.story_label(UiText.t("report_header"), 40, UiKit.ACCENT))
-	var guide := UiKit.label(UiText.t("report_guide"), 22, UiKit.TEXT_DIM)
-	guide.add_theme_stylebox_override("normal", ConsoleStyle.panel(ConsoleStyle.EDGE, 0.0, Color(0.03, 0.07, 0.08, 0.85), 6, 10))
-	outer.add_child(guide)
+	_guide = UiKit.label(UiText.t("report_guide"), 22, UiKit.TEXT_DIM)
+	_guide.add_theme_stylebox_override("normal", ConsoleStyle.panel(ConsoleStyle.EDGE, 0.0, Color(0.03, 0.07, 0.08, 0.85), 6, 10))
+	outer.add_child(_guide)
 
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll = UiKit.vertical_scroll()
 	var v := UiKit.vbox(18)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(v)
-	outer.add_child(scroll)
+	_scroll.add_child(v)
+	outer.add_child(_scroll)
 
 	if GameState.found_clues.is_empty():
 		v.add_child(UiKit.label(UiText.t("need_evidence"), 26, UiKit.HINT))
 
 	var num := 0
+	var focus_question := GameState.report_focus_question
+	GameState.report_focus_question = ""
 	for q in c.raw.get("report", {}).get("questions", []):
 		num += 1
 		var qid := str(q.get("id", ""))
 		_answers[qid] = ""
 		var panel := PanelContainer.new()
+		panel.name = "Question_" + qid
+		_question_panels[qid] = panel
 		panel.add_theme_stylebox_override("panel", ConsoleStyle.panel(ConsoleStyle.EDGE, 0.0, ConsoleStyle.PANEL, 6, 16))
 		var pv := UiKit.vbox(10)
 		panel.add_child(pv)
@@ -70,8 +84,18 @@ func _ready() -> void:
 			var slot := _slot_button()
 			slot.name = "Slot_%s_%d" % [qid, n]
 			var idx := n
-			slot.pressed.connect(func(): open_picker(qid, idx))
-			row.add_child(slot)
+			slot.pressed.connect(open_picker.bind(qid))
+			var holder := Control.new()
+			holder.custom_minimum_size.y = slot.custom_minimum_size.y
+			holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			slot.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			holder.add_child(slot)
+			var content := _slot_content()
+			holder.add_child(content)
+			var preview := content.get_node("Details/Preview") as Button
+			preview.pressed.connect(func(): _open_preview(str(_evidence[qid][idx])))
+			row.add_child(holder)
 			slots.append(slot)
 			empty.append("")
 		_slots[qid] = slots
@@ -81,9 +105,11 @@ func _ready() -> void:
 
 	var bottom := HBoxContainer.new()
 	bottom.add_theme_constant_override("separation", 16)
-	var back := UiKit.button(UiText.t("back"))
-	back.custom_minimum_size.x = 180
-	back.pressed.connect(func(): navigate.emit("investigation"))
+	var back := ConsoleStyle.action_icon("back", UiText.t("back"), 84)
+	back.name = "BackButton"
+	back.pressed.connect(func():
+		_remember_scroll()
+		navigate.emit("investigation"))
 	bottom.add_child(back)
 	_submit = UiKit.button(UiText.t("submit"))
 	ConsoleStyle.primary(_submit, "report")
@@ -95,20 +121,65 @@ func _ready() -> void:
 
 	# Bring back the draft from last time (only evidence the player still holds).
 	fill(GameState.report_answers, GameState.report_evidence)
+	if not Settings.report_tutorial_done and not GameState.found_clues.is_empty():
+		for qid in _slots:
+			var empty: int = _evidence[qid].find("")
+			if empty != -1:
+				_tutorial_slot = _slots[qid][empty]
+				_tutorial_slot.name = "TutorialEvidenceSlot"
+				_guide.text = L10n.keep_tail(UiText.t("coach_attach"))
+				_guide.add_theme_color_override("font_color", UiKit.HINT)
+				_style_slot(_tutorial_slot, false)
+				break
+	_restore_scroll.call_deferred(focus_question)
+
+
+func _restore_scroll(focus_question: String) -> void:
+	await get_tree().process_frame
+	var panel: PanelContainer = _question_panels.get(focus_question)
+	if panel:
+		_scroll.scroll_vertical = roundi(panel.position.y)
+		return
+	var saved := GameState.report_scroll
+	panel = _question_panels.get(str(saved.get("question", "")))
+	_scroll.scroll_vertical = (roundi(panel.position.y) if panel else 0) + int(saved.get("offset", 0))
+
+
+func _remember_scroll() -> void:
+	var top := _scroll.scroll_vertical
+	var anchor := ""
+	var offset := top
+	for qid in _question_panels:
+		var panel: PanelContainer = _question_panels[qid]
+		var panel_top := roundi(panel.position.y)
+		if panel_top > top:
+			break
+		anchor = qid
+		offset = top - panel_top
+	var position_in_report := {"question": anchor, "offset": offset}
+	if position_in_report != GameState.report_scroll:
+		GameState.report_scroll = position_in_report
+		GameState.save_progress()
 
 
 func _process(delta: float) -> void:
 	GameState.add_play_time(delta)
+	if is_instance_valid(_preview_player) and _preview_player.is_playing() and _preview_player.get_time() >= _preview_end:
+		_preview_player.pause()
 
 
 func _slot_button() -> Button:
 	var b := Button.new()
-	b.custom_minimum_size = Vector2(0, 210)
+	b.custom_minimum_size = Vector2(0, 234)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.clip_text = true
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.add_theme_font_size_override("font_size", UiKit.text_px(23))
-	# A filled slot shows the photo, then the clue's name (up to two lines) and where.
+	return b
+
+
+# Keep the playback control outside the picker button's input hierarchy.
+func _slot_content() -> VBoxContainer:
 	var v := UiKit.vbox(4)
 	v.name = "Filled"
 	v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -119,37 +190,47 @@ func _slot_button() -> Button:
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var pic := TextureRect.new()
 	pic.name = "Pic"
-	pic.custom_minimum_size = Vector2(0, 92)
+	pic.custom_minimum_size = Vector2(0, 136)
 	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(pic)
+	var details := HBoxContainer.new()
+	details.name = "Details"
+	details.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	details.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	details.add_theme_constant_override("separation", 8)
+	v.add_child(details)
+	var caption := UiKit.vbox(2)
+	caption.name = "Caption"
+	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	caption.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	details.add_child(caption)
 	var title := UiKit.story_label("", 24, ConsoleStyle.TEXT, false)
 	title.name = "Title"
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	title.max_lines_visible = 2
 	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	v.add_child(title)
+	caption.add_child(title)
 	var where := UiKit.label("", 19, ConsoleStyle.CYAN, false)
 	where.name = "Where"
-	where.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	where.clip_text = true
 	where.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	v.add_child(where)
-	b.add_child(v)
-	# × on a photo the last verdict said does not back this answer (from the 2nd report on).
-	var bad := UiKit.label("×", 72, UiKit.ALERT, false)
+	caption.add_child(where)
+	# Verdict feedback belongs alongside the caption so the frame stays visible.
+	var bad := UiKit.label("×", 32, UiKit.ALERT, false)
 	bad.name = "Bad"
-	bad.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	bad.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	bad.vertical_alignment = VERTICAL_ALIGNMENT_TOP
-	bad.offset_right = -10
+	bad.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	bad.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bad.visible = false
-	b.add_child(bad)
-	return b
+	details.add_child(bad)
+	var preview := ConsoleStyle.action_icon("play", UiText.t("evidence_preview"), 60)
+	preview.name = "Preview"
+	preview.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	details.add_child(preview)
+	return v
 
 
 func choose_answer(qid: String, oid: String) -> void:
@@ -170,11 +251,8 @@ func set_evidence(qid: String, n: int, clue_id: String) -> void:
 
 func _refresh() -> void:
 	var c := GameState.case_data
-	var ready := true
 	for qid in _answers:
 		var chosen: String = _answers[qid]
-		if chosen == "":
-			ready = false
 		for oid in _answer_buttons[qid]:
 			var b: Button = _answer_buttons[qid][oid]
 			b.set_pressed_no_signal(oid == chosen)
@@ -183,10 +261,8 @@ func _refresh() -> void:
 		for n in slots.size():
 			var b: Button = slots[n]
 			var id: String = _evidence[qid][n]
-			if id == "":
-				ready = false
-			var filled: Control = b.get_node("Filled")
-			(b.get_node("Bad") as Label).visible = id != "" and is_bad_pick(qid, id)
+			var filled: Control = b.get_parent().get_node("Filled")
+			(filled.get_node("Details/Bad") as Label).visible = id != "" and is_bad_pick(qid, id)
 			filled.visible = id != "" and not GameState.found_clues.is_empty()
 			if GameState.found_clues.is_empty():
 				b.disabled = true
@@ -196,10 +272,9 @@ func _refresh() -> void:
 			else:
 				b.text = ""
 				(filled.get_node("Pic") as TextureRect).texture = GameState.clue_photo(id)
-				(filled.get_node("Title") as Label).text = str(c.clue(id).get("title", id))
-				(filled.get_node("Where") as Label).text = c.clue_where(id)
+				(filled.get_node("Details/Caption/Title") as Label).text = str(c.clue(id).get("title", id))
+				(filled.get_node("Details/Caption/Where") as Label).text = c.clue_where(id)
 			_style_slot(b, id != "")
-	_submit.disabled = not ready
 	var ev := {}
 	for qid in _evidence:
 		ev[qid] = _evidence[qid].duplicate()
@@ -219,20 +294,20 @@ func _style_choice(b: Button, chosen: bool) -> void:
 
 
 func _style_slot(b: Button, filled: bool) -> void:
-	var sb := ConsoleStyle.panel(UiKit.ACCENT if filled else ConsoleStyle.EDGE, 0.3 if filled else 0.0,
+	var guided := b == _tutorial_slot and not filled
+	var edge := UiKit.HINT if guided else (UiKit.ACCENT if filled else ConsoleStyle.EDGE)
+	var sb := ConsoleStyle.panel(edge, 0.3 if filled or guided else 0.0,
 		Color(0.04, 0.09, 0.1, 0.95), 6, 8)
-	if not filled:
-		sb.border_color = Color(ConsoleStyle.EDGE, 0.9)
+	if guided:
+		sb.set_border_width_all(3)
 	for state in ["normal", "hover", "pressed", "focus", "disabled"]:
 		b.add_theme_stylebox_override(state, sb)
-	b.add_theme_color_override("font_color", ConsoleStyle.TEXT if filled else ConsoleStyle.TEXT_DIM)
+	b.add_theme_color_override("font_color", UiKit.HINT if guided else (ConsoleStyle.TEXT if filled else ConsoleStyle.TEXT_DIM))
 	b.add_theme_color_override("font_disabled_color", Color(ConsoleStyle.TEXT_DIM, 0.7))
 
 
-## The last verdict (2nd partly right report or later) said this clue does not back qid.
+## A report with correct conclusions can flag its unsupported picks immediately.
 func is_bad_pick(qid: String, clue_id: String) -> bool:
-	if GameState.last_verdict.is_empty() or GameState.verdict_stage() < 2:
-		return false
 	return (GameState.last_verdict.get("bad_picks", {}).get(qid, []) as Array).has(clue_id)
 
 
@@ -262,32 +337,55 @@ func fill(answers: Dictionary, evidence: Dictionary) -> void:
 
 
 func _on_submit() -> void:
+	var feedback := _submission_feedback()
+	if not feedback.is_empty():
+		_show_toast(feedback)
+		return
 	var ev := {}
 	for qid in _evidence:
 		ev[qid] = _evidence[qid].duplicate()
-	GameState.submit_report(_answers.duplicate(), ev)
+	_remember_scroll()
+	if GameState.submit_report(_answers.duplicate(), ev).is_empty():
+		_show_toast(UiText.t("report_save_failed"))
+		return
 	navigate.emit("verdict")
+
+
+func _submission_feedback() -> String:
+	var needs_answers := _answers.values().has("")
+	var required_clues := 0
+	for slots: Array in _evidence.values():
+		if slots.has(""):
+			required_clues = maxi(required_clues, slots.size())
+	if required_clues > 0:
+		var found := GameState.found_clues.size()
+		if found == 0:
+			return UiText.t("need_evidence")
+		if found < required_clues:
+			return UiText.t("submit_find_more") % (required_clues - found)
+		return UiText.t("submit_missing_both" if needs_answers else "submit_missing_evidence")
+	if needs_answers:
+		return UiText.t("submit_missing_answers")
+	return ""
 
 
 # --- Evidence grid ---------------------------------------------------------
 
 ## Opens the photo grid for one slot of a question.
-func open_picker(qid: String, n: int) -> void:
-	if GameState.found_clues.is_empty():
+func open_picker(qid: String) -> void:
+	if GameState.found_clues.is_empty() or not _evidence.has(qid):
 		return
+	_dismiss_toast()
 	close_picker()
-	_picking = [qid, n]
+	_picking = qid
+	for id: String in _evidence[qid]:
+		if not id.is_empty():
+			_pending_evidence.append(id)
 	var c := GameState.case_data
 	var layer := Control.new()
 	layer.name = "EvidenceGrid"
 	layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.7)
-	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	dim.gui_input.connect(func(e: InputEvent):
-		if e is InputEventMouseButton and e.pressed:
-			close_picker())
-	layer.add_child(dim)
+	layer.add_child(UiKit.modal_backdrop(Color(0, 0, 0, 0.7), close_picker))
 	var insets := UiKit.safe_insets()
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -298,15 +396,24 @@ func open_picker(qid: String, n: int) -> void:
 	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(margin)
 	var panel := PanelContainer.new()
+	panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	panel.add_theme_stylebox_override("panel", ConsoleStyle.panel(ConsoleStyle.CYAN_DIM, 0.35, Color(0.04, 0.1, 0.12, 0.98), 8, 20))
 	margin.add_child(panel)
 	var box := UiKit.vbox(12)
 	panel.add_child(box)
-	box.add_child(UiKit.label(UiText.t("choose_evidence"), 22, UiKit.TEXT_DIM))
+	var guided := is_instance_valid(_tutorial_slot)
+	var need: int = _evidence[qid].size()
+	var instruction := UiText.t("choose_evidence_count") % need if need > 1 else UiText.t("coach_pick")
+	var guide := UiKit.label(instruction, 22, UiKit.HINT if guided else UiKit.TEXT_DIM)
+	guide.name = "EvidencePickerGuide"
+	box.add_child(guide)
 	box.add_child(UiKit.story_label(Verdict.question_prompt(c, qid), 28))
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var answer: Button = _answer_buttons[qid].get(_answers[qid])
+	if answer:
+		var context := UiKit.label(UiText.t("selected_answer") % answer.text, 22, UiKit.ACCENT)
+		context.name = "EvidenceAnswerContext"
+		box.add_child(context)
+	var scroll := UiKit.vertical_scroll()
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -314,45 +421,52 @@ func open_picker(qid: String, n: int) -> void:
 	grid.add_theme_constant_override("v_separation", 12)
 	scroll.add_child(grid)
 	box.add_child(scroll)
-	var current: String = _evidence[qid][n]
 	for id in GameState.found_clues:
-		var used := false
-		for m in _evidence[qid].size():
-			if m != n and _evidence[qid][m] == id:
-				used = true  # already backs this question in the other slot
-		grid.add_child(_grid_card(id, id == current, used))
+		grid.add_child(_grid_card(id))
+	_pick_count = UiKit.label("", 22, UiKit.ACCENT, false)
+	_pick_count.name = "EvidencePickCount"
+	box.add_child(_pick_count)
+	var selection := HBoxContainer.new()
+	selection.add_theme_constant_override("separation", 12)
+	for i in _evidence[qid].size():
+		var chip := ConsoleStyle.console_button("", "close", 58)
+		chip.clip_text = true
+		chip.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		chip.pressed.connect(_remove_pending_photo.bind(i))
+		_picked_buttons.append(chip)
+		selection.add_child(chip)
+	box.add_child(selection)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
-	if current != "":
-		var clear := UiKit.button(UiText.t("clear_choice"), 64)
-		clear.name = "ClearChoice"
-		clear.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		clear.pressed.connect(func(): pick(""))
-		row.add_child(clear)
-	var close := UiKit.button(UiText.t("close"), 64)
-	close.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var confirm := ConsoleStyle.console_button(UiText.t("evidence_confirm"), "check_on", 68)
+	confirm.name = "ConfirmEvidence"
+	confirm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	confirm.pressed.connect(confirm_evidence)
+	row.add_child(confirm)
+	var close := ConsoleStyle.action_icon("close", UiText.t("close"))
 	close.pressed.connect(close_picker)
 	row.add_child(close)
 	box.add_child(row)
+	_refresh_picker_selection()
 	add_child(layer)
 	_picker = layer
 	layer.modulate.a = 0.0
 	create_tween().tween_property(layer, "modulate:a", 1.0, 0.15)
 
 
-func _grid_card(id: String, current: bool, used: bool) -> Control:
+func _grid_card(id: String) -> Control:
 	var c := GameState.case_data
+	var holder := Control.new()
+	holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	holder.custom_minimum_size.y = 270
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var card := Button.new()
 	card.name = "Pick_" + id
-	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	card.custom_minimum_size.y = 270
-	var edge := UiKit.ACCENT if current else ConsoleStyle.EDGE
-	var sb := ConsoleStyle.panel(edge, 0.4 if current else 0.0, ConsoleStyle.PANEL_HI if not current else UiKit.ACCENT.darkened(0.8), 6, 8)
-	var hover := ConsoleStyle.panel(ConsoleStyle.CYAN, 0.35, ConsoleStyle.PANEL_HI, 6, 8)
-	for state in ["normal", "focus", "disabled"]:
-		card.add_theme_stylebox_override(state, sb)
-	card.add_theme_stylebox_override("hover", hover)
-	card.add_theme_stylebox_override("pressed", hover)
+	card.toggle_mode = true
+	card.accessibility_name = str(c.clue(id).get("title", id))
+	card.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	holder.add_child(card)
 	var v := UiKit.vbox(6)
 	v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	v.offset_left = 8
@@ -367,45 +481,207 @@ func _grid_card(id: String, current: bool, used: bool) -> Control:
 	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(pic)
-	var t := UiKit.story_label(str(c.clue(id).get("title", id)), 24, UiKit.ACCENT if current else ConsoleStyle.TEXT, false)
+	var caption_margin := MarginContainer.new()
+	caption_margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	caption_margin.add_theme_constant_override("margin_right", 68)
+	v.add_child(caption_margin)
+	var caption := UiKit.vbox(6)
+	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	caption_margin.add_child(caption)
+	var t := UiKit.story_label(str(c.clue(id).get("title", id)), 24, ConsoleStyle.TEXT, false)
 	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	t.max_lines_visible = 2
 	t.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	v.add_child(t)
+	caption.add_child(t)
 	var w := UiKit.label(c.clue_where(id), 19, ConsoleStyle.CYAN, false)
 	w.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	v.add_child(w)
+	caption.add_child(w)
 	card.add_child(v)
-	if used:
-		# Already in the other slot: tapping it swaps the two slots.
-		pic.modulate = Color(1, 1, 1, 0.45)
-		var tag := UiKit.label("⇄ " + UiText.t("swap_slot"), 17, UiKit.HINT, false)
-		tag.name = "SwapTag"
-		tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		v.add_child(tag)
+	var check := TextureRect.new()
+	check.name = "SelectedMark"
+	check.texture = ConsoleStyle.icon("check_on")
+	check.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	check.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	check.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	check.modulate = UiKit.ACCENT
+	check.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	check.offset_left = -54
+	check.offset_right = -10
+	check.offset_top = 10
+	check.offset_bottom = 54
+	card.add_child(check)
 	card.pressed.connect(func(): pick(id))
-	return card
+	_picker_cards[id] = card
+	var inspect := ConsoleStyle.action_icon("search", UiText.t("inspect_evidence"), 60)
+	inspect.name = "Inspect_" + id
+	holder.add_child(inspect)
+	inspect.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	inspect.offset_left = -68
+	inspect.offset_top = -68
+	inspect.offset_right = -8
+	inspect.offset_bottom = -8
+	inspect.pressed.connect(_open_preview.bind(id, true))
+	return holder
 
 
-## Choose a clue for the slot the grid was opened for ("" clears it).
+## Keep the selection inside the picker until the player confirms it.
 func pick(clue_id: String) -> void:
-	var qid := str(_picking[0])
-	var n := int(_picking[1])
-	if clue_id != "" and _evidence.has(qid):
-		# Picked from the other slot: the two slots trade places.
-		var slots: Array = _evidence[qid]
-		var other := slots.find(clue_id)
-		if other >= 0 and other != n:
-			slots[other] = slots[n]
-	set_evidence(qid, n, clue_id)
+	if _picking.is_empty() or not _picker_cards.has(clue_id):
+		return
+	if _pending_evidence.has(clue_id):
+		_pending_evidence.erase(clue_id)
+	elif _pending_evidence.size() < _evidence[_picking].size():
+		_pending_evidence.append(clue_id)
+	else:
+		_show_toast(UiText.t("evidence_pick_limit"))
+	_refresh_picker_selection()
+
+
+func _refresh_picker_selection() -> void:
+	_pick_count.text = UiText.t("evidence_pick_count") % [_pending_evidence.size(), _evidence[_picking].size()]
+	for i in _picked_buttons.size():
+		var chip := _picked_buttons[i]
+		chip.disabled = i >= _pending_evidence.size()
+		var title := "" if chip.disabled else str(GameState.case_data.clue(_pending_evidence[i]).get("title", ""))
+		chip.text = "—" if chip.disabled else title
+		chip.tooltip_text = title
+		chip.accessibility_name = UiText.t("clear_choice") + " " + title
+	for id in _picker_cards:
+		var card: Button = _picker_cards[id]
+		var selected := _pending_evidence.has(id)
+		card.set_pressed_no_signal(selected)
+		card.get_node("SelectedMark").visible = selected
+		var sb := ConsoleStyle.panel(UiKit.ACCENT if selected else ConsoleStyle.EDGE, 0.28 if selected else 0.0,
+			UiKit.ACCENT.darkened(0.8) if selected else ConsoleStyle.PANEL_HI, 6, 8)
+		ConsoleStyle.style_button(card, sb)
+		card.add_theme_stylebox_override("focus", ConsoleStyle.panel(ConsoleStyle.CYAN, 0.0, Color.TRANSPARENT, 6, 0))
+
+
+func _remove_pending_photo(index: int) -> void:
+	if index < _pending_evidence.size():
+		pick(_pending_evidence[index])
+
+
+func confirm_evidence() -> void:
+	if _picking.is_empty():
+		return
+	var learned := is_instance_valid(_tutorial_slot) and not _pending_evidence.is_empty()
+	if learned:
+		_tutorial_slot = null
+		_guide.text = L10n.keep_tail(UiText.t("report_guide"))
+		_guide.add_theme_color_override("font_color", UiKit.TEXT_DIM)
+		Settings.set_report_tutorial_done()
+	var slots: Array = _evidence[_picking]
+	for i in slots.size():
+		slots[i] = _pending_evidence[i] if i < _pending_evidence.size() else ""
+	close_picker()
+	_refresh()
 	Sfx.play("card")
 	Haptics.play("tick")
-	close_picker()
+	if learned:
+		_show_toast(UiText.t("coach_attached"), UiKit.ACCENT)
 
 
 func close_picker() -> void:
 	if is_instance_valid(_picker):
+		_close_preview()
 		remove_child(_picker)
 		_picker.queue_free()
 	_picker = null
+	_picking = ""
+	_pick_count = null
+	_pending_evidence.clear()
+	_picker_cards.clear()
+	_picked_buttons.clear()
+
+
+func _open_preview(clue_id: String, inspect_photo: bool = false) -> void:
+	if clue_id.is_empty() or is_instance_valid(_preview):
+		return
+	var c := GameState.case_data
+	var clue := c.clue(clue_id)
+	var clip := c.clip_by_id(str(clue.get("clip", "")))
+	if clip.is_empty():
+		return
+	_dismiss_toast()
+	var box := UiKit.vbox(14)
+	var header := HBoxContainer.new()
+	var title := UiKit.story_label(str(clue.get("title", "")), 28, UiKit.ACCENT)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	header.add_child(title)
+	var close := ConsoleStyle.action_icon("close", UiText.t("close"))
+	close.pressed.connect(_close_preview)
+	header.add_child(close)
+	box.add_child(header)
+
+	var viewer := Control.new()
+	viewer.custom_minimum_size.y = 300
+	box.add_child(viewer)
+	var player := ClipPlayer.new()
+	player.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	viewer.add_child(player)
+	var photo: TextureRect
+	if inspect_photo:
+		photo = TextureRect.new()
+		photo.texture = GameState.clue_photo(clue_id)
+		photo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		photo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		photo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		photo.name = "EvidenceStill"
+		viewer.add_child(photo)
+		player.hide()
+	_preview_player = player
+	var cam := str(clip.get("camera", ""))
+	var video := c.video_path(clip)
+	player.set_clip(clip, c.camera(cam), c.slot_time(int(clip.get("slot", 0))),
+		str(c.raw.get("date", "")), video, c.keyframe_path(cam), video.is_empty())
+	var marked := clampf(float(GameState.found_at.get(clue_id, 0.0)), 0.0, player.get_length())
+	var start := maxf(0.0, marked - 1.5)
+	_preview_end = minf(player.get_length(), maxf(marked + 1.5, start + 3.0))
+	var replay := ConsoleStyle.console_button(UiText.t("evidence_preview"), "play", 68)
+	replay.name = "PlayEvidenceExcerpt"
+	var still: Button
+	if inspect_photo:
+		still = ConsoleStyle.console_button(UiText.t("show_saved_photo"), "search", 60)
+		still.name = "ShowSavedPhoto"
+		still.disabled = true
+		still.pressed.connect(func():
+			player.pause()
+			player.hide()
+			photo.show()
+			still.disabled = true
+			replay.grab_focus())
+	var play_excerpt := func():
+		if inspect_photo:
+			photo.hide()
+			player.show()
+			still.disabled = false
+		player.seek(start)
+		player.play()
+	replay.pressed.connect(play_excerpt)
+	box.add_child(replay)
+	if inspect_photo:
+		box.add_child(still)
+
+	_preview = UiKit.centered_modal(box, _close_preview)
+	_preview.name = "EvidencePreview"
+	_preview_focus = get_viewport().gui_get_focus_owner()
+	add_child(_preview)
+	close.grab_focus()
+	if not inspect_photo:
+		play_excerpt.call()
+
+
+func _close_preview() -> void:
+	if is_instance_valid(_preview_player):
+		_preview_player.pause()
+	_preview_player = null
+	if is_instance_valid(_preview):
+		remove_child(_preview)
+		_preview.queue_free()
+	_preview = null
+	if is_instance_valid(_preview_focus) and _preview_focus.is_visible_in_tree():
+		_preview_focus.grab_focus()
+	_preview_focus = null

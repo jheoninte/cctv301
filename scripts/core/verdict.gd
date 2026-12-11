@@ -87,9 +87,12 @@ static func evaluate(case_data: CaseData, answers: Dictionary, evidence: Diction
 	var text := str(verdict_text.get("text", ""))
 	# Each wrong question can say what was missed, and where to look again.
 	var misses := {}  # question id -> its own advice
+	var evidence_misses := {}
 	var q_hints: Array = []
 	for q in questions:
 		var qid := str(q.get("id", ""))
+		if weak_qs.has(qid) and not str(q.get("evidence_miss", "")).is_empty():
+			evidence_misses[qid] = str(q["evidence_miss"])
 		if not wrong_qs.has(qid):
 			continue
 		if str(q.get("miss", "")) != "":
@@ -109,6 +112,7 @@ static func evaluate(case_data: CaseData, answers: Dictionary, evidence: Diction
 		"wrong_questions": wrong_qs,
 		"weak_questions": weak_qs,
 		"misses": misses,
+		"evidence_misses": evidence_misses,
 		"bad_picks": bad_picks,
 		"question_count": questions.size(),
 	}

@@ -9,25 +9,23 @@ var player: ClipPlayer
 var current_camera := ""
 var current_slot := 0
 
-var _count_label: Label
 var _play_btn: Button
 var _seek: HSlider
 var _time_label: Label
-var _toast: Label
-var _toast_left := 0.0
 var _camera_buttons := {}  # camera id -> Button
 var _slot_buttons: Array[Button] = []
 var _board: VBoxContainer
 var _board_scroll: ScrollContainer
 var _board_more: Label
 var _all_found: Label
-var _count_box: PanelContainer
+var _count_box: Button
+var _evidence_panel: Control
 var _seeking := false
 var _markers: Control
 var _slow_btn: Button
 var _detail: Control
 var _tutorial: Control
-## Guided first-play tutorial: "" (off), "watch", "mark", "camera", "slot", "report"
+## Guided first play: watch, mark, camera, slot and report, with a rewind cue if missed.
 var guide_step := ""
 var coach: Coach
 var _mark_btn: Button
@@ -39,6 +37,7 @@ var _cams_row: Control
 var _slots_grid: Control
 var _last_scrub_ms := 0
 const SCRUB_INTERVAL_MS := 90  # seek at most ~11 times/s while dragging
+const SEEK_STEP_SECONDS := 1.0
 
 
 func _ready() -> void:
@@ -68,23 +67,12 @@ func _ready() -> void:
 	UiKit.fit_width(title, 20)
 	titles.add_child(title)
 	header.add_child(titles)
-	var count_box := PanelContainer.new()
-	count_box.add_theme_stylebox_override("panel", ConsoleStyle.angled(ConsoleStyle.PANEL_HI, ConsoleStyle.EDGE))
-	var count_row := HBoxContainer.new()
-	count_row.add_theme_constant_override("separation", 8)
-	var folder := TextureRect.new()
-	folder.texture = ConsoleStyle.icon("folder")
-	folder.custom_minimum_size = Vector2(28, 28)
-	folder.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	folder.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	folder.modulate = ConsoleStyle.TEXT
-	count_row.add_child(folder)
-	_count_label = UiKit.label("", 24, ConsoleStyle.CYAN, false)
-	count_row.add_child(_count_label)
-	count_box.add_child(count_row)
-	count_box.name = "EvidenceCount"
-	_count_box = count_box
-	header.add_child(count_box)
+	_count_box = ConsoleStyle.console_button("", "folder")
+	_count_box.name = "EvidenceCount"
+	_count_box.custom_minimum_size.x = 96
+	_count_box.tooltip_text = UiText.t("board")
+	_count_box.pressed.connect(open_evidence_panel)
+	header.add_child(_count_box)
 	var report_btn := UiKit.button(UiText.t("to_report"), 64)
 	report_btn.name = "ReportButton"
 	report_btn.custom_minimum_size.x = 160
@@ -99,29 +87,59 @@ func _ready() -> void:
 	# CCTV monitor: framed 16:9 picture with corner brackets
 	var monitor := PanelContainer.new()
 	monitor.add_theme_stylebox_override("panel", ConsoleStyle.panel(ConsoleStyle.CYAN_DIM, 0.35, Color.BLACK, 4, 6))
+	monitor.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	player = ClipPlayer.new()
 	player.finished.connect(_refresh_play_button)
+	player.finished.connect(_show_report_coach)
+	player.finished.connect(func():
+		if player.watched_to_end():
+			GameState.mark_clip_completed(current_clip())
+			_refresh_slots())
 	monitor.add_child(player)
 	player.add_child(BracketFrame.new())
 	root.add_child(monitor)
-	root.resized.connect(func(): player.custom_minimum_size.y = (root.size.x - 12.0) * 9.0 / 16.0)
+	root.resized.connect(func():
+		# Preserve the portrait monitor size on wider viewports so the evidence
+		# board still gets room below the timeline.
+		var width := minf(root.size.x, float(ProjectSettings.get_setting("display/window/size/viewport_width")))
+		monitor.custom_minimum_size.x = width
+		player.custom_minimum_size.y = maxf(0.0, width - 12.0) * 9.0 / 16.0)
 
-	# Transport bar: -5s, play/pause, +5s, seek, time
+	# Keep the scrubber clear of the buttons so short clips can be scrubbed precisely.
 	var bar_panel := PanelContainer.new()
 	bar_panel.add_theme_stylebox_override("panel", ConsoleStyle.panel(ConsoleStyle.EDGE, 0.0, ConsoleStyle.PANEL, 6, 8))
+	var transport := UiKit.vbox(4)
+	bar_panel.add_child(transport)
+	var scrub_row := HBoxContainer.new()
+	scrub_row.add_theme_constant_override("separation", 12)
+	transport.add_child(scrub_row)
 	var bar := HBoxContainer.new()
-	bar.add_theme_constant_override("separation", 10)
-	bar_panel.add_child(bar)
-	var back := _transport_button("rewind")
-	back.pressed.connect(func(): _jump(-5.0))
+	bar.add_theme_constant_override("separation", 8)
+	transport.add_child(bar)
+	var back := _transport_button("")
+	back.name = "RewindOneSecond"
+	back.text = "−1s"
+	back.add_theme_font_size_override("font_size", 22)
+	back.tooltip_text = UiText.t("rewind_one_second")
+	back.accessibility_name = back.tooltip_text
+	back.pressed.connect(_jump.bind(-SEEK_STEP_SECONDS))
 	bar.add_child(back)
 	_play_btn = _transport_button("pause")
 	_play_btn.custom_minimum_size.x = 76
 	_play_btn.pressed.connect(_toggle_play)
 	bar.add_child(_play_btn)
-	var fwd := _transport_button("forward")
-	fwd.pressed.connect(func(): _jump(5.0))
+	var fwd := _transport_button("")
+	fwd.name = "ForwardOneSecond"
+	fwd.text = "+1s"
+	fwd.add_theme_font_size_override("font_size", 22)
+	fwd.tooltip_text = UiText.t("forward_one_second")
+	fwd.accessibility_name = fwd.tooltip_text
+	fwd.pressed.connect(_jump.bind(SEEK_STEP_SECONDS))
 	bar.add_child(fwd)
+	var spacer := Control.new()
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bar.add_child(spacer)
 	# 0.5x: slow motion for short moments (stays on while the case is open).
 	_slow_btn = _transport_button("forward")
 	_slow_btn.name = "SlowButton"
@@ -137,14 +155,17 @@ func _ready() -> void:
 			_show_toast(UiText.t("slow_on"), UiKit.HINT))
 	bar.add_child(_slow_btn)
 	_seek = HSlider.new()
+	_seek.name = "FootageSeek"
+	_seek.accessibility_name = UiText.t("footage_position")
 	_seek.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_seek.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_seek.custom_minimum_size.y = 44
 	_seek.step = 0.01
 	_style_seek(_seek)
 	_seek.drag_started.connect(func(): _seeking = true)
 	_seek.drag_ended.connect(_on_seek_end)
 	_seek.value_changed.connect(_on_seek_scrub)
-	bar.add_child(_seek)
+	scrub_row.add_child(_seek)
 	# ◆ where clues in this clip were found (T07)
 	_markers = Control.new()
 	_markers.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -155,7 +176,7 @@ func _ready() -> void:
 	_time_label = UiKit.label("", 20, ConsoleStyle.TEXT, false)
 	if UiKit.mono_font():
 		_time_label.add_theme_font_override("font", UiKit.mono_font())
-	bar.add_child(_time_label)
+	scrub_row.add_child(_time_label)
 	root.add_child(bar_panel)
 
 	# Primary actions: mark (red, angled) and hint (dark, gold)
@@ -192,10 +213,6 @@ func _ready() -> void:
 	mark_row.add_child(hint_btn)
 	root.add_child(mark_row)
 
-	_toast = UiKit.label("", 24, UiKit.HINT, false)
-	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_toast.custom_minimum_size.y = 30
-	root.add_child(_toast)
 
 	# Camera cards: keyframe thumbnail + label
 	var cams := HBoxContainer.new()
@@ -248,7 +265,13 @@ func _ready() -> void:
 		b.pressed.connect(func(): select(current_camera, slot))
 		grid.add_child(b)
 		_slot_buttons.append(b)
-	root.add_child(grid)
+	var times := UiKit.vbox(6)
+	times.add_child(grid)
+	var legend := UiKit.label(UiText.t("slot_legend"), 20, ConsoleStyle.TEXT_DIM)
+	legend.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	legend.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	times.add_child(legend)
+	root.add_child(times)
 	_slots_grid = grid
 
 	# Evidence board. The heading row carries a "↓ N more" badge while cards
@@ -271,9 +294,7 @@ func _ready() -> void:
 	_board_more.visible = false
 	board_head.add_child(_board_more)
 	root.add_child(board_head)
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var scroll := UiKit.vertical_scroll()
 	_board = UiKit.vbox(10)
 	_board.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(_board)
@@ -293,8 +314,12 @@ func _ready() -> void:
 	else:
 		select(str(c.cameras[0].get("id", "")), 0)
 	set_slow(bool(GameState.view.get("slow", false)))
-	if not Settings.tutorial_done and not "--smoke" in OS.get_cmdline_user_args():
+	if GameState.case_id == "case01" and not Settings.tutorial_done and not "--smoke" in OS.get_cmdline_user_args():
 		start_guide.call_deferred()
+	if GameState.case_id == "case03" and not GameState.absence_tip_seen:
+		_show_toast(UiText.t("absence_tip"))
+		GameState.absence_tip_seen = true
+		GameState.save_progress()
 
 
 ## Remember where in the clip we were, for when this screen comes back.
@@ -366,8 +391,12 @@ func _jump(delta: float) -> void:
 
 
 func select(camera_id: String, slot: int) -> void:
-	if guide_step in ["camera", "slot"] and (camera_id != current_camera or slot != current_slot):
+	if guide_step == "report" and is_instance_valid(coach):
+		coach.hide()
+	if (guide_step == "camera" and camera_id != current_camera) or (guide_step == "slot" and slot != current_slot):
 		_guide_after_select.call_deferred()
+	elif guide_step in ["watch", "mark", "rewind"] and (camera_id != current_camera or slot != current_slot):
+		end_guide()
 	var c := GameState.case_data
 	current_camera = camera_id
 	current_slot = slot
@@ -378,8 +407,10 @@ func select(camera_id: String, slot: int) -> void:
 	player.set_clip(clip, c.camera(camera_id), c.slot_time(slot), str(c.raw.get("date", "")),
 		video, c.keyframe_path(camera_id), caption)
 	GameState.mark_viewed(clip)
-	player.play()
+	# Shrinking the range can emit value_changed if the old thumb would be clamped.
+	_seek.set_value_no_signal(0.0)
 	_seek.max_value = player.get_length()
+	player.play()
 	_camera_buttons[camera_id].button_pressed = true
 	_refresh_slots()
 	GameState.view = {"case": GameState.case_id, "camera": camera_id, "slot": slot, "time": 0.0,
@@ -397,12 +428,10 @@ func _process(delta: float) -> void:
 	if not _seeking:
 		_seek.set_value_no_signal(player.get_time())
 	_time_label.text = "%04.1f / %04.1f" % [player.get_time(), player.get_length()]
-	if _toast_left > 0.0:
-		_toast_left -= delta
-		if _toast_left <= 0.0:
-			_toast.text = ""
-	if guide_step == "watch":
+	if not _seeking and guide_step in ["watch", "rewind"]:
 		_guide_watch()
+	elif guide_step == "mark" and player.get_time() > _guide_end:
+		_guide_rewind()
 
 
 # --- Guided tutorial -------------------------------------------------------
@@ -410,11 +439,20 @@ func _process(delta: float) -> void:
 # tap "mark" (first evidence photo), then switch camera, time, and meet the
 # report button. Each step is one short line.
 
+var _guide_start := 0.0
+var _guide_end := 0.0
+
+
 func start_guide() -> void:
+	if is_instance_valid(coach):
+		return
 	var clip := current_clip()
-	if clip.get("anomalies", []).is_empty():
+	if not GameState.found_clues.is_empty() or clip.get("anomalies", []).is_empty():
 		Settings.set_tutorial_done()
 		return
+	var anomaly: Dictionary = clip["anomalies"][0]
+	_guide_start = float(anomaly["start"])
+	_guide_end = float(anomaly["end"])
 	guide_step = "watch"
 	coach = Coach.new()
 	add_child(coach)
@@ -426,20 +464,22 @@ func start_guide() -> void:
 
 ## Pause on the first clue and spotlight the mark button.
 func _guide_watch() -> void:
-	var a: Dictionary = current_clip().get("anomalies", [])[0]
-	var start := float(a.get("start", 0.0))
-	var end := float(a.get("end", 0.0))
 	var t := player.get_time()
-	if t >= minf(start + 1.0, (start + end) / 2.0):
+	var cue := minf(_guide_start + 1.0, (_guide_start + _guide_end) / 2.0)
+	if (t >= cue or not player.is_playing() or guide_step == "rewind") and t >= _guide_start and t <= _guide_end:
 		player.pause()
 		_refresh_play_button()
 		guide_step = "mark"
 		Sfx.play("thump")
 		Haptics.play("heartbeat")
-		coach.focus(_mark_btn.get_global_rect(), UiText.t("coach_mark"))
-	elif not player.is_playing() and t >= player.get_length() - 0.05:
-		player.seek(0.0)
-		player.play()
+		coach.focus(_mark_btn.get_global_rect(), UiText.t("coach_mark"), false)
+	elif guide_step == "watch" and t > _guide_end:
+		_guide_rewind()
+
+
+func _guide_rewind() -> void:
+	guide_step = "rewind"
+	coach.focus(_seek.get_global_rect(), UiText.t("coach_rewind"), false)
 
 
 func _guide_after_mark(found_new: bool) -> void:
@@ -448,19 +488,24 @@ func _guide_after_mark(found_new: bool) -> void:
 	guide_step = "camera"
 	await get_tree().create_timer(1.6).timeout
 	if guide_step == "camera" and is_instance_valid(coach):
-		coach.focus(_cams_row.get_global_rect(), UiText.t("coach_camera"))
+		coach.focus(_cams_row.get_global_rect(), UiText.t("coach_camera"), false)
 
 
 func _guide_after_select() -> void:
 	match guide_step:
 		"camera":
 			guide_step = "slot"
-			coach.focus(_slots_grid.get_global_rect(), UiText.t("coach_slot"))
+			coach.focus(_slots_grid.get_global_rect(), UiText.t("coach_slot"), false)
 		"slot":
 			guide_step = "report"
 			Settings.set_tutorial_done()
-			coach.focus(_report_btn.get_global_rect(), UiText.t("coach_report"), true, true)
 			coach.continued.connect(end_guide, CONNECT_ONE_SHOT)
+			coach.hide()
+
+
+func _show_report_coach() -> void:
+	if guide_step == "report" and is_instance_valid(coach):
+		coach.focus(_report_btn.get_global_rect(), UiText.t("coach_report"), false, true)
 
 
 func end_guide() -> void:
@@ -512,8 +557,9 @@ func _on_mark() -> void:
 				GameState.set_clue_photo(r["clue"], snap)
 			_refresh_board()
 			_photo_fly(GameState.clue_photo(r["clue"]), str(GameState.case_data.clue(r["clue"]).get("title", "")))
-			if guide_step == "mark":
+			if guide_step in ["watch", "mark", "rewind"]:
 				coach.visible = false
+				guide_step = "mark"
 				_guide_after_mark(true)
 			player.flash(UiKit.ACCENT, true)
 			_show_toast(UiText.t("mark_new") % GameState.case_data.clue(r["clue"]).get("title", ""), UiKit.ACCENT)
@@ -523,11 +569,15 @@ func _on_mark() -> void:
 			Haptics.play("already")
 			player.flash(UiKit.TEXT_DIM, false)
 			_show_toast(UiText.t("mark_already"), UiKit.TEXT_DIM)
+		"watch_first":
+			_show_toast(UiText.t("mark_watch_first"))
 		_:
 			Haptics.play("miss")
 			Sfx.play("mark_none")
 			player.flash(UiKit.ALERT, false)
-			_show_toast(UiText.t("mark_none"), UiKit.HINT)
+			_show_toast(UiText.t("mark_near" if r["status"] == "near" else "mark_none"), UiKit.HINT)
+			if guide_step == "mark":
+				_guide_rewind()
 
 
 ## Shutter: the frame turns into a photo, tilts, and drops onto the evidence board.
@@ -536,7 +586,7 @@ func _photo_fly(photo: Texture2D, caption: String) -> void:
 		return
 	var frame := PanelContainer.new()
 	frame.add_theme_stylebox_override("panel", UiKit.box(Color("efeae0"), 4, 10))
-	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
 	var v := UiKit.vbox(6)
 	frame.add_child(v)
 	var pic := TextureRect.new()
@@ -572,12 +622,6 @@ func _photo_fly(photo: Texture2D, caption: String) -> void:
 	tw.tween_callback(frame.queue_free)
 
 
-func _show_toast(text: String, color: Color = UiKit.HINT) -> void:
-	_toast.text = L10n.keep_tail(text)
-	_toast.add_theme_color_override("font_color", color)
-	_toast_left = 2.5
-
-
 func _refresh_slots() -> void:
 	var c := GameState.case_data
 	# ★ on a camera tab: one of its time slots has a hint.
@@ -596,8 +640,15 @@ func _refresh_slots() -> void:
 		if GameState.clip_has_found_clue(clip):
 			marks += "◆"
 		var b := _slot_buttons[i]
+		var clip_id := str(clip.get("id", ""))
+		var seen := GameState.viewed_clips.has(clip_id)
+		var complete := GameState.completed_clips.has(clip_id)
+		var status := "clip_watch_complete" if complete else ("clip_watch_started" if seen else "clip_watch_new")
+		if seen and not GameState.clip_has_found_clue(clip):
+			marks += "●" if complete else "○"
 		b.text = c.slot_time(i) + ((" " + marks) if marks != "" else "")
-		var seen := GameState.viewed_clips.has(str(clip.get("id", "")))
+		b.tooltip_text = UiText.t(status)
+		b.accessibility_name = b.text + " " + b.tooltip_text
 		var cur := i == current_slot
 		b.add_theme_color_override("font_color", ConsoleStyle.TEXT if seen or cur else ConsoleStyle.TEXT_DIM)
 		b.add_theme_color_override("font_hover_color", ConsoleStyle.TEXT)
@@ -609,10 +660,10 @@ func _refresh_slots() -> void:
 
 
 func _refresh_board() -> void:
-	var c := GameState.case_data
 	# Only how many things were logged: which of them are real clues (and how many
 	# there are) is the player's to work out, and is shown after solving.
-	_count_label.text = str(GameState.found_clues.size())
+	_count_box.text = str(GameState.found_clues.size())
+	_count_box.accessibility_name = UiText.t("board") + " · " + _count_box.text
 	_all_found.visible = false
 	for child in _board.get_children():
 		_board.remove_child(child)  # now, so counts below never see old cards
@@ -623,61 +674,113 @@ func _refresh_board() -> void:
 	var newest_first := GameState.found_clues.duplicate()
 	newest_first.reverse()  # a new find shows at the top, where the photo flies to
 	for clue_id in newest_first:
-		var clue := c.clue(clue_id)
-		var cid := str(clue_id)
-		var card := Button.new()
-		card.custom_minimum_size.y = 120
-		ConsoleStyle.style_button(card, ConsoleStyle.panel(ConsoleStyle.EDGE, 0.0, ConsoleStyle.PANEL, 6, 10),
-			ConsoleStyle.panel(ConsoleStyle.CYAN, 0.35, ConsoleStyle.PANEL_HI, 6, 10))
-		card.pressed.connect(func():
-			UiKit.click(card)
-			show_clue_detail(cid))
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 16)
-		row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		row.offset_left = 10
-		row.offset_top = 10
-		row.offset_right = -10
-		row.offset_bottom = -10
-		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var thumb := PanelContainer.new()
-		thumb.add_theme_stylebox_override("panel", ConsoleStyle.panel(Color("55666b"), 0.0, Color.BLACK, 2, 2))
-		thumb.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var pic := TextureRect.new()
-		pic.texture = GameState.clue_photo(cid)
-		pic.custom_minimum_size = Vector2(176, 99)
-		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		thumb.add_child(pic)
-		var play := TextureRect.new()
-		play.texture = ConsoleStyle.icon("play")
-		play.custom_minimum_size = Vector2(22, 22)
-		play.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		play.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-		play.offset_left = -30
-		play.offset_top = -30
-		play.offset_right = -8
-		play.offset_bottom = -8
-		play.modulate = Color(1, 1, 1, 0.85)
-		play.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		pic.add_child(play)
-		row.add_child(thumb)
-		var text := UiKit.vbox(4)
-		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		text.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var t := UiKit.story_label(str(clue.get("title", "")), 24, ConsoleStyle.TEXT, false)
-		t.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		text.add_child(t)
-		var body := UiKit.story_label(str(clue.get("text", "")), 19, ConsoleStyle.TEXT_DIM)
-		body.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		text.add_child(body)
-		row.add_child(text)
-		card.add_child(row)
-		row.minimum_size_changed.connect(func(): card.custom_minimum_size.y = row.get_combined_minimum_size().y + 20)
-		_board.add_child(card)
+		_board.add_child(_evidence_card(clue_id))
 	_board_scroll.scroll_vertical = 0
 	_update_board_more.call_deferred()
+
+
+func _evidence_card(clue_id: String, show_location: bool = false) -> Button:
+	var c := GameState.case_data
+	var clue := c.clue(clue_id)
+	var card := Button.new()
+	card.custom_minimum_size.y = 120
+	card.name = "Evidence_" + clue_id
+	card.accessibility_name = str(clue.get("title", ""))
+	ConsoleStyle.style_button(card, ConsoleStyle.panel(ConsoleStyle.EDGE, 0.0, ConsoleStyle.PANEL, 6, 10),
+		ConsoleStyle.panel(ConsoleStyle.CYAN, 0.35, ConsoleStyle.PANEL_HI, 6, 10))
+	card.pressed.connect(func():
+		UiKit.click(card)
+		show_clue_detail(clue_id))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 16)
+	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	row.offset_left = 10
+	row.offset_top = 10
+	row.offset_right = -10
+	row.offset_bottom = -10
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var thumb := PanelContainer.new()
+	thumb.add_theme_stylebox_override("panel", ConsoleStyle.panel(Color("55666b"), 0.0, Color.BLACK, 2, 2))
+	thumb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var pic := TextureRect.new()
+	pic.texture = GameState.clue_photo(clue_id)
+	pic.custom_minimum_size = Vector2(176, 99)
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	thumb.add_child(pic)
+	var play := TextureRect.new()
+	play.texture = ConsoleStyle.icon("play")
+	play.custom_minimum_size = Vector2(22, 22)
+	play.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	play.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	play.offset_left = -30
+	play.offset_top = -30
+	play.offset_right = -8
+	play.offset_bottom = -8
+	play.modulate = Color(1, 1, 1, 0.85)
+	play.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pic.add_child(play)
+	row.add_child(thumb)
+	var text := UiKit.vbox(4)
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var t := UiKit.story_label(str(clue.get("title", "")), 24, ConsoleStyle.TEXT, false)
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	text.add_child(t)
+	if show_location:
+		var location := UiKit.label(c.clue_where(clue_id), 19, ConsoleStyle.CYAN)
+		location.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		text.add_child(location)
+	var body := UiKit.story_label(str(clue.get("text", "")), 19, ConsoleStyle.TEXT_DIM)
+	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	text.add_child(body)
+	row.add_child(text)
+	card.add_child(row)
+	row.minimum_size_changed.connect(func(): card.custom_minimum_size.y = row.get_combined_minimum_size().y + 20)
+	return card
+
+
+func open_evidence_panel() -> void:
+	if GameState.found_clues.is_empty():
+		_show_toast(UiText.t("board_empty"))
+		return
+	if is_instance_valid(_evidence_panel):
+		return
+	var resume := player.is_playing()
+	player.pause()
+	_refresh_play_button()
+	var dismiss := func():
+		if not is_instance_valid(_evidence_panel):
+			return
+		_evidence_panel.queue_free()
+		_evidence_panel = null
+		if resume:
+			player.play()
+			_refresh_play_button()
+	var box := UiKit.vbox(14)
+	var header := HBoxContainer.new()
+	var title := UiKit.story_label(UiText.t("board"), 32, UiKit.ACCENT)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	header.add_child(title)
+	var close := ConsoleStyle.action_icon("close", UiText.t("close"))
+	close.pressed.connect(dismiss)
+	header.add_child(close)
+	box.add_child(header)
+	var scroll := UiKit.vertical_scroll()
+	var safe := UiKit.safe_insets()
+	scroll.custom_minimum_size.y = clampf(get_viewport_rect().size.y - safe.x - safe.y - 220.0, 240.0, 840.0)
+	var cards := UiKit.vbox(10)
+	cards.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(cards)
+	var newest_first := GameState.found_clues.duplicate()
+	newest_first.reverse()
+	for clue_id in newest_first:
+		cards.add_child(_evidence_card(clue_id, true))
+	box.add_child(scroll)
+	_evidence_panel = _modal(box, dismiss)
+	_evidence_panel.name = "EvidencePanel"
 
 
 ## Every clue in the case (red herrings too) is on the board.
@@ -738,17 +841,21 @@ func show_clue_detail(clue_id: String) -> void:
 	box.add_child(UiKit.label("%s %s  %s" % [cam.get("label", ""), cam.get("name", ""),
 		c.slot_time(int(clip.get("slot", 0)))], 22, UiKit.TEXT_DIM))
 	box.add_child(UiKit.story_label(str(clue.get("text", "")), 26))
-	var go := UiKit.button(UiText.t("to_clip"), 80)
+	var go := _footage_link_button()
 	go.name = "ToClipButton"
 	go.pressed.connect(func():
 		_close_detail()
+		if is_instance_valid(_evidence_panel):
+			_evidence_panel.queue_free()
+			_evidence_panel = null
 		select(str(clip.get("camera", "")), int(clip.get("slot", 0)))
 		player.seek(float(GameState.found_at.get(clue_id, 0.0))))
 	box.add_child(go)
-	var close := UiKit.button(UiText.t("close"), 64)
+	var close := ConsoleStyle.action_icon("close", UiText.t("close"))
 	close.pressed.connect(_close_detail)
+	close.size_flags_horizontal = Control.SIZE_SHRINK_END
 	box.add_child(close)
-	_detail = _modal(box)
+	_detail = _modal(box, _close_detail)
 
 
 func _close_detail() -> void:
@@ -792,10 +899,11 @@ func open_hint() -> void:
 		go.add_theme_constant_override("h_separation", 12)
 		go.pressed.connect(_on_hint_go)
 		box.add_child(go)
-	var close := UiKit.button(UiText.t("close"), 64)
+	var close := ConsoleStyle.action_icon("close", UiText.t("close"))
 	close.pressed.connect(_close_hint)
+	close.size_flags_horizontal = Control.SIZE_SHRINK_END
 	box.add_child(close)
-	_hint = _modal(box)
+	_hint = _modal(box, _close_hint)
 
 
 func _on_hint_go() -> void:
@@ -820,7 +928,7 @@ func _on_hint_ad(result: String, clue_id: String) -> void:
 	elif result == "skipped":
 		_show_toast(UiText.t("hint_skipped"), UiKit.TEXT_DIM)
 	else:
-		_show_toast(UiText.t("hint_no_ad").replace("\n", ""), UiKit.TEXT_DIM)
+		_show_toast(UiText.t("hint_no_ad"), UiKit.TEXT_DIM)
 
 
 ## Put the ★ on the clue's camera and time slot and say where to look.
@@ -846,16 +954,27 @@ func give_hint(clue_id: String) -> void:
 	else:
 		box.add_child(UiKit.story_label(UiText.t("hint_point") % [cam.get("label", ""), cam.get("name", ""),
 			c.slot_time(slot)], 26))
-	var go := UiKit.button(UiText.t("to_clip"), 80)
+	var go := _footage_link_button()
 	go.name = "HintToClipButton"
 	go.pressed.connect(func():
 		_close_hint()
 		select(cam_id, slot))
 	box.add_child(go)
-	var close := UiKit.button(UiText.t("close"), 64)
+	var close := ConsoleStyle.action_icon("close", UiText.t("close"))
 	close.pressed.connect(_close_hint)
+	close.size_flags_horizontal = Control.SIZE_SHRINK_END
 	box.add_child(close)
-	_hint = _modal(box)
+	_hint = _modal(box, _close_hint)
+
+
+func _footage_link_button() -> Button:
+	var button := UiKit.button(UiText.t("to_clip"), 80)
+	ConsoleStyle.style_button(button,
+		ConsoleStyle.panel(ConsoleStyle.CYAN_DIM, 0.0, Color("#17414a"), 6, 10),
+		ConsoleStyle.panel(ConsoleStyle.CYAN, 0.0, Color("#215661"), 6, 10))
+	button.add_theme_stylebox_override("focus",
+		ConsoleStyle.panel(ConsoleStyle.CYAN, 0.0, Color.TRANSPARENT, 6, 0))
+	return button
 
 
 func _close_hint() -> void:
@@ -873,23 +992,29 @@ func open_menu() -> void:
 	player.pause()
 	_refresh_play_button()
 	var box := UiKit.vbox(16)
-	box.add_child(UiKit.story_label(UiText.t("menu_title"), 32, UiKit.ACCENT))
+	var header := HBoxContainer.new()
+	var title := UiKit.story_label(UiText.t("menu_title"), 32, UiKit.ACCENT)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	header.add_child(title)
+	var resume := ConsoleStyle.action_icon("close", UiText.t("menu_resume"))
+	resume.name = "MenuResume"
+	resume.pressed.connect(func(): _menu_go(""))
+	header.add_child(resume)
+	box.add_child(header)
 	box.add_child(UiKit.label(UiText.t("menu_saved"), 22, UiKit.TEXT_DIM))
 	var items := [
-		["MenuResume", "menu_resume", ""],
 		["MenuCases", "to_cases", "cases"],
 		["MenuOptions", "options", "options"],
 		["MenuTitle", "to_title", "title"],
 	]
 	for it in items:
-		var b := UiKit.button(UiText.t(it[1]), 80 if it[2] == "" else 72)
+		var b := UiKit.button(UiText.t(it[1]), 72)
 		b.name = it[0]
-		if it[2] == "":
-			ConsoleStyle.primary(b, "play")
 		var target: String = it[2]
 		b.pressed.connect(func(): _menu_go(target))
 		box.add_child(b)
-	_menu = _modal(box)
+	_menu = _modal(box, _menu_go.bind(""))
 	_menu.name = "Menu"
 
 
@@ -933,24 +1058,17 @@ func _show_tutorial(page: int = 0) -> void:
 	box.add_child(b)
 	player.pause()
 	_refresh_play_button()
-	_tutorial = _modal(box)
+	_tutorial = _modal(box, func():
+		_tutorial.queue_free()
+		_tutorial = null
+		player.play()
+		_refresh_play_button())
 
 
 ## Dimmed full-screen layer with a centered panel. Returns the layer.
-func _modal(content: Control) -> Control:
-	var layer := Control.new()
-	layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.6)
-	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	layer.add_child(dim)
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	layer.add_child(center)
-	var panel := PanelContainer.new()
-	panel.custom_minimum_size.x = 600
-	panel.add_theme_stylebox_override("panel", ConsoleStyle.panel(ConsoleStyle.CYAN_DIM, 0.35, Color(0.04, 0.1, 0.12, 0.97), 8, 28))
-	panel.add_child(content)
-	center.add_child(panel)
+func _modal(content: Control, dismiss: Callable) -> Control:
+	_dismiss_toast()
+	var layer := UiKit.centered_modal(content, dismiss)
+	layer.z_index = 60
 	add_child(layer)
 	return layer

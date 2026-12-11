@@ -28,9 +28,9 @@ func _ready() -> void:
 	titles.add_child(UiKit.label(str(c.raw.get("subtitle", "")), 20, ConsoleStyle.TEXT_DIM, false))
 	titles.add_child(UiKit.story_label(UiText.t("recon_title"), 40, ConsoleStyle.GOLD, false))
 	top.add_child(titles)
-	var close := UiKit.button(UiText.t("close"), 64)
+	var close := ConsoleStyle.action_icon("close", UiText.t("close"))
 	close.name = "CloseButton"
-	close.custom_minimum_size.x = 140
+	close.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	close.pressed.connect(func(): navigate.emit("verdict"))
 	top.add_child(close)
 	v.add_child(top)

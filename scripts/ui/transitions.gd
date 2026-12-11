@@ -82,13 +82,21 @@ static func _power(layer: Control, tw: Tween) -> void:
 
 ## Case file opening: the cover lifts away upwards.
 static func _file(layer: Control, tw: Tween) -> void:
-	var cover := _rect(layer, Color("d9cfb6"))
-	var tab := UiKit.label("CONFIDENTIAL", 28, Color("8a2a24"), false)
+	var cover := _rect(layer, ConsoleStyle.DEEP)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cover.add_child(center)
+	var plate := PanelContainer.new()
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	plate.add_theme_stylebox_override("panel",
+		ConsoleStyle.panel(ConsoleStyle.EDGE, 0.0, ConsoleStyle.PANEL, 4, 16))
+	center.add_child(plate)
+	var tab := UiKit.label("CONFIDENTIAL", 26, Color("#c39086"), false)
+	tab.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if UiKit.mono_font():
 		tab.add_theme_font_override("font", UiKit.mono_font())
-	tab.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	tab.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	cover.add_child(tab)
+	plate.add_child(tab)
 	var h := layer.get_viewport_rect().size.y
 	tw.tween_interval(0.12)
 	tw.tween_property(cover, "position:y", -h, 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
