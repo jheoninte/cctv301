@@ -23,10 +23,10 @@
     {"id": "04", "camera": "C8", "slot": 1, "duration": 8.0, "desc": "少し開いた401号室のドアから三毛猫が出てきて、廊下を歩き、開いたままの402号室に入っていく。", "anomalies": [{"clue": "cat_402", "start": 1.0, "end": 7.5}]},
     {"id": "05", "camera": "C5", "slot": 1, "duration": 8.0, "desc": "無人のエレベーター。", "anomalies": [], "source": "keyframe", "effect": "day"},
     {"id": "06", "camera": "C1", "slot": 1, "duration": 8.0, "desc": "ガラス扉の外の植え込みを、黒い猫が横切っていく。", "anomalies": [{"clue": "black_cat", "start": 1.0, "end": 7.0}]},
-    {"id": "07", "camera": "C8", "slot": 2, "duration": 8.0, "desc": "402号室の前で、引越し業者が最後の段ボールのふたを赤いガムテープで閉じ、台車に載せて運んでいく。", "anomalies": [{"clue": "red_tape", "start": 1.0, "end": 7.5}]},
+    {"id": "07", "camera": "C8", "slot": 2, "duration": 8.0, "desc": "402号室の前で、引越し業者が最後の段ボールのふたを赤いガムテープで閉じ、抱えて運んでいく。", "anomalies": [{"clue": "red_tape", "start": 1.0, "end": 7.5}]},
     {"id": "08", "camera": "C5", "slot": 2, "duration": 8.0, "desc": "台車の上の、赤いガムテープの段ボールが、ひとりでに小さく揺れる。引越し業者が首をかしげる。", "anomalies": [{"clue": "box_moves", "start": 1.0, "end": 7.5}]},
     {"id": "09", "camera": "C1", "slot": 2, "duration": 8.0, "desc": "引越し業者が赤いガムテープの段ボールを運び出し、トラックに積む。トラックが走り去る。", "anomalies": [{"clue": "box_out", "start": 1.0, "end": 7.5}]},
-    {"id": "10", "camera": "C8", "slot": 3, "duration": 8.0, "desc": "402号室のドアが閉まった、静かな4階の外廊下。", "anomalies": [{"clue": "closed_402", "start": 0.5, "end": 7.5}], "source": "keyframe", "effect": "day"},
+    {"id": "10", "camera": "C8", "slot": 3, "duration": 8.0, "desc": "402号室のドアが閉まった、静かな4階の外廊下。", "anomalies": [{"clue": "closed_402", "start": 0.5, "end": 7.5}]},
     {"id": "11", "camera": "C5", "slot": 3, "duration": 8.0, "desc": "無人のエレベーター。", "anomalies": [], "source": "keyframe", "effect": "day"},
     {"id": "12", "camera": "C1", "slot": 3, "duration": 8.0, "desc": "郵便受けの前で、赤いニット帽の老婦人が男の子にあめを渡す。そばで管理人が笑っている。", "anomalies": []}
   ],
