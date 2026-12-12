@@ -18,7 +18,7 @@
   "clips": [
     {"id": "01", "camera": "C4", "slot": 0, "duration": 8.0, "desc": "グレーのパーカーの男が白い電動自転車を停め、青いチェーンで施錠する。", "anomalies": [{"clue": "blue_chain", "start": 3.5, "end": 7.5}]},
     {"id": "02", "camera": "C5", "slot": 0, "duration": 8.0, "desc": "無人のエレベーター。", "anomalies": [], "source": "keyframe", "effect": "steady"},
-    {"id": "03", "camera": "C1", "slot": 0, "duration": 3.9, "desc": "グレーのパーカーの男がヘルメットを持って帰宅する。", "anomalies": [{"clue": "gray_hoodie", "start": 0.5, "end": 3.9}]},
+    {"id": "03", "camera": "C1", "slot": 0, "duration": 8.0, "desc": "グレーのパーカーの男がヘルメットを持って帰宅する。", "anomalies": [{"clue": "gray_hoodie", "start": 0.5, "end": 7.5}]},
     {"id": "04", "camera": "C4", "slot": 1, "duration": 8.0, "desc": "フードをかぶった人物が鍵でチェーンを外し、自転車を押して出ていく。", "anomalies": [{"clue": "key_unlock", "start": 2.0, "end": 7.0}]},
     {"id": "05", "camera": "C5", "slot": 1, "duration": 8.0, "desc": "グレーのパーカーの男が鍵束を回しながら一人で降りていく。", "anomalies": [{"clue": "elevator_keys", "start": 0.5, "end": 7.0}]},
     {"id": "06", "camera": "C1", "slot": 1, "duration": 8.0, "desc": "黒いフードの若い男がヘルメットとワイヤーロックを持って入ってきて、エレベーターを待つ。", "anomalies": [{"clue": "black_hood", "start": 0.5, "end": 8.0}]},

@@ -60,8 +60,8 @@
       "anomalies": [
         {
           "clue": "goes_out",
-          "start": 2,
-          "end": 6
+          "start": 4.5,
+          "end": 8
         }
       ]
     },
@@ -88,6 +88,8 @@
     {
       "id": "03",
       "camera": "C5",
+      "source": "keyframe",
+      "source_keyframe": "case02/C5.jpg",
       "slot": 0,
       "datetime": "2027-03-14T02:14:00",
       "duration": 8,
@@ -97,6 +99,8 @@
     {
       "id": "04",
       "camera": "C2",
+      "source": "keyframe",
+      "source_keyframe": "season1/C2_snow.jpg",
       "slot": 0,
       "datetime": "2027-03-14T02:14:00",
       "duration": 8,
@@ -127,13 +131,13 @@
       "desc": "赤い帽子の女性がベンチに戻る。端にいた酔客が立って去る。",
       "anomalies": [
         {
-          "clue": "back_bench",
-          "start": 0,
-          "end": 4
+          "clue": "drunk_leaves",
+          "start": 0.5,
+          "end": 4.7
         },
         {
-          "clue": "drunk_leaves",
-          "start": 4.1,
+          "clue": "back_bench",
+          "start": 4.8,
           "end": 8
         }
       ]
@@ -141,6 +145,8 @@
     {
       "id": "07",
       "camera": "C5",
+      "source": "keyframe",
+      "source_keyframe": "case02/C5.jpg",
       "slot": 1,
       "datetime": "2027-03-14T02:46:00",
       "duration": 8,
@@ -150,6 +156,8 @@
     {
       "id": "08",
       "camera": "C2",
+      "source": "keyframe",
+      "source_keyframe": "season1/C2_snow.jpg",
       "slot": 1,
       "datetime": "2027-03-14T02:46:00",
       "duration": 8,
@@ -167,11 +175,11 @@
         {
           "clue": "key_opens",
           "start": 0,
-          "end": 4
+          "end": 2.65
         },
         {
           "clue": "no_answer",
-          "start": 4.1,
+          "start": 5.25,
           "end": 8
         }
       ]
@@ -216,8 +224,8 @@
       "anomalies": [
         {
           "clue": "door_301",
-          "start": 2,
-          "end": 6
+          "start": 3,
+          "end": 7.5
         }
       ]
     },

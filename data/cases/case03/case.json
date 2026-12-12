@@ -21,7 +21,7 @@
     {"id": "03", "camera": "C1", "slot": 0, "duration": 8.0, "desc": "無人のエントランス。", "anomalies": [], "source": "keyframe", "effect": "steady"},
     {"id": "04", "camera": "C6", "slot": 1, "duration": 8.0, "desc": "静かなゴミ置き場。センサーライトが数秒だけ点き、また消える。", "anomalies": [{"clue": "trash_light", "start": 1.5, "end": 5.5}], "source": "keyframe", "effect": "lights_sweep"},
     {"id": "05", "camera": "C7", "slot": 1, "duration": 8.0, "desc": "無人の外廊下。", "anomalies": [{"clue": "corridor_flicker", "start": 3.0, "end": 5.2}], "source": "keyframe", "effect": "dim_flicker"},
-    {"id": "06", "camera": "C1", "slot": 1, "duration": 8.0, "desc": "紺色のジャンパーの男がタバコを消し、吸い殻を携帯灰皿に入れてエレベーターへ向かう。", "anomalies": [{"clue": "pocket_ashtray", "start": 2.0, "end": 7.0}]},
+    {"id": "06", "camera": "C1", "slot": 1, "duration": 8.0, "desc": "紺色のジャンパーの男がタバコを消し、吸い殻を携帯灰皿に入れてエレベーターへ向かう。", "anomalies": [{"clue": "pocket_ashtray", "start": 0.5, "end": 3.5}]},
     {"id": "07", "camera": "C6", "slot": 2, "duration": 8.0, "desc": "暗いゴミ置き場。誰も近づかない。", "anomalies": [{"clue": "nobody_came", "start": 0.0, "end": 8.0, "requires_full_view": true}], "source": "keyframe", "effect": "dark"},
     {"id": "08", "camera": "C7", "slot": 2, "duration": 8.0, "desc": "無人の外廊下。", "anomalies": [], "source": "keyframe", "effect": "steady"},
     {"id": "09", "camera": "C1", "slot": 2, "duration": 8.0, "desc": "スウェットの男がエレベーターから降り、ロビーでタバコに火をつけて歩き回る。", "anomalies": [{"clue": "lobby_smoker", "start": 0.5, "end": 8.0}]},

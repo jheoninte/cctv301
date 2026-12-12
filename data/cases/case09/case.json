@@ -47,8 +47,8 @@
       "anomalies": [
         {
           "clue": "cr_enters",
-          "start": 0,
-          "end": 11
+          "start": 1,
+          "end": 6.2
         },
         {
           "clue": "gap_0304",
@@ -64,6 +64,9 @@
     {
       "id": "02",
       "camera": "C9",
+      "source": "keyframe",
+      "source_keyframe": "season1/C9.jpg",
+      "exterior_night": true,
       "slot": 0,
       "datetime": "2027-03-04T02:13:46",
       "duration": 18,
@@ -73,6 +76,8 @@
     {
       "id": "03",
       "camera": "A1",
+      "source": "keyframe",
+      "source_keyframe": "case01/C1.jpg",
       "slot": 0,
       "datetime": "2027-02-22T02:14:01",
       "duration": 12,
@@ -114,7 +119,7 @@
         },
         {
           "clue": "watcher",
-          "start": 4.1,
+          "start": 4.8,
           "end": 8
         }
       ]
@@ -162,6 +167,8 @@
     {
       "id": "09",
       "camera": "A1",
+      "source": "keyframe",
+      "source_keyframe": "case01/C1.jpg",
       "slot": 2,
       "datetime": "2027-02-22T02:41:00",
       "duration": 8,
@@ -191,6 +198,8 @@
     {
       "id": "11",
       "camera": "C9",
+      "source": "keyframe",
+      "source_keyframe": "season1/C9_day.jpg",
       "slot": 3,
       "datetime": "2027-03-04T10:00:00",
       "duration": 8,
@@ -200,6 +209,8 @@
     {
       "id": "12",
       "camera": "A1",
+      "source": "keyframe",
+      "source_keyframe": "season1/C1_day.jpg",
       "slot": 3,
       "datetime": "2027-02-22T10:00:00",
       "duration": 8,
@@ -255,13 +266,15 @@
       "id": "mailbox_102",
       "title": "102の郵便受け",
       "text": "赤いニット帽と杖の女性が、102の郵便受けを開ける。",
-      "clip": "10"
+      "clip": "10",
+      "image": "res://assets/keyframes/case09/mailbox_102.jpg"
     },
     {
       "id": "armband",
       "title": "管理人の腕章",
       "text": "灰色の作業服に「管理人」の腕章。腰に鍵束がある。",
-      "clip": "10"
+      "clip": "10",
+      "image": "res://assets/keyframes/case09/armband.jpg"
     }
   ],
   "report": {

@@ -22,13 +22,13 @@
     {"id": "03", "camera": "C2", "slot": 0, "duration": 8.0, "desc": "大きな箱が302号室に運び込まれ、若い男性が伝票にサインする。", "anomalies": [{"clue": "box_302", "start": 2.0, "end": 7.5}]},
     {"id": "04", "camera": "C1", "slot": 1, "duration": 8.0, "desc": "紺色のジャンパーの男性が、タバコの箱を手にエレベーターから降り、外へ出ていく。", "anomalies": [{"clue": "smoker_out", "start": 0.5, "end": 6.5}]},
     {"id": "05", "camera": "C7", "slot": 1, "duration": 8.0, "desc": "203号室のドアが開き、女性が天井を見上げて顔をしかめる。", "anomalies": [{"clue": "looks_up", "start": 1.0, "end": 7.5}]},
-    {"id": "06", "camera": "C2", "slot": 1, "duration": 8.0, "desc": "302号室のドアの横に、走る人の絵の大きな段ボールがたたんで立てかけてある。", "anomalies": [{"clue": "flat_box", "start": 0.5, "end": 7.5}]},
+    {"id": "06", "camera": "C2", "slot": 1, "duration": 8.0, "desc": "302号室のドアの横に、走る人の絵の大きな段ボールがたたんで立てかけてある。", "anomalies": [{"clue": "flat_box", "start": 0.5, "end": 7.5}], "source": "keyframe", "source_keyframe": "case05/C2_flatbox.jpg"},
     {"id": "07", "camera": "C1", "slot": 2, "duration": 8.0, "desc": "コートの男性が外から鍵でオートロックを開けて入り、エレベーターへ向かう。", "anomalies": [{"clue": "enters_0109", "start": 1.5, "end": 8.0}]},
     {"id": "08", "camera": "C7", "slot": 2, "start": "01:10:05", "duration": 8.0, "desc": "コートの男性がエレベーターの方から歩いてきて、204号室に入る。", "anomalies": [{"clue": "arrives_2f", "start": 1.0, "end": 7.0}]},
     {"id": "09", "camera": "C2", "slot": 2, "duration": 8.0, "desc": "302号室から、首にタオルをかけた運動着の若い男性が出てくる。汗をぬぐい、深呼吸して部屋に戻る。", "anomalies": [{"clue": "sweaty", "start": 1.0, "end": 7.5}]},
     {"id": "10", "camera": "C1", "slot": 3, "start": "02:13:53", "time_jump": {"at": 6.5, "to": "02:18:00"}, "duration": 8.0, "desc": "無人のエントランス。", "anomalies": [{"clue": "time_skip", "start": 5.5, "end": 8.0}], "source": "keyframe", "effect": "steady"},
     {"id": "11", "camera": "C7", "slot": 3, "duration": 8.0, "desc": "無人の外廊下。", "anomalies": [], "source": "keyframe", "effect": "steady"},
-    {"id": "12", "camera": "C2", "slot": 3, "duration": 8.0, "desc": "無人の外廊下。", "anomalies": [], "source": "keyframe", "effect": "steady"}
+    {"id": "12", "camera": "C2", "slot": 3, "duration": 8.0, "desc": "無人の外廊下。", "anomalies": [], "source": "keyframe", "source_keyframe": "case05/C2_flatbox.jpg", "effect": "steady"}
   ],
   "clues": [
     {"id": "enters_0109", "title": "01:09の帰宅", "text": "01:09、コートの男性が外から鍵でオートロックを開けて入り、エレベーターへ向かう。", "clip": "07"},

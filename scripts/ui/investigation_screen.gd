@@ -923,14 +923,14 @@ func open_hint() -> void:
 	if _hint_ad_pending:
 		return
 	_close_hint()
-	var box := _hint_content()
 	var clue_id := GameState.next_hint_clue()
 	var entitled := Store.no_ads()
+	var ad_unavailable := clue_id != "" and not entitled and not Ads.is_ready()
+	var box := _hint_content(ad_unavailable)
 	if clue_id == "":
 		box.add_child(UiKit.story_label(UiText.t("hint_none"), 26))
-	elif not entitled and not Ads.is_ready():
+	elif ad_unavailable:
 		Ads.preload_ad()
-		box.add_child(UiKit.story_label(UiText.t("hint_no_ad"), 26))
 	else:
 		box.add_child(UiKit.story_label(UiText.t("hint_offer_free" if entitled else "hint_offer"), 26))
 		var go := UiKit.button(UiText.t("hint_show" if entitled else "hint_watch_ad"), 88)
@@ -1004,7 +1004,7 @@ func give_hint(clue_id: String) -> void:
 	_hint = _modal(box, _close_hint)
 
 
-func _hint_content() -> VBoxContainer:
+func _hint_content(ad_unavailable: bool = false) -> VBoxContainer:
 	var box := UiKit.vbox(18)
 	var header := HBoxContainer.new()
 	header.add_theme_constant_override("separation", 12)
@@ -1016,8 +1016,13 @@ func _hint_content() -> VBoxContainer:
 	close.name = "CloseHint"
 	close.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	close.pressed.connect(_close_hint)
-	header.add_child(close)
 	box.add_child(header)
+	if ad_unavailable:
+		box.add_child(UiKit.story_label(UiText.t("hint_no_ad"), 26))
+		close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		box.add_child(close)
+	else:
+		header.add_child(close)
 	return box
 
 

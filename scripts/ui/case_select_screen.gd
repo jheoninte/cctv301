@@ -75,12 +75,14 @@ func _case_button(entry: Dictionary) -> Control:
 	var unlocked := Store.case_unlocked(entry)
 	var solved := Settings.solved.has(id)
 	var state: String
+	var state_color := UiKit.HINT if not unlocked else UiKit.TEXT_DIM
 	if not installed:
 		state = UiText.t("case_coming")
 	elif not unlocked:
 		state = UiText.t("case_locked")
 	elif solved:
 		state = UiText.t("case_solved")
+		state_color = UiKit.ALERT.lightened(0.28)
 		if Settings.ranks.has(id):
 			state += "　" + UiText.t("rank") % Settings.ranks[id]
 	else:
@@ -146,7 +148,7 @@ func _case_button(entry: Dictionary) -> Control:
 	var title := UiKit.story_label("%s  %s" % [entry.get("number", ""), entry.get("title", "")], 28,
 		UiKit.ACCENT if solved else ConsoleStyle.TEXT)
 	text.add_child(title)
-	var st := UiKit.label(state, 20, UiKit.HINT if not unlocked else UiKit.TEXT_DIM, false)
+	var st := UiKit.label(state, 20, state_color, false)
 	st.name = "State"
 	text.add_child(st)
 	if data:

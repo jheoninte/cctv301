@@ -32,8 +32,6 @@ func _frames(n: int = 2) -> void:
 
 
 func _run_season() -> void:
-	if not "--wip" in OS.get_cmdline_user_args():
-		return _fail("season verification requires --wip")
 	Settings.solved.clear()
 	Settings.ranks.clear()
 	Settings.tutorial_done = true
@@ -1278,10 +1276,10 @@ func _run() -> void:
 	await _frames()
 	inv.select("C1", 0)
 	if not is_zero_approx(inv.player.get_time()):
-		return _fail("switching to the shorter clip jumped to the previous seek position")
+		return _fail("switching clips jumped to the previous seek position")
 	await get_tree().create_timer(inv.player.get_length() + 0.6).timeout
 	if not GameState.completed_clips.has("03"):
-		return _fail("the shorter clip did not count as watched after natural playback")
+		return _fail("the helmet clip did not count as watched after natural playback")
 	GameState.start_case("res://data/cases/case03/case.json")
 	main.go("investigation")
 	await _frames()

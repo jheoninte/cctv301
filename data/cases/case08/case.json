@@ -38,7 +38,7 @@
       "camera": "C7",
       "slot": 0,
       "datetime": "2027-02-26T11:00:00",
-      "duration": 14,
+      "duration": 16,
       "desc": "二人組は消火器を通り過ぎる。203号室では住人が出る。204号室は応答がなく、男がドアの横にシールを貼る。手帳のページには「102」。",
       "anomalies": [
         {
@@ -49,18 +49,20 @@
         {
           "clue": "sticker_2f",
           "start": 3.1,
-          "end": 10
+          "end": 13
         },
         {
           "clue": "note_first",
-          "start": 10.1,
-          "end": 14
+          "start": 13.1,
+          "end": 16
         }
       ]
     },
     {
       "id": "02",
       "camera": "C2",
+      "source": "keyframe",
+      "source_keyframe": "season1/C2_day.jpg",
       "slot": 0,
       "datetime": "2027-02-26T11:00:00",
       "duration": 8,
@@ -85,6 +87,8 @@
     {
       "id": "04",
       "camera": "C7",
+      "source": "keyframe",
+      "source_keyframe": "season1/C7_day_sticker204.jpg",
       "slot": 1,
       "datetime": "2027-02-26T11:20:00",
       "duration": 8,
@@ -123,6 +127,8 @@
     {
       "id": "07",
       "camera": "C7",
+      "source": "keyframe",
+      "source_keyframe": "case03/C7.jpg",
       "slot": 2,
       "datetime": "2027-02-27T01:50:00",
       "duration": 8,
@@ -132,6 +138,8 @@
     {
       "id": "08",
       "camera": "C2",
+      "source": "keyframe",
+      "source_keyframe": "case01/C2.jpg",
       "slot": 2,
       "datetime": "2027-02-27T01:50:00",
       "duration": 8,
@@ -163,7 +171,7 @@
       "anomalies": [
         {
           "clue": "note_second",
-          "start": 3,
+          "start": 4.5,
           "end": 8
         }
       ]
@@ -171,6 +179,8 @@
     {
       "id": "11",
       "camera": "C2",
+      "source": "keyframe",
+      "source_keyframe": "season1/C2_day_sticker303.jpg",
       "slot": 3,
       "datetime": "2027-02-27T14:00:00",
       "duration": 8,

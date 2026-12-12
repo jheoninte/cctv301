@@ -29,15 +29,27 @@ VIDEO_FILTER = ",".join([
     "noise=alls=10:allf=t",
     "vignette=PI/4.5",
 ])
+EXTERIOR_NIGHT_FILTER = VIDEO_FILTER.replace(
+    "saturation=0.55:contrast=1.08:brightness=-0.02",
+    "saturation=0.80:contrast=1.03:brightness=0.008:gamma=1.10",
+).replace("vignette=PI/4.5", "vignette=PI/8")
 
 
-def convert(src: pathlib.Path, dst: pathlib.Path, duration: float | None, quality: int) -> None:
+def convert(
+    src: pathlib.Path, dst: pathlib.Path, duration: float | None, quality: int,
+    *, room_tone: bool = False, exterior_night: bool = False,
+) -> None:
     dst.parent.mkdir(parents=True, exist_ok=True)
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-i", str(src)]
+    if room_tone:
+        cmd += [
+            "-f", "lavfi", "-i", "anoisesrc=c=brown:a=0.015:r=44100:seed=301",
+            "-map", "0:v:0", "-map", "1:a:0", "-shortest",
+        ]
     if duration:
         cmd += ["-t", str(duration)]
     cmd += [
-        "-vf", VIDEO_FILTER,
+        "-vf", EXTERIOR_NIGHT_FILTER if exterior_night else VIDEO_FILTER,
         "-c:v", "libtheora", "-q:v", str(quality),
         "-c:a", "libvorbis", "-q:a", "3", "-ar", "44100", "-ac", "2",
         str(dst),
@@ -53,6 +65,8 @@ def main() -> int:
     p.add_argument("--batch", action="store_true", help="src and dst are folders")
     p.add_argument("--duration", type=float, default=None, help="trim to N seconds")
     p.add_argument("--quality", type=int, default=6, help="theora quality 0-10 (default 6)")
+    p.add_argument("--room-tone", action="store_true", help="replace source audio with quiet room tone")
+    p.add_argument("--exterior-night", action="store_true", help="retain detail in wide outdoor night footage")
     a = p.parse_args()
     if not shutil.which("ffmpeg"):
         print("ffmpeg not found on PATH", file=sys.stderr)
@@ -64,9 +78,15 @@ def main() -> int:
             print(f"no .mp4 files in {src}", file=sys.stderr)
             return 1
         for f in files:
-            convert(f, dst / (f.stem + ".ogv"), a.duration, a.quality)
+            convert(
+                f, dst / (f.stem + ".ogv"), a.duration, a.quality,
+                room_tone=a.room_tone, exterior_night=a.exterior_night,
+            )
     else:
-        convert(src, dst, a.duration, a.quality)
+        convert(
+            src, dst, a.duration, a.quality,
+            room_tone=a.room_tone, exterior_night=a.exterior_night,
+        )
     return 0
 
 
