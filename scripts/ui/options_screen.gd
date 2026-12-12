@@ -3,9 +3,24 @@ extends ScreenBase
 ## text size, restore purchases, reset progress, version.
 ## Opened from the title and the case list; "back" returns there.
 
-const LANGS := ["", "ja", "ko", "en", "zh_CN", "zh_TW"]
+const LANGS := [""] + L10n.SUPPORTED
 ## Each language's own name, so a player can find theirs in any UI language.
-const LANG_NAMES := {"ja": "日本語", "ko": "한국어", "en": "English", "zh_CN": "简体中文", "zh_TW": "繁體中文"}
+const LANG_NAMES := {"ja": "日本語", "ko": "한국어", "en": "English", "zh_CN": "简体中文", "zh_TW": "繁體中文",
+	"fr": "Français",
+	"de": "Deutsch",
+	"th": "ไทย",
+	"vi": "Tiếng Việt",
+	"id": "Bahasa Indonesia",
+	"ru": "Русский",
+	"es_419": "Español (Latinoamérica)",
+	"pt_BR": "Português (Brasil)",
+	"pl": "Polski",
+	"it": "Italiano",
+	"tr": "Türkçe",
+	"uk": "Українська",
+	"cs": "Čeština",
+	"ar": "العربية",
+}
 
 static var return_to := "title"
 
@@ -59,6 +74,7 @@ func _ready() -> void:
 	lang.custom_minimum_size = Vector2(0, 76)
 	lang.add_theme_font_override("font", _all_scripts_font())
 	lang.get_popup().add_theme_font_override("font", _all_scripts_font())
+	lang.get_popup().max_size = Vector2i(0, 520)
 	for code in LANGS:
 		lang.add_item(UiText.t("opt_lang_auto") if code == "" else LANG_NAMES[code])
 	lang.select(maxi(0, LANGS.find(Settings.language)))
@@ -263,7 +279,8 @@ func _all_scripts_font() -> Font:
 	f.base_font = base
 	var extra: Array[Font] = []
 	for path in ["res://assets/fonts/NotoSansJP-Subset.ttf", "res://assets/fonts/NotoSansKR-Subset.ttf",
-			"res://assets/fonts/NotoSansSC-Subset.ttf", "res://assets/fonts/NotoSansTC-Subset.ttf"]:
+			"res://assets/fonts/NotoSansSC-Subset.ttf", "res://assets/fonts/NotoSansTC-Subset.ttf", UiKit.INTERNATIONAL_FONT,
+			UiKit.THAI_FONT, UiKit.ARABIC_FONT]:
 		if ResourceLoader.exists(path):
 			extra.append(load(path))
 	f.fallbacks = extra

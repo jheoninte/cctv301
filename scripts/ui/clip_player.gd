@@ -39,6 +39,7 @@ var _flash_tween: Tween
 
 
 func _init() -> void:
+	layout_direction = Control.LAYOUT_DIRECTION_LTR
 	clip_contents = true
 	_bg = ColorRect.new()
 	_bg.color = Color("10170f")

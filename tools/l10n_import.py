@@ -17,7 +17,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "localization" / "strings.csv"
-LANGS = ["ja", "ko", "en", "zh_CN", "zh_TW"]
+LANGS = ["ja", "ko", "en", "zh_CN", "zh_TW", "fr", "de", "th", "vi", "id", "ru", "es_419", "pt_BR", "pl", "it", "tr", "uk", "cs", "ar"]
 PH = re.compile(r"%0?\d*[sd]")
 
 
@@ -38,6 +38,7 @@ def width(s: str) -> int:
 
 def main() -> int:
     rows = read_rows(pathlib.Path(sys.argv[1]))
+    existing = {row["keys"]: row for row in read_rows(OUT)} if OUT.exists() else {}
     problems = []
     for r in rows:
         ja_ph = [p[-1] for p in PH.findall(r["ja"])]
@@ -52,15 +53,17 @@ def main() -> int:
             ml = int(r.get("max_len") or 0)
             if ml and width(v) > ml:
                 problems.append(f"{r['key']} [{lang}] length {width(v)} > max_len {ml}: {v}")
+    for p in problems:
+        print("WARN", p)
+    if any("placeholders" in p or "line break" in p for p in problems):
+        return 1
     with open(OUT, "w", encoding="utf-8", newline="") as fh:
         w = csv.writer(fh, lineterminator="\n")
         w.writerow(["keys"] + LANGS)
         for r in rows:
-            w.writerow([r["key"]] + [r.get(lang, "") for lang in LANGS])
+            w.writerow([r["key"]] + [r.get(lang) or existing.get(r["key"], {}).get(lang, "") for lang in LANGS])
     print(f"{OUT}: {len(rows)} keys")
-    for p in problems:
-        print("WARN", p)
-    return 1 if any("placeholders" in p or "line break" in p for p in problems) else 0
+    return 0
 
 
 if __name__ == "__main__":

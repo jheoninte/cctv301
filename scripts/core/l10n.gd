@@ -2,21 +2,30 @@ class_name L10n
 extends RefCounted
 ## Game language. Japanese is the source; translations come from
 ## localization/strings.csv (keys like "ui.start", "case.case01.title").
-## The language follows the OS: ja, ko, en, zh_CN (Simplified), zh_TW
-## (Traditional, also used for Hong Kong / Macau). Anything else is English.
+## The language follows the OS unless explicitly selected in Options.
 ## `-- --lang=ko` on the command line overrides it (for testing).
 
-const SUPPORTED := ["ja", "ko", "en", "zh_CN", "zh_TW"]
+const SUPPORTED := ["ja", "ko", "en", "zh_CN", "zh_TW",
+	"fr", "de", "th", "vi", "id", "ru", "es_419",
+	"pt_BR", "pl", "it", "tr", "uk", "cs", "ar"]
+const RTL_LANGUAGE := "ar"
 const FALLBACK := "en"
 
 static var lang := ""
+static var _ltr_tokens: RegEx
 
 
 ## Maps an OS locale ("ko_KR", "zh-Hant-TW", "zh_HK", "fr_FR") to a game language.
 static func pick(os_locale: String) -> String:
 	var l := os_locale.replace("-", "_").to_lower()
 	var base := l.get_slice("_", 0)
-	if base in ["ja", "ko", "en"]:
+	if base == "es":
+		return "es_419"
+	if base == "pt":
+		return "pt_BR"
+	if base == "in":
+		return "id"
+	if base in SUPPORTED:
 		return base
 	if base == "zh":
 		var parts := l.split("_")
@@ -46,7 +55,7 @@ static func setup() -> void:
 
 static func set_lang(code: String) -> void:
 	lang = code if code in SUPPORTED else FALLBACK
-	TranslationServer.set_locale(lang)
+	TranslationServer.set_locale("es" if lang == "es_419" else lang)
 
 
 static func current() -> String:
@@ -62,7 +71,15 @@ static func t(key: String, fallback: String) -> String:
 	var s := String(TranslationServer.translate(StringName(key)))
 	if s == "" or s == key:
 		return fallback
+	if lang == RTL_LANGUAGE:
+		return _isolate_recording_tokens(s)
 	return keep_words(s) if lang == "ko" else s
+
+
+static func _isolate_recording_tokens(s: String) -> String:
+	if _ltr_tokens == null:
+		_ltr_tokens = RegEx.create_from_string("(CAM-[0-9]+|[0-9]{1,2}:[0-9]{2}(?::[0-9]{2})?(?:[ \\t]*[→–-][ \\t]*[0-9]{1,2}:[0-9]{2}(?::[0-9]{2})?)?|[0-9]{4}[-/][0-9]{2}[-/][0-9]{2})")
+	return _ltr_tokens.sub(s, "\u2066$1\u2069", true)
 
 
 ## Japanese / Chinese can break between any two characters, so a long line

@@ -10,8 +10,7 @@
 | 시즌 1 (10사건, 3막) | `codex/season1-v7`에서 사건 01~10 구현. 일반 빌드는 01~05, 개발 빌드에서는 `-- --wip`로 06~10을 순서대로 확인할 수 있다. 설정은 [SEASON1_v7.md](SEASON1_v7.md), 정식 리소스 제작은 [release_prompts/](release_prompts/README.md) |
 | BM | 전 사건 무료, 순서대로 해금. 무료 유저는 리워드 광고 완료 후 영상 힌트를 본다. IAP `jp.interest.cctv301.noads`는 자동 광고를 제거하고 영상 힌트를 광고 없이 제공한다. |
 | UI | 콘솔 스타일, 보고서(질문 3~4개 × 증거 2장), 판정 안내와 보고서·영상 복귀, 사건 재구성, 공유 카드, 리뷰 요청(1·2사건 후 + 설정의 応援する) |
-| 언어 | ja(원문), ko, en, zh_CN, zh_TW. OS 언어를 따르고 모르는 언어는 영어. [LOCALIZATION.md](LOCALIZATION.md) |
-| 추가 언어 | [번역용 Excel](../localization/CCTV301_Translation_Template.xlsx)에 최신 1,009개 문구와 추가 언어 14개 입력 열을 준비했다. 번역본을 회수하면 키와 포맷을 검사하고 런타임을 연결한다. |
+| 언어 | 게임 내 19개 언어 및 OS 자동 선택. [폴리싱 완료 번역 시트](../localization/CCTV301_Translation_Polished.xlsx)의 1,009개 키를 게임 CSV에 적용했다. 맥북에서 Godot `--import`로 번역과 폰트를 가져온 뒤 빌드한다. [LOCALIZATION.md](LOCALIZATION.md) |
 | iOS | TestFlight 1.0 (5)까지 업로드. **다음 빌드 번호 6**. 절차는 [IOS.md](IOS.md) |
 | Android | 디버그 APK 빌드 확인 ([ANDROID.md](ANDROID.md)). 출시는 iOS 다음 |
 

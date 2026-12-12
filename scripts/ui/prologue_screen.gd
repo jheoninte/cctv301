@@ -61,6 +61,8 @@ func _ready() -> void:
 	text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	text.position = Vector2(40, MONITOR_TOP + MONITOR_H + 40)
 	text.size = Vector2(640, 420)
+	if L10n.current() == L10n.RTL_LANGUAGE:
+		text.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING
 	text.visible_characters = 0
 	add_child(text)
 

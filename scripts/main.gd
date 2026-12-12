@@ -60,6 +60,7 @@ func go(screen_name: String) -> void:
 		return
 	if current:
 		current.queue_free()
+	layout_direction = Control.LAYOUT_DIRECTION_RTL if L10n.current() == L10n.RTL_LANGUAGE else Control.LAYOUT_DIRECTION_LTR
 	var from := current_name
 	current = SCREENS[screen_name].new()
 	current.previous_screen = from

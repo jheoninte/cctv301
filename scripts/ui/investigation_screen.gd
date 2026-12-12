@@ -164,6 +164,7 @@ func _ready() -> void:
 			_show_toast(UiText.t("slow_on"), UiKit.HINT))
 	bar.add_child(_slow_btn)
 	_seek = HSlider.new()
+	_seek.layout_direction = Control.LAYOUT_DIRECTION_LTR
 	_seek.name = "FootageSeek"
 	_seek.accessibility_name = UiText.t("footage_position")
 	_seek.size_flags_horizontal = Control.SIZE_EXPAND_FILL

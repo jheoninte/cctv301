@@ -14,6 +14,10 @@ const FONT_PATH := "res://assets/fonts/NotoSansJP-Subset.ttf"
 const MONO_PATH := "res://assets/fonts/JetBrainsMono-Medium.ttf"
 const STORY_PATH := "res://assets/fonts/ShipporiMinchoB1-Subset.ttf"
 
+const INTERNATIONAL_FONT := "res://assets/fonts/NotoSans-International.ttf"
+const THAI_FONT := "res://assets/fonts/NotoSansThai-International.ttf"
+const ARABIC_FONT := "res://assets/fonts/NotoSansArabic-International.ttf"
+
 static var _ui_font: Font
 static var _mono_font: Font
 static var _story_font: Font
@@ -22,6 +26,8 @@ static var _story_font: Font
 ## Korean / Chinese fonts (tools/subset_l10n_fonts.py), used first when the
 ## game runs in that language; Japanese fonts stay as the fallback.
 const LANG_UI := {
+	"ar": ARABIC_FONT,
+	"th": THAI_FONT,
 	"ko": "res://assets/fonts/NotoSansKR-Subset.ttf",
 	"zh_CN": "res://assets/fonts/NotoSansSC-Subset.ttf",
 	"zh_TW": "res://assets/fonts/NotoSansTC-Subset.ttf",
@@ -41,7 +47,7 @@ static func ui_font() -> Font:
 		v.base_font = load(FONT_PATH)
 		v.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 500}
 		_ui_font = v
-		var lang_path: String = LANG_UI.get(L10n.current(), "")
+		var lang_path: String = LANG_UI.get(L10n.current(), INTERNATIONAL_FONT if uses_international_fonts() else "")
 		if lang_path != "" and ResourceLoader.exists(lang_path):
 			var f: FontFile = load(lang_path).duplicate()
 			f.fallbacks = [v]
@@ -65,6 +71,8 @@ static func mono_font() -> Font:
 ## Korean / Chinese), falling back to
 ## the UI font for any character missing from the subset.
 static func story_font() -> Font:
+	if uses_international_fonts():
+		return ui_font()
 	var path: String = LANG_STORY.get(L10n.current(), STORY_PATH)
 	if _story_font == null and ResourceLoader.exists(path):
 		var f: FontFile = load(path).duplicate()
@@ -73,6 +81,10 @@ static func story_font() -> Font:
 			f.fallbacks = [ui]
 		_story_font = f
 	return _story_font
+
+
+static func uses_international_fonts() -> bool:
+	return L10n.current() not in ["ja", "ko", "en", "zh_CN", "zh_TW"]
 
 
 ## Shrinks a single-line label's font (down to min_size) whenever its text is

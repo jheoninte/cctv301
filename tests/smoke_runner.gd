@@ -389,6 +389,17 @@ func _run() -> void:
 	await _frames()
 	if L10n.current() != "en" or main.current.find_child("BackButton", true, false).accessibility_name != "Back":
 		return _fail("language option did not switch to English")
+	var picker := main.current.find_child("LanguagePicker", true, false) as OptionButton
+	if picker == null or picker.item_count != L10n.SUPPORTED.size() + 1:
+		return _fail("language picker does not list all supported languages and Auto")
+	picker.item_selected.emit(1 + L10n.SUPPORTED.find("ar"))
+	await _frames()
+	if L10n.current() != "ar" or main.layout_direction != Control.LAYOUT_DIRECTION_RTL:
+		return _fail("Arabic selection did not switch the game to RTL")
+	picker = main.current.find_child("LanguagePicker", true, false) as OptionButton
+	if picker.selected != 1 + L10n.SUPPORTED.find("ar"):
+		return _fail("language picker lost the selected Arabic locale")
+	await _shot("1e_options_ar")
 	main.current.set_language("")
 	L10n.set_lang(_start_lang)
 	UiKit.reset_fonts()

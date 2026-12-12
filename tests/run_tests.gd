@@ -369,7 +369,7 @@ func _test_ui_bits() -> void:
 func _test_l10n() -> void:
 	var picks := {"ja_JP": "ja", "ko_KR": "ko", "en_US": "en", "en_GB": "en", "zh_CN": "zh_CN",
 		"zh_Hans_CN": "zh_CN", "zh-Hans-HK": "zh_CN", "zh_TW": "zh_TW", "zh_Hant_TW": "zh_TW",
-		"zh_HK": "zh_TW", "zh-Hant-MO": "zh_TW", "zh": "zh_CN", "fr_FR": "en", "de": "en", "": "en"}
+		"zh_HK": "zh_TW", "zh-Hant-MO": "zh_TW", "zh": "zh_CN", "fr_FR": "fr", "de": "de", "es_ES": "es_419", "pt_PT": "pt_BR", "ar_SA": "ar", "in_ID": "id", "": "en"}
 	for loc in picks:
 		check(L10n.pick(loc) == picks[loc], "locale %s -> %s (got %s)" % [loc, picks[loc], L10n.pick(loc)])
 	var ja_start := UiText.t("start")
@@ -395,7 +395,25 @@ func _test_l10n() -> void:
 					"%s: clue translated" % lang)
 				check(str(c.raw["verdicts"]["correct"]["text"]) != str(ja_case.raw["verdicts"]["correct"]["text"]),
 					"%s: verdict translated" % lang)
+	for lang in L10n.SUPPORTED.slice(5):
+		L10n.set_lang(lang)
+		var translation := TranslationServer.get_translation_object(TranslationServer.get_locale())
+		check(translation != null and translation.get_message(&"ui.start") != &"",
+			"%s: direct translation loaded" % lang)
+		check(UiText.t("start") != ja_start, "%s: start button translated" % lang)
+		check(UiText.t("hint_point").count("%s") == 3, "%s: report formatting survives" % lang)
+		UiKit.reset_fonts()
+		for ch in String(UiText.t("start")):
+			check(UiKit.ui_font().has_char(ch.unicode_at(0)), "%s: UI font covers %s" % [lang, ch])
+	L10n.set_lang("ar")
+	var player := ClipPlayer.new()
+	check(player.layout_direction == Control.LAYOUT_DIRECTION_LTR, "Arabic CCTV overlay stays LTR")
+	player.free()
+	var timestamps := L10n._isolate_recording_tokens("CAM-07 02:13:58 → 02:18:02")
+	check(timestamps == "\u2066CAM-07\u2069 \u206602:13:58 → 02:18:02\u2069",
+		"Arabic camera ID and archive range stay LTR")
 	L10n.set_lang("ja")
+	UiKit.reset_fonts()
 	check(case04.slot_display(2) == case04.slot_time(2) and case04.slot_time(2) == "翌10:00",
 		"Japanese label and timestamp input preserve the source next-day time")
 	check(UiText.t("start") == ja_start, "back to Japanese")
