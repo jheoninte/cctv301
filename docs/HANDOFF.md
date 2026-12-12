@@ -1,28 +1,30 @@
 # 인수인계: 다른 컴퓨터에서 이어서 개발하기
 
-2026-12-10 기준. 사람(jun)과 코딩 에이전트(Claude, Codex) 모두 이 문서부터 읽는다.
+2026-12-12 기준. 사람(jun)과 코딩 에이전트(Claude, Codex) 모두 이 문서부터 읽는다.
 
 ## 1. 현재 상태 한눈에
 
 | 항목 | 상태 |
 |---|---|
 | 엔진 | Godot **4.7.2** (4.4는 Theora 시크 불가라 쓰지 않음) |
-| 시즌 1 (10사건, 3막) | Case 01~05 플레이 가능. 06, 07은 데이터·영상 작업 중(`wip`, 준비중 표시). 08~10은 예고만. 설정·정사(canon)는 [SEASON1.md](SEASON1.md) |
+| 시즌 1 (10사건, 3막) | `codex/season1-v7`에서 사건 01~10 구현. 일반 빌드는 01~05, 개발 빌드에서는 `-- --wip`로 06~10을 순서대로 확인할 수 있다. 설정은 [SEASON1_v7.md](SEASON1_v7.md), 정식 리소스 제작은 [release_prompts/](release_prompts/README.md) |
 | BM | 전 사건 무료, 순서대로 해금. 무료 유저는 리워드 광고 완료 후 영상 힌트를 본다. IAP `jp.interest.cctv301.noads`는 자동 광고를 제거하고 영상 힌트를 광고 없이 제공한다. |
 | UI | 콘솔 스타일, 보고서(질문 3~4개 × 증거 2장), 판정 안내와 보고서·영상 복귀, 사건 재구성, 공유 카드, 리뷰 요청(1·2사건 후 + 설정의 応援する) |
 | 언어 | ja(원문), ko, en, zh_CN, zh_TW. OS 언어를 따르고 모르는 언어는 영어. [LOCALIZATION.md](LOCALIZATION.md) |
+| 추가 언어 | [번역용 Excel](../localization/CCTV301_Translation_Template.xlsx)에 최신 1,009개 문구와 추가 언어 14개 입력 열을 준비했다. 번역본을 회수하면 키와 포맷을 검사하고 런타임을 연결한다. |
 | iOS | TestFlight 1.0 (5)까지 업로드. **다음 빌드 번호 6**. 절차는 [IOS.md](IOS.md) |
 | Android | 디버그 APK 빌드 확인 ([ANDROID.md](ANDROID.md)). 출시는 iOS 다음 |
 
-테스트: `449 checks, 0 failed`, 스모크 `SMOKE OK`.
+기본 테스트는 [README](../README.md#테스트)를 참고한다. 시즌 전체는 `godot --headless --path . -- --smoke --wip --season`으로 확인한다.
 
 ## 2. 새 컴퓨터 준비
 
-1. 저장소 받기. **`main`이 최신 전체 상태**다.
+1. 시즌 1 작업 브랜치를 받는다. 새로 받는 경우:
    ```
-   git clone https://github.com/jheoninte/cctv301.git
+   git clone -b codex/season1-v7 https://github.com/jheoninte/cctv301.git
    cd cctv301
    ```
+   이미 복제한 저장소에서는 `git fetch origin` 후 `git switch codex/season1-v7`로 전환한다. 로컬 브랜치가 이미 있으면 `git pull --ff-only`로 최신 변경을 받는다.
 2. Godot 4.7.2 standard 버전 설치 (https://godotengine.org/download/archive/4.7.2-stable/). .NET 버전은 필요 없다.
 3. Godot에서 `project.godot`를 열고 첫 임포트가 끝나면 F5로 실행. 첫 임포트는 영상·이미지가 많아 몇 분 걸린다.
 4. 영상·폰트 작업을 할 때만: ffmpeg(libtheora, libvorbis 포함)와 Python 3 (`pip install fonttools`).

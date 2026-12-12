@@ -1,0 +1,398 @@
+{
+  "id": "case08",
+  "title": "点検業者",
+  "subtitle": "CASE 08",
+  "date": "2027/02/26",
+  "briefing": [
+    "管理会社からの依頼です。",
+    "2月26日の午前、設備点検を名乗る二人組が、2階と3階の部屋を回ったという連絡がありました。",
+    "この日時に、管理会社が共用部の設備点検を依頼した記録はありません。",
+    "その後、ドアの横に小さなシールが貼られている部屋があります。二人組が何をしていたのか、映像で確かめてください。"
+  ],
+  "cameras": [
+    {
+      "id": "C7",
+      "label": "CAM-07",
+      "name": "2F 外廊下"
+    },
+    {
+      "id": "C2",
+      "label": "CAM-02",
+      "name": "3F 外廊下"
+    },
+    {
+      "id": "C1",
+      "label": "CAM-01",
+      "name": "エントランス"
+    }
+  ],
+  "slots": [
+    "2/26 11:00",
+    "2/26 11:20",
+    "2/27 01:50",
+    "2/27 14:00"
+  ],
+  "clips": [
+    {
+      "id": "01",
+      "camera": "C7",
+      "slot": 0,
+      "datetime": "2027-02-26T11:00:00",
+      "duration": 14,
+      "desc": "二人組は消火器を通り過ぎる。203号室では住人が出る。204号室は応答がなく、男がドアの横にシールを貼る。手帳のページには「102」。",
+      "anomalies": [
+        {
+          "clue": "skip_2f",
+          "start": 0,
+          "end": 3
+        },
+        {
+          "clue": "sticker_2f",
+          "start": 3.1,
+          "end": 10
+        },
+        {
+          "clue": "note_first",
+          "start": 10.1,
+          "end": 14
+        }
+      ]
+    },
+    {
+      "id": "02",
+      "camera": "C2",
+      "slot": 0,
+      "datetime": "2027-02-26T11:00:00",
+      "duration": 8,
+      "desc": "3階の外廊下。",
+      "anomalies": []
+    },
+    {
+      "id": "03",
+      "camera": "C1",
+      "slot": 0,
+      "datetime": "2027-02-26T11:00:00",
+      "duration": 8,
+      "desc": "郵便受けにガス点検の案内が入る。",
+      "anomalies": [
+        {
+          "clue": "gas_notice",
+          "start": 2,
+          "end": 6
+        }
+      ]
+    },
+    {
+      "id": "04",
+      "camera": "C7",
+      "slot": 1,
+      "datetime": "2027-02-26T11:20:00",
+      "duration": 8,
+      "desc": "静かな2階の外廊下。",
+      "anomalies": []
+    },
+    {
+      "id": "05",
+      "camera": "C2",
+      "slot": 1,
+      "datetime": "2027-02-26T11:20:00",
+      "duration": 8,
+      "desc": "二人組は3階でも設備を通り過ぎ、応答がないドアの横にシールを貼る。",
+      "anomalies": [
+        {
+          "clue": "skip_3f",
+          "start": 0,
+          "end": 3
+        },
+        {
+          "clue": "sticker_3f",
+          "start": 3.1,
+          "end": 8
+        }
+      ]
+    },
+    {
+      "id": "06",
+      "camera": "C1",
+      "slot": 1,
+      "datetime": "2027-02-26T11:20:00",
+      "duration": 8,
+      "desc": "二人組が正面玄関から出ていく。",
+      "anomalies": []
+    },
+    {
+      "id": "07",
+      "camera": "C7",
+      "slot": 2,
+      "datetime": "2027-02-27T01:50:00",
+      "duration": 8,
+      "desc": "静かな2階の外廊下。",
+      "anomalies": []
+    },
+    {
+      "id": "08",
+      "camera": "C2",
+      "slot": 2,
+      "datetime": "2027-02-27T01:50:00",
+      "duration": 8,
+      "desc": "静かな3階の外廊下。",
+      "anomalies": []
+    },
+    {
+      "id": "09",
+      "camera": "C1",
+      "slot": 2,
+      "datetime": "2027-02-27T01:50:00",
+      "duration": 8,
+      "desc": "私服の男が正面のガラスの外に立ち、建物を見ている。",
+      "anomalies": [
+        {
+          "clue": "night_visit",
+          "start": 2,
+          "end": 6
+        }
+      ]
+    },
+    {
+      "id": "10",
+      "camera": "C7",
+      "slot": 3,
+      "datetime": "2027-02-27T14:00:00",
+      "duration": 8,
+      "desc": "私服の男がシールを確かめて手帳を開く。「102」の横に「2:15」。",
+      "anomalies": [
+        {
+          "clue": "note_second",
+          "start": 3,
+          "end": 8
+        }
+      ]
+    },
+    {
+      "id": "11",
+      "camera": "C2",
+      "slot": 3,
+      "datetime": "2027-02-27T14:00:00",
+      "duration": 8,
+      "desc": "静かな3階の外廊下。",
+      "anomalies": []
+    },
+    {
+      "id": "12",
+      "camera": "C1",
+      "slot": 3,
+      "datetime": "2027-02-27T14:00:00",
+      "duration": 8,
+      "desc": "私服の男が、住人の後ろからエントランスを通る。",
+      "anomalies": []
+    }
+  ],
+  "clues": [
+    {
+      "id": "skip_2f",
+      "title": "2階の設備を素通り",
+      "text": "二人組は消火器と感知器を調べず、部屋のドアへ向かう。",
+      "clip": "01"
+    },
+    {
+      "id": "sticker_2f",
+      "title": "203と204の違い",
+      "text": "203号室では住人が応答した。204号室では応答がなく、シールが貼られた。",
+      "clip": "01"
+    },
+    {
+      "id": "note_first",
+      "title": "一日目の手帳",
+      "text": "同じページの左側に「102」。その横にはまだ数字がない。",
+      "clip": "01",
+      "image": "res://assets/keyframes/case08/note_first.png"
+    },
+    {
+      "id": "gas_notice",
+      "title": "ガス点検の案内",
+      "text": "郵便受けに別の日付のガス点検の案内が入っている。",
+      "clip": "03",
+      "red_herring": true
+    },
+    {
+      "id": "skip_3f",
+      "title": "3階の設備を素通り",
+      "text": "3階でも消火器と感知器を調べていない。",
+      "clip": "05"
+    },
+    {
+      "id": "sticker_3f",
+      "title": "3階でも同じ印",
+      "text": "応答があったドアには貼らず、応答がなかったドアに貼った。",
+      "clip": "05"
+    },
+    {
+      "id": "night_visit",
+      "title": "深夜の男",
+      "text": "点検を名乗った男と同じ眼鏡の人物が、私服で建物の前に立つ。",
+      "clip": "09"
+    },
+    {
+      "id": "note_second",
+      "title": "二日目の手帳",
+      "text": "同じページの「102」の横に「2:15」が書き足されている。",
+      "clip": "10",
+      "image": "res://assets/keyframes/case08/note_second.png"
+    }
+  ],
+  "report": {
+    "questions": [
+      {
+        "id": "inspect",
+        "topic": "二人組の点検",
+        "prompt": "二人組は本当に設備を点検していた？",
+        "options": [
+          {
+            "id": "choice_0",
+            "label": "点検していた"
+          },
+          {
+            "id": "choice_1",
+            "label": "設備を調べずに部屋を回っていた"
+          },
+          {
+            "id": "choice_2",
+            "label": "映像に二人組は映っていない"
+          }
+        ],
+        "miss": "2階と3階で設備の前を通るときの二人に注目しよう。",
+        "hint_clips": [
+          "01",
+          "05"
+        ]
+      },
+      {
+        "id": "sticker",
+        "topic": "ステッカーの用途",
+        "prompt": "映像から見て、ステッカーは何のためと考えるのが最も自然？",
+        "options": [
+          {
+            "id": "choice_0",
+            "label": "点検完了の表示"
+          },
+          {
+            "id": "choice_1",
+            "label": "広告"
+          },
+          {
+            "id": "choice_2",
+            "label": "応答がなかった部屋の印"
+          }
+        ],
+        "miss": "ドアが開いた部屋と開かなかった部屋を比べよう。",
+        "hint_clips": [
+          "01",
+          "05"
+        ]
+      },
+      {
+        "id": "note",
+        "topic": "二日目の手帳",
+        "prompt": "二日目、手帳の何号室の横に、何時が書き足されていた？",
+        "options": [
+          {
+            "id": "choice_0",
+            "label": "102号室の横に2:15"
+          },
+          {
+            "id": "choice_1",
+            "label": "102号室の横に14:00"
+          },
+          {
+            "id": "choice_2",
+            "label": "202号室の横に2:15"
+          }
+        ],
+        "miss": "二日分の手帳の同じページを比べよう。",
+        "hint_clips": [
+          "01",
+          "10"
+        ]
+      }
+    ]
+  },
+  "solution": {
+    "answers": {
+      "inspect": "choice_1",
+      "sticker": "choice_2",
+      "note": "choice_0"
+    },
+    "evidence": {
+      "inspect": [
+        "skip_2f",
+        "skip_3f"
+      ],
+      "sticker": [
+        "sticker_2f",
+        "sticker_3f"
+      ],
+      "note": [
+        "note_first",
+        "note_second"
+      ]
+    }
+  },
+  "verdicts": {
+    "correct": {
+      "title": "真相解明",
+      "text": "映像と証拠をもとに、報告書をまとめました。"
+    },
+    "partial": {
+      "title": "一部正解",
+      "text": "映像を見直し、報告書を確かめてください。"
+    },
+    "partial_evidence": {
+      "title": "証拠不足",
+      "text": "結論を裏付ける映像を確かめてください。"
+    },
+    "wrong": {
+      "title": "結論に誤り",
+      "text": "映像に記録された事実をもう一度確かめてください。"
+    }
+  },
+  "hints": {
+    "wrong": [
+      "01",
+      "05",
+      "10"
+    ],
+    "partial": [
+      "01",
+      "05",
+      "10"
+    ],
+    "partial_evidence": [
+      "01",
+      "05",
+      "10"
+    ]
+  },
+  "epilogue": [
+    "管理会社は映像と調査報告を警察に渡した。",
+    "なぜ手帳には、102号室の横に「2:15」と書かれていたのか。"
+  ],
+  "reconstruction": [
+    {
+      "clip": "01",
+      "text": "映像では、応答がなかった部屋に印をつけていた。"
+    },
+    {
+      "clip": "05",
+      "text": "3階でも同じことをしている。"
+    },
+    {
+      "clip": "09",
+      "text": "夜中に男が建物の前に立った。"
+    },
+    {
+      "clip": "10",
+      "text": "一日目の手帳には「102」だけ。夜中に男が建物の前に立ったその日の午後、手帳には「2:15」が書き足されていた。"
+    }
+  ],
+  "representative_date": "2027/02/28"
+}

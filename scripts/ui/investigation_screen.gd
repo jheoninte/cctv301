@@ -6,6 +6,7 @@ extends ScreenBase
 ##   evidence board
 
 var player: ClipPlayer
+var _bracket: BracketFrame
 var current_camera := ""
 var current_slot := 0
 
@@ -32,6 +33,7 @@ var _mark_btn: Button
 var _hint_btn: Button
 var _hint: Control
 var _hint_ad_pending := false
+var _flying_photo: PanelContainer
 var _camera_text := {}  # camera id -> base button text (★ is added on top)
 var _report_btn: Button
 var _cams_row: Control
@@ -43,7 +45,11 @@ const SEEK_STEP_SECONDS := 1.0
 
 func _ready() -> void:
 	# Acts 2 and 3 get a darker night loop so ten cases do not share one track.
-	Bgm.play("investigation" if Store.act_of(GameState.case_id) <= 1 else "investigation_night")
+	var act := Store.act_of(GameState.case_id)
+	var track := "investigation" if act <= 1 else "investigation_night"
+	if act == 3 and Bgm.has_track("investigation_snow"):
+		track = "investigation_snow"
+	Bgm.play(track)
 	var c := GameState.case_data
 	var root := UiKit.vbox(14)
 	add_child(UiKit.screen_margin(root, 20))
@@ -98,7 +104,8 @@ func _ready() -> void:
 			GameState.mark_clip_completed(current_clip())
 			_refresh_slots())
 	monitor.add_child(player)
-	player.add_child(BracketFrame.new())
+	_bracket = BracketFrame.new()
+	player.add_child(_bracket)
 	root.add_child(monitor)
 	root.resized.connect(func():
 		# Preserve the portrait monitor size on wider viewports so the evidence
@@ -222,8 +229,13 @@ func _ready() -> void:
 	var group := ButtonGroup.new()
 	for cam in c.cameras:
 		var cam_text := "%s\n%s" % [cam.get("label", ""), cam.get("name", "")]
+		var full_caption := cam_text
+		if c.cameras.size() > 4:
+			cam_text = str(cam.get("label", ""))
 		var cam_id := str(cam.get("id", ""))
 		var b := UiKit.button(cam_text, 170)
+		b.tooltip_text = full_caption
+		b.accessibility_name = full_caption
 		b.add_theme_font_size_override("font_size", UiKit.text_px(19))
 		b.toggle_mode = true
 		b.button_group = group
@@ -239,6 +251,9 @@ func _ready() -> void:
 		b.add_theme_constant_override("h_separation", 6)
 		ConsoleStyle.style_button(b, ConsoleStyle.panel(ConsoleStyle.EDGE, 0.0, ConsoleStyle.PANEL, 6, 8),
 			ConsoleStyle.panel(ConsoleStyle.CYAN, 0.45, Color(0.06, 0.2, 0.22, 0.96), 6, 8))
+		if cam.get("archive", false):
+			ConsoleStyle.style_button(b, ConsoleStyle.panel(UiKit.HINT, 0.65, ConsoleStyle.PANEL, 6, 8),
+				ConsoleStyle.panel(UiKit.HINT, 1.0, ConsoleStyle.PANEL_HI, 6, 8))
 		b.add_theme_color_override("font_color", ConsoleStyle.TEXT_DIM)
 		b.add_theme_color_override("font_pressed_color", ConsoleStyle.TEXT)
 		b.add_theme_color_override("font_hover_pressed_color", ConsoleStyle.TEXT)
@@ -258,7 +273,7 @@ func _ready() -> void:
 	grid.add_theme_constant_override("h_separation", 10)
 	grid.add_theme_constant_override("v_separation", 10)
 	for i in c.slots.size():
-		var b := UiKit.button(c.slot_time(i), 64)
+		var b := UiKit.button(c.slot_display(i), 64)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.add_theme_font_size_override("font_size", UiKit.text_px(26))
 		if UiKit.mono_font():
@@ -400,14 +415,31 @@ func select(camera_id: String, slot: int) -> void:
 	elif guide_step in ["watch", "mark", "rewind"] and (camera_id != current_camera or slot != current_slot):
 		end_guide()
 	var c := GameState.case_data
+	if c.clip_at(camera_id, slot).is_empty():
+		for available in c.slots.size():
+			if not c.clip_at(camera_id, available).is_empty():
+				slot = available
+				break
+		if c.clip_at(camera_id, slot).is_empty():
+			return
+	if camera_id != current_camera or slot != current_slot:
+		_clear_flying_photo()
+		_dismiss_toast()
 	current_camera = camera_id
 	current_slot = slot
 	var clip := c.clip_at(camera_id, slot)
+	var camera := c.camera(camera_id)
+	_bracket.color = ConsoleStyle.GOLD if camera.get("archive", false) else ConsoleStyle.CYAN
+	_bracket.queue_redraw()
 	var video := c.video_path(clip)
 	# Placeholder clips have nothing to see, so they always show the description.
 	var caption := GameState.debug_captions or video == "" or video.contains("/_placeholder/")
-	player.set_clip(clip, c.camera(camera_id), c.slot_time(slot), str(c.raw.get("date", "")),
+	player.set_clip(clip, camera, c.slot_time(slot, camera_id), str(c.raw.get("date", "")),
 		video, c.keyframe_path(camera_id), caption)
+	var has_recording := not bool(clip.get("no_signal", false))
+	_mark_btn.disabled = not has_recording
+	_play_btn.disabled = not has_recording
+	_seek.editable = has_recording
 	GameState.mark_viewed(clip)
 	# Shrinking the range can emit value_changed if the old thumb would be clamped.
 	_seek.set_value_no_signal(0.0)
@@ -548,6 +580,8 @@ func _on_seek_end(_changed: bool) -> void:
 
 
 func _on_mark() -> void:
+	if current_clip().get("no_signal", false):
+		return
 	var snap := player.snapshot()
 	var r := GameState.mark(current_clip(), player.get_time())
 	match r["status"]:
@@ -577,7 +611,10 @@ func _on_mark() -> void:
 			Haptics.play("miss")
 			Sfx.play("mark_none")
 			player.flash(UiKit.ALERT, false)
-			_show_toast(UiText.t("mark_near" if r["status"] == "near" else "mark_none"), UiKit.HINT)
+			var feedback := "mark_near" if r["status"] == "near" else "mark_none"
+			if player.get_length() > 0.0 and player.get_time() >= player.get_length():
+				feedback = "mark_rewind_end"
+			_show_toast(UiText.t(feedback), UiKit.HINT)
 			if guide_step == "mark":
 				_guide_rewind()
 
@@ -586,7 +623,9 @@ func _on_mark() -> void:
 func _photo_fly(photo: Texture2D, caption: String) -> void:
 	if photo == null:
 		return
+	_clear_flying_photo()
 	var frame := PanelContainer.new()
+	_flying_photo = frame
 	frame.add_theme_stylebox_override("panel", UiKit.box(Color("efeae0"), 4, 10))
 	frame.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
 	var v := UiKit.vbox(6)
@@ -613,7 +652,7 @@ func _photo_fly(photo: Texture2D, caption: String) -> void:
 	frame.add_child(white)
 	var target := _board.get_global_rect()
 	var dest := Vector2(target.position.x + 40, target.position.y) - frame.size / 2.0 + Vector2(frame.size.x * 0.25, 0)
-	var tw := create_tween()
+	var tw := frame.create_tween()
 	tw.tween_property(white, "color:a", 0.0, 0.25)
 	tw.parallel().tween_property(frame, "scale", Vector2(0.95, 0.95), 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.parallel().tween_property(frame, "rotation", deg_to_rad(randf_range(-6.0, 6.0)), 0.35)
@@ -622,6 +661,13 @@ func _photo_fly(photo: Texture2D, caption: String) -> void:
 	tw.parallel().tween_property(frame, "scale", Vector2(0.3, 0.3), 0.45).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	tw.parallel().tween_property(frame, "modulate:a", 0.0, 0.45).set_delay(0.2)
 	tw.tween_callback(frame.queue_free)
+
+
+func _clear_flying_photo() -> void:
+	if is_instance_valid(_flying_photo):
+		_flying_photo.hide()
+		_flying_photo.queue_free()
+	_flying_photo = null
 
 
 func _refresh_slots() -> void:
@@ -642,13 +688,14 @@ func _refresh_slots() -> void:
 		if GameState.clip_has_found_clue(clip):
 			marks += "◆"
 		var b := _slot_buttons[i]
+		b.disabled = clip.is_empty()
 		var clip_id := str(clip.get("id", ""))
 		var seen := GameState.viewed_clips.has(clip_id)
 		var complete := GameState.completed_clips.has(clip_id)
 		var status := "clip_watch_complete" if complete else ("clip_watch_started" if seen else "clip_watch_new")
 		if seen and not GameState.clip_has_found_clue(clip):
 			marks += "●" if complete else "○"
-		b.text = c.slot_time(i) + ((" " + marks) if marks != "" else "")
+		b.text = c.slot_display(i, current_camera) + ((" " + marks) if marks != "" else "")
 		b.tooltip_text = UiText.t(status)
 		b.accessibility_name = b.text + " " + b.tooltip_text
 		var cur := i == current_slot
@@ -841,7 +888,7 @@ func show_clue_detail(clue_id: String) -> void:
 	var box := UiKit.vbox(18)
 	box.add_child(UiKit.story_label("◆ " + str(clue.get("title", "")), 32, UiKit.ACCENT))
 	box.add_child(UiKit.label("%s %s  %s" % [cam.get("label", ""), cam.get("name", ""),
-		c.slot_time(int(clip.get("slot", 0)))], 22, UiKit.TEXT_DIM))
+		c.slot_display(int(clip.get("slot", 0)), str(clip.get("camera", "")))], 22, UiKit.TEXT_DIM))
 	box.add_child(UiKit.story_label(str(clue.get("text", "")), 26))
 	var go := _footage_link_button()
 	go.name = "ToClipButton"
@@ -875,8 +922,7 @@ func open_hint() -> void:
 	if _hint_ad_pending:
 		return
 	_close_hint()
-	var box := UiKit.vbox(18)
-	box.add_child(UiKit.story_label("★ " + UiText.t("hint_title"), 32, UiKit.HINT))
+	var box := _hint_content()
 	var clue_id := GameState.next_hint_clue()
 	var entitled := Store.no_ads()
 	if clue_id == "":
@@ -896,10 +942,6 @@ func open_hint() -> void:
 		go.add_theme_constant_override("h_separation", 12)
 		go.pressed.connect(_on_hint_go)
 		box.add_child(go)
-	var close := ConsoleStyle.action_icon("close", UiText.t("close"))
-	close.pressed.connect(_close_hint)
-	close.size_flags_horizontal = Control.SIZE_SHRINK_END
-	box.add_child(close)
 	_hint = _modal(box, _close_hint)
 
 
@@ -949,21 +991,33 @@ func give_hint(clue_id: String) -> void:
 	Haptics.play("switch")
 	_refresh_slots()
 	_close_hint()
-	var box := UiKit.vbox(18)
-	box.add_child(UiKit.story_label("★ " + UiText.t("hint_title"), 32, UiKit.HINT))
+	var box := _hint_content()
 	box.add_child(UiKit.story_label(UiText.t("hint_point") % [cam.get("label", ""), cam.get("name", ""),
-		c.slot_time(slot)], 26))
+		c.slot_display(slot, cam_id)], 26))
 	var go := _footage_link_button()
 	go.name = "HintToClipButton"
 	go.pressed.connect(func():
 		_close_hint()
 		select(cam_id, slot))
 	box.add_child(go)
-	var close := ConsoleStyle.action_icon("close", UiText.t("close"))
-	close.pressed.connect(_close_hint)
-	close.size_flags_horizontal = Control.SIZE_SHRINK_END
-	box.add_child(close)
 	_hint = _modal(box, _close_hint)
+
+
+func _hint_content() -> VBoxContainer:
+	var box := UiKit.vbox(18)
+	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", 12)
+	var title := UiKit.story_label("★ " + UiText.t("hint_title"), 32, UiKit.HINT)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	header.add_child(title)
+	var close := ConsoleStyle.action_icon("close", UiText.t("close"))
+	close.name = "CloseHint"
+	close.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	close.pressed.connect(_close_hint)
+	header.add_child(close)
+	box.add_child(header)
+	return box
 
 
 func _footage_link_button() -> Button:

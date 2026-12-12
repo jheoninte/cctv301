@@ -15,7 +15,10 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--shots="):
 			shots_dir = arg.trim_prefix("--shots=")
-	_run.call_deferred()
+	if "--season" in OS.get_cmdline_user_args():
+		_run_season.call_deferred()
+	else:
+		_run.call_deferred()
 
 
 func _fail(msg: String) -> void:
@@ -26,6 +29,123 @@ func _fail(msg: String) -> void:
 func _frames(n: int = 2) -> void:
 	for i in n:
 		await get_tree().process_frame
+
+
+func _run_season() -> void:
+	if not "--wip" in OS.get_cmdline_user_args():
+		return _fail("season verification requires --wip")
+	Settings.solved.clear()
+	Settings.ranks.clear()
+	Settings.tutorial_done = true
+	Settings.report_tutorial_done = true
+	Settings.review_asked = ["case01", "case02"]
+	var smoke_id := OS.get_process_id()
+	var progress_path := "user://season_smoke_progress_%d.cfg" % smoke_id
+	GameState.save_path = progress_path
+	GameState.photo_dir = "user://season_smoke_photos_%d" % smoke_id
+	GameState.persist = true
+	main.go("cases")
+	await _frames()
+	main.current.open_case("case01")
+	for case_index in Store.cases.size():
+		await _frames()
+		var entry: Dictionary = Store.cases[case_index]
+		var id := str(entry["id"])
+		if main.current_name != "briefing" or GameState.case_id != id:
+			return _fail("season did not reach briefing for " + id)
+		if case_index + 1 < Store.cases.size() and Store.case_unlocked(Store.cases[case_index + 1]):
+			return _fail("next case unlocked before solving " + id)
+		main.current.find_child("GoButton", true, false).pressed.emit()
+		await _frames()
+		var inv = main.current
+		if id in ["case09", "case10"] and Bgm.has_track("investigation_snow") and Bgm.current != "investigation_snow":
+			return _fail("act 3 did not play the new investigation track")
+		if id == "case10":
+			var date_label := main.find_child("RecordingDate", true, false) as Label
+			if date_label == null or date_label.text != "2027/03/14":
+				return _fail("case10 recording date: " + (date_label.text if date_label else "missing"))
+		var solution: Dictionary = GameState.case_data.raw["solution"]
+		var report_clues := {}
+		for qid in solution["evidence"]:
+			for clue_id in solution["evidence"][qid].slice(0, 2):
+				report_clues[clue_id] = true
+		for clip in GameState.case_data.clips:
+			for anomaly in clip.get("anomalies", []):
+				if not report_clues.has(anomaly["clue"]):
+					continue
+				inv.select(str(clip["camera"]), int(clip["slot"]))
+				if anomaly.get("requires_full_view", false):
+					await inv.player.finished
+				else:
+					inv.player.pause()
+					inv.player.seek((float(anomaly["start"]) + float(anomaly["end"])) * 0.5)
+				inv._on_mark()
+		if GameState.found_clues.size() != report_clues.size():
+			return _fail("could not collect the report clues for " + id)
+		if id == "case10":
+			await _shot("case10-archive")
+		main.go("report")
+		await _frames()
+		var report = main.current
+		for qid in solution["answers"]:
+			report.choose_answer(qid, solution["answers"][qid])
+			var picks: Array = solution["evidence"][qid].slice(0, 2)
+			for i in picks.size():
+				report.set_evidence(qid, i, picks[i])
+		if id == "case09":
+			# Reload the case from disk with the half-finished screen closed.
+			var draft := GameState.report_evidence.duplicate(true)
+			if not GameState.start_case(str(entry["path"])):
+				return _fail("case09 could not reload during resume test")
+			if GameState.report_evidence != draft or not GameState.found_clues.has("gap_0222"):
+				return _fail("case09 archive evidence or report draft was lost on reload")
+			main.go("report")
+			await _frames()
+			report = main.current
+		report._on_submit()
+		await _frames()
+		if main.current_name != "verdict" or GameState.last_verdict.get("result") != "correct":
+			return _fail("report did not solve " + id + ": " + str(GameState.last_verdict.get("result")))
+		if not Settings.solved.has(id):
+			return _fail("solved case was not recorded: " + id)
+		main.current.skip_recap()
+		if id in ["case09", "case10"]:
+			var expected_cue := "confession" if id == "case09" else "finale_epilogue"
+			if Bgm.has_track(expected_cue):
+				await get_tree().create_timer(0.7).timeout
+				if Bgm.current != expected_cue:
+					return _fail("solved " + id + " did not play " + expected_cue)
+		if id == "case10":
+			await _shot("finale-verdict")
+		main.current.next_button.pressed.emit()
+		await _frames()
+		if id in ["case04", "case08"]:
+			if main.current_name != "interlude":
+				return _fail("missing act transition after " + id)
+			if id == "case08" and Bgm.has_track("interlude_act3") and Bgm.current != "interlude_act3":
+				return _fail("the act 3 interlude did not play its track")
+			main.current.find_child("NextButton", true, false).pressed.emit()
+		elif id == "case10":
+			var heading := main.current.find_child("SeasonComplete", true, false) as Label
+			if main.current_name != "ending" or heading == null:
+				return _fail("final verdict did not open the ending")
+			if Bgm.has_track("ending") and Bgm.current != "ending":
+				return _fail("ending did not play its track")
+			if heading.get_line_count() != 1:
+				return _fail("ending title wrapped unexpectedly")
+			await _shot("season-ending")
+			main.current.find_child("FilesButton", true, false).pressed.emit()
+	await _frames()
+	if main.current_name != "cases" or Settings.solved.size() != 10 or not Store.next_open_case().is_empty():
+		return _fail("completed season did not return to the files")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(progress_path))
+	var photos := DirAccess.open(GameState.photo_dir)
+	if photos != null and photos.get_files().is_empty():
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(GameState.photo_dir))
+	Bgm.stop(0.05)
+	print("SEASON SMOKE OK (10 solved cases, archive resume, ending)")
+	await get_tree().create_timer(2.0).timeout
+	get_tree().quit(0)
 
 
 func _pointer_button(point: Vector2, pressed: bool) -> void:
@@ -65,7 +185,7 @@ func _shot(shot_name: String) -> void:
 	while main._dark != null and main._dark.modulate.a > 0.02:
 		await get_tree().process_frame
 	# ...and any screen effect (file cover, REC, ...) is gone.
-	while main.get_children().any(func(c: Node): return c.name.begins_with("Transition_")):
+	while not get_tree().get_nodes_in_group("screen_transition").is_empty():
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	DirAccess.make_dir_recursive_absolute(shots_dir)
@@ -193,6 +313,15 @@ func _run() -> void:
 	if toast.anchor_top <= 0.5 or toast.mouse_filter != Control.MOUSE_FILTER_IGNORE \
 			or toast_label.mouse_filter != Control.MOUSE_FILTER_IGNORE:
 		return _fail("toast position or input handling is wrong")
+	var fading_toast: Tween = main.current._toast_timer
+	fading_toast.pause()
+	var hold_time := clampf(2.3 + UiText.t("purchase_failed").length() * 0.028, 2.6, 4.5)
+	fading_toast.custom_step(hold_time + ScreenBase.TOAST_FADE_SECONDS * 0.5)
+	if not toast.visible or toast.modulate.a <= 0.0 or toast.modulate.a >= 1.0:
+		return _fail("toast did not fade before hiding")
+	Store.purchase_finished.emit(Store.NO_ADS, false, "test")
+	if not toast.visible or not is_equal_approx(toast.modulate.a, 1.0):
+		return _fail("replacement toast was not fully opaque")
 	await main.current._toast_timer.finished
 	if toast.visible:
 		return _fail("purchase failure toast did not dismiss")
@@ -377,6 +506,7 @@ func _run() -> void:
 		return _fail("first report did not highlight an available evidence slot")
 	if main.current._submission_feedback() != (UiText.t("submit_find_more") % 1):
 		return _fail("one-clue report did not say how many more clues to find")
+	var draft_before_picker := GameState.report_evidence.duplicate(true)
 	await _shot("4d_report_tutorial")
 	guided_slot.pressed.emit()
 	await _frames()
@@ -384,15 +514,45 @@ func _run() -> void:
 	if main.current.find_child("EvidenceGrid", true, false) != null or Settings.report_tutorial_done:
 		return _fail("closing the picker completed the report tutorial")
 	guided_slot.pressed.emit()
+	await _frames()
+	var tutorial_confirm := main.current.find_child("ConfirmEvidence", true, false) as Button
+	if tutorial_confirm == null or not tutorial_confirm.disabled:
+		return _fail("evidence confirmation was enabled with no photos")
+	var collection_notice := main.current.find_child("EvidencePickFeedback", true, false) as Label
+	await _tap_at(tutorial_confirm.get_global_rect().get_center())
+	if collection_notice == null or collection_notice.text != L10n.keep_tail(UiText.t("evidence_collect_more") % 1):
+		return _fail("picker footer did not explain that another clue must be found")
 	var tutorial_card := main.current.find_child("Pick_" + GameState.found_clues[0], true, false) as Button
 	if tutorial_card == null:
 		return _fail("collected evidence missing from the first report picker")
 	tutorial_card.pressed.emit()
 	if Settings.report_tutorial_done:
 		return _fail("selecting a photo before confirmation completed the tutorial")
-	main.current.find_child("ConfirmEvidence", true, false).pressed.emit()
-	if not Settings.report_tutorial_done or GameState.report_evidence.is_empty():
-		return _fail("attaching evidence did not complete the report tutorial")
+	if not tutorial_confirm.disabled:
+		return _fail("evidence confirmation was enabled with one photo")
+	await _tap_at(tutorial_confirm.get_global_rect().get_center())
+	if collection_notice.text != L10n.keep_tail(UiText.t("evidence_collect_more") % 1) \
+			or main.current.find_child("EvidenceGrid", true, false) == null \
+			or Settings.report_tutorial_done or GameState.report_evidence != draft_before_picker:
+		return _fail("one-photo confirmation tap did not keep the picker open and prompt for one photo")
+	main.go("investigation")
+	await _frames()
+	inv = main.current
+	inv.select("C3", 3)
+	inv.player.pause()
+	inv.player.seek(4.2)
+	inv._on_mark()
+	main.go("report")
+	await _frames()
+	main.current.open_picker("what")
+	for id in GameState.found_clues:
+		main.current.pick(id)
+	var ready_confirm := main.current.find_child("ConfirmEvidence", true, false) as Button
+	if ready_confirm == null or ready_confirm.disabled:
+		return _fail("evidence confirmation was disabled with both photos")
+	ready_confirm.pressed.emit()
+	if not Settings.report_tutorial_done or (GameState.report_evidence.get("what", []) as Array).size() != 2:
+		return _fail("two-photo confirmation did not save evidence and complete the tutorial")
 	GameState.report_evidence.clear()
 	main.go("investigation")
 	await _frames()
@@ -413,6 +573,16 @@ func _run() -> void:
 	var hint_go: Button = inv.find_child("HintGoButton", true, false)
 	if hint_go == null or hint_go.text != UiText.t("hint_watch_ad"):
 		return _fail("free investigation hint did not offer a rewarded ad")
+	var hint_close := inv.find_child("CloseHint", true, false) as Button
+	if hint_close == null or hint_close.get_global_rect().end.y > hint_go.get_global_rect().position.y:
+		return _fail("hint close button is not in the header")
+	hint_close.pressed.emit()
+	await _frames()
+	if is_instance_valid(inv._hint):
+		return _fail("hint header close button did not dismiss the popup")
+	inv.open_hint()
+	await _frames()
+	hint_go = inv.find_child("HintGoButton", true, false) as Button
 	hint_go.pressed.emit()
 	await _frames()
 	var hint_clip := GameState.case_data.clip_by_id(str(GameState.case_data.clue(hint_clue).get("clip", "")))
@@ -455,13 +625,19 @@ func _run() -> void:
 	var c: CaseData = GameState.case_data
 	for cam in c.cameras:
 		for s in c.slots.size():
+			var previous_photo: PanelContainer = inv._flying_photo
 			inv.select(str(cam["id"]), s)
+			if is_instance_valid(previous_photo) and previous_photo.visible:
+				return _fail("the previous evidence photo covered the newly selected clip")
 			await _frames(1)
 			var anomalies: Array = inv.current_clip().get("anomalies", [])
 			if not anomalies.is_empty():
 				inv.player.seek(float(anomalies[0].get("start", 0.0)) + 0.1)
 			var before := GameState.found_clues.size()
 			inv._on_mark()
+			if GameState.found_clues.size() > before and L10n.current() == "ko":
+				if inv._mark_btn.text.replace("\u2060", "") != "증거를 기록" or not inv._toast_label.text.begins_with(L10n.keep_words("기록: ")):
+					return _fail("Korean evidence button or record confirmation uses the old wording")
 			if before == 0 and GameState.found_clues.size() == 1 and shots_dir != "":
 				await get_tree().create_timer(0.4).timeout
 				await _shot("3a_photo")
@@ -594,6 +770,12 @@ func _run() -> void:
 	inv._tutorial.queue_free()
 
 	# Wrong report -> hints -> back to investigation.
+	inv.select("C1", 4)
+	inv.player.pause()
+	inv.player.seek(inv.player.get_length())
+	inv._on_mark()
+	if inv._toast_label.text != _label_text("mark_rewind_end"):
+		return _fail("a late mark at the end of the clip does not suggest rewinding")
 	main.go("report")
 	await _frames()
 	var rep = main.current
@@ -625,6 +807,15 @@ func _run() -> void:
 	var free_card: Button = grid.find_child("Pick_small_bag", true, false)
 	if used_card == null or not used_card.button_pressed or free_card == null or free_card.button_pressed:
 		return _fail("evidence picker did not preselect the saved photo")
+	var partial_confirm := grid.find_child("ConfirmEvidence", true, false) as Button
+	if partial_confirm == null or not partial_confirm.disabled:
+		return _fail("an incomplete saved pair was allowed to confirm")
+	var footer_notice := grid.find_child("EvidencePickFeedback", true, false) as Label
+	var picker_scroll := grid.find_children("*", "ScrollContainer", true, false)[0] as ScrollContainer
+	await _tap_at(partial_confirm.get_global_rect().get_center())
+	if footer_notice == null or footer_notice.text != L10n.keep_tail(UiText.t("evidence_pick_more") % 1) \
+			or footer_notice.get_global_rect().position.y < picker_scroll.get_global_rect().end.y:
+		return _fail("picker footer did not prompt for the missing photo below the grid")
 	if shots_dir != "":
 		await get_tree().create_timer(0.4).timeout
 	await _shot("4c_report_grid")
@@ -633,10 +824,9 @@ func _run() -> void:
 	if not is_instance_valid(grid) or rep._evidence["what"] != ["bigger_bag", ""]:
 		return _fail("a pending selection closed the picker or changed the draft")
 	var picks_count := grid.find_child("EvidencePickCount", true, false) as Label
-	if picks_count.text != UiText.t("evidence_pick_count") % [2, 2]:
-		return _fail("the picker did not count both photos")
+	if picks_count.text != UiText.t("evidence_pick_count") % [2, 2] or not footer_notice.text.is_empty() or partial_confirm.disabled:
+		return _fail("selecting both photos did not clear the guidance and enable confirmation")
 	var inspect := grid.find_child("Inspect_small_bag", true, false) as Button
-	var picker_scroll := grid.find_children("*", "ScrollContainer", true, false)[0] as ScrollContainer
 	picker_scroll.ensure_control_visible(inspect)
 	await _frames(4)
 	var picker_position := picker_scroll.scroll_vertical
@@ -659,10 +849,12 @@ func _run() -> void:
 			or rep._pending_evidence != ["bigger_bag", "small_bag"]:
 		return _fail("closing the photo preview did not preserve the picker")
 	rep.pick("door_closing")
-	if rep._pending_evidence != ["bigger_bag", "small_bag"]:
+	if rep._pending_evidence != ["bigger_bag", "small_bag"] or footer_notice.text != _label_text("evidence_pick_limit"):
 		return _fail("the picker accepted a third photo")
 	rep._picked_buttons[1].pressed.emit()
-	if free_card.button_pressed or rep._pending_evidence != ["bigger_bag"]:
+	var confirm_pick := rep.find_child("ConfirmEvidence", true, false) as Button
+	if free_card.button_pressed or rep._pending_evidence != ["bigger_bag"] or not confirm_pick.disabled \
+			or footer_notice.text != L10n.keep_tail(UiText.t("evidence_pick_more") % 1):
 		return _fail("removing a photo from the selected row did not update the grid")
 	free_card.pressed.emit()
 	rep.find_child("ConfirmEvidence", true, false).pressed.emit()
@@ -689,6 +881,25 @@ func _run() -> void:
 	await _tap_at(Vector2(8, 8))
 	if is_instance_valid(rep._preview) or rep._evidence["what"] != ["bigger_bag", "small_bag"]:
 		return _fail("closing the preview changed the report")
+	var stamps := PackedStringArray()
+	for report_slot: Button in rep._slots["what"]:
+		var stamp := report_slot.get_parent().get_node("Filled/Details/Caption/RecordedTimestamp") as Label
+		if not stamp.is_visible_in_tree() or stamp.get_global_rect().end.y > report_slot.get_global_rect().end.y:
+			return _fail("evidence timestamp is not visible inside its photo card")
+		stamps.append(stamp.text)
+	if not stamps[0].begins_with("2027/01/11\n02:30:") or not stamps[1].begins_with("2027/01/10\n22:10:"):
+		return _fail("evidence photo cards do not show their respective CCTV dates and times")
+	await _shot("4g_report_timestamps")
+	rep.open_picker("when")
+	await _frames()
+	var reuse := rep.find_child("ReuseEvidence", true, false) as Button
+	if reuse == null:
+		return _fail("the next question cannot reuse the previous evidence pair")
+	reuse.pressed.emit()
+	if rep._pending_evidence != ["bigger_bag", "small_bag"] or rep._evidence["when"] != ["", ""]:
+		return _fail("reusing photos altered the report before confirmation")
+	rep.close_picker()
+	await _frames()
 	main.current.fill({"what": "abducted", "when": "t0400", "box": "courier_took", "courier": "resident"},
 		{"what": ["bigger_bag", "small_bag"], "when": ["white_sneakers", "door_closing"],
 		"box": ["box_gone", "courier_stairs"], "courier": ["courier_return", "no_label_box"]})
@@ -765,6 +976,22 @@ func _run() -> void:
 	if (GameState.last_verdict.get("result") != "partial_evidence" or evidence_title == null
 			or evidence_title.text != _label_text("verdict_evidence_title") or _verdict_exposes_answers()):
 		return _fail("the evidence verdict exposed details or showed the wrong heading")
+	var focused_review := main.current.find_child("ReviewQuestion_box", true, false) as Button
+	if focused_review == null or main.current.find_child("ReviewQuestion_when", true, false) != null:
+		return _fail("review actions did not point exclusively to the weak question")
+	var review_topic: String = GameState.case_data.raw["report"]["questions"][2]["topic"]
+	var review_label := UiText.t("review_question") % [3, review_topic] + "\n" + UiText.t("review_evidence")
+	if focused_review.text != review_label:
+		return _fail("review action did not identify the question topic and evidence issue")
+	focused_review.pressed.emit()
+	await _frames(5)
+	if (main.current_name != "report" or GameState.report_scroll.get("question") != "box"
+			or main.current._evidence["box"] != ["box_gone", "small_bag"]
+			or main.current._answers["box"] != "resident_took"):
+		return _fail("focused review did not restore the selected question and its draft")
+	main.go("verdict")
+	await _frames()
+	GameState.report_scroll = {"question": "", "offset": draft_offset}
 	var review_report := main.current.find_child("ReviewReportButton", true, false) as Button
 	if review_report == null:
 		return _fail("the verdict has no review report action")
@@ -858,6 +1085,13 @@ func _run() -> void:
 		return _fail("rank not saved")
 	if verdict.find_child("Epilogue", true, false) == null or verdict.find_child("RankDetail", true, false) == null:
 		return _fail("solved verdict has no epilogue / rank detail")
+	var rank_summary := verdict.find_child("RankSummary", true, false) as PanelContainer
+	var verdict_rule := verdict.find_child("VerdictRankRule", true, false) as Label
+	if rank_summary == null or verdict_rule == null or not rank_summary.is_ancestor_of(verdict_rule):
+		return _fail("verdict rank criteria were not grouped with the rank details")
+	if (verdict_rule.get_global_rect().position.x - rank_summary.get_global_rect().position.x < 12.0
+			or rank_summary.get_global_rect().end.y - verdict_rule.get_global_rect().end.y < 12.0):
+		return _fail("verdict rank criteria touches the card edges")
 	if verdict.next_case().get("id", "") != "case02":
 		return _fail("no next case after case01")
 	if not Store.case_unlocked(verdict.next_case()):
@@ -947,6 +1181,12 @@ func _run() -> void:
 	# A solved case in the list asks: look at the record, or investigate again.
 	main.go("cases")
 	await _frames()
+	var solved_card := main.current.find_child("Card_case01", true, false) as PanelContainer
+	var open_card := main.current.find_child("Card_case02", true, false) as PanelContainer
+	var solved_style := solved_card.get_theme_stylebox("panel") as StyleBoxFlat
+	var open_style := open_card.get_theme_stylebox("panel") as StyleBoxFlat
+	if solved_style.bg_color == open_style.bg_color or solved_style.border_color == open_style.border_color:
+		return _fail("solved case card is not distinguished from an open case")
 	main.current.open_case("case01")
 	await _frames()
 	if main.current.find_child("SolvedChoice", true, false) == null:
@@ -989,6 +1229,13 @@ func _run() -> void:
 			Settings.solved[str(e["id"])] = true
 	if not GameState.start_case("res://data/cases/case04/case.json"):
 		return _fail("case04 did not load")
+	if L10n.current() == "ko":
+		main.go("investigation")
+		await _frames()
+		var buttons: Array[Button] = main.current._slot_buttons
+		if not buttons[2].text.replace("\u2060", "").begins_with("다음 날 10:00") \
+			or not buttons[3].text.replace("\u2060", "").begins_with("다음 날 23:50"):
+			return _fail("case04 next-day buttons should be in Korean")
 	main.go("interlude")
 	await _frames(3)
 	main.current.skip()
@@ -1053,7 +1300,53 @@ func _run() -> void:
 	inv._on_mark()
 	if not GameState.found_clues.has("nobody_came"):
 		return _fail("marking the completed observation at its final frame did not award it")
+	Settings.persist = false
+	if not GameState.start_case("res://data/cases/case09/case.json"):
+		return _fail("case09 did not load")
+	main.go("investigation")
+	await _frames()
+	inv = main.current
+	inv.select("A1", 1)
+	if inv.player.is_playing() or inv.player.get_length() != 0.0:
+		return _fail("case09 archive gap plays as footage")
+	var marks_before := GameState.wrong_marks
+	inv._on_mark()
+	if GameState.wrong_marks != marks_before:
+		return _fail("marking a recording gap penalized the player")
+	for target in [["C1", 0, 5.0], ["C1", 0, 15.0], ["A1", 0, 8.0],
+			["C9", 1, 2.0], ["C1", 3, 2.0], ["C1", 3, 6.0]]:
+		inv.select(target[0], target[1])
+		inv.player.pause()
+		inv.player.seek(target[2])
+		inv._on_mark()
+	if GameState.found_clues.size() != 6:
+		return _fail("case09 did not capture six distinct report clues")
+	main.go("report")
+	await _frames()
+	var archive_report = main.current
+	var archive_solution: Dictionary = GameState.case_data.raw["solution"]
+	archive_report._answers = archive_solution["answers"].duplicate()
+	archive_report._evidence = archive_solution["evidence"].duplicate(true)
+	archive_report._on_submit()
+	if main.current_name != "verdict" or GameState.last_verdict.get("result") != "correct":
+		return _fail("case09 report rejected the paired footage evidence")
+	if not GameState.start_case("res://data/cases/case10/case.json"):
+		return _fail("case10 did not load")
+	main.go("investigation")
+	await _frames()
+	inv = main.current
+	inv.select("C2", 2)
+	inv.select("A9", 2)
+	var archive_date := Time.get_datetime_dict_from_unix_time(inv.player.clock_unix())
+	if (inv.current_slot != 0 or not inv._slot_buttons[2].disabled
+			or not inv._slot_buttons[0].text.begins_with("02:16")
+			or archive_date.month != 3 or archive_date.day != 4):
+		return _fail("case10 archive did not restore a valid slot or its recording date")
+	inv.select("C1", 2)
+	if inv._slot_buttons[2].disabled:
+		return _fail("case10 live camera kept the archive's disabled slot")
 	print("SMOKE OK (%d clues, %d attempts)" % [clues_found, attempts])
 	# Let the verdict jingle finish so its stream is released before quitting.
-	await get_tree().create_timer(1.2).timeout
+	Bgm.stop(0.05)
+	await get_tree().create_timer(2.0).timeout
 	get_tree().quit(0)

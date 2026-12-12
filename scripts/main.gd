@@ -13,6 +13,7 @@ const SCREENS := {
 	"options": preload("res://scripts/ui/options_screen.gd"),
 	"reconstruction": preload("res://scripts/ui/reconstruction_screen.gd"),
 	"interlude": preload("res://scripts/ui/interlude_screen.gd"),
+	"ending": preload("res://scripts/ui/ending_screen.gd"),
 }
 
 var current: ScreenBase
@@ -22,6 +23,8 @@ var _dark: ColorRect
 
 
 func _ready() -> void:
+	if "--smoke" in OS.get_cmdline_user_args():
+		Settings.persist = false
 	theme = UiKit.make_theme()
 	var bg := ColorRect.new()
 	bg.color = UiKit.BG
@@ -32,6 +35,17 @@ func _ready() -> void:
 	# typing, haptics) starts only after they are answered.
 	if not Ads.consent_done:
 		await Ads.consent_finished
+	if OS.is_debug_build():
+		for arg in OS.get_cmdline_user_args():
+			if arg.begins_with("--preview-case="):
+				var entry := Store.case_entry(arg.get_slice("=", 1))
+				var path := str(entry.get("path", ""))
+				if FileAccess.file_exists(path):
+					GameState.persist = false
+					Settings.persist = false
+					if GameState.start_case(path):
+						go("briefing")
+						return
 	var show_prologue := not Settings.prologue_seen or "--prologue" in OS.get_cmdline_user_args()
 	go("prologue" if show_prologue else "title")
 	if "--smoke" in OS.get_cmdline_user_args():
@@ -53,7 +67,12 @@ func go(screen_name: String) -> void:
 	current.navigate.connect(go)
 	add_child(current)
 	_transition()
-	var overlay := Transitions.play(self, from, screen_name)
+	var recording_date := ""
+	if from == "briefing" and screen_name == "investigation":
+		var player := current.get("player") as ClipPlayer
+		if player:
+			recording_date = Time.get_date_string_from_unix_time(player.clock_unix()).replace("-", "/")
+	var overlay := Transitions.play(self, from, screen_name, recording_date)
 	if screen_name == "verdict":
 		var present := Callable(current, "present_result")
 		if overlay:

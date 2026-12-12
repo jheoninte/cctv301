@@ -201,6 +201,8 @@ for cid in sorted(os.listdir(os.path.join(ROOT, "data/cases"))):
     for i, b in enumerate(d.get("briefing", [])):
         add(f"{K}.briefing.{i}", f, f"브리핑 문장 {i+1}/{len(d['briefing'])} (관리회사가 조사원에게 하는 의뢰, 정중체)", 0, b)
     for cam in d.get("cameras", []):
+        if cam.get("archive"):
+            add(f"{K}.camera.{cam['id']}.label", f, "과거 기록 버튼", 16, cam.get("label", ""))
         add(f"{K}.camera.{cam['id']}.name", f, f"카메라 위치 이름 ({cam['label']}). 영상 왼쪽 위 + 카메라 버튼(3개가 한 줄, 2줄 표시)", 16, cam["name"])
     for cl in d.get("clips", []):
         add(f"{K}.clip.{cl['id']}.desc", f, f"클립 {cl['id']} 장면 설명. 실제 영상이 없을 때만 자막으로 나옴 → 우선순위 낮음 (번역가 참고용으로도 유용)", 0, cl["desc"])
@@ -210,6 +212,8 @@ for cid in sorted(os.listdir(os.path.join(ROOT, "data/cases"))):
         add(f"{K}.clue.{q['id']}.text", f, f"증거 카드 설명 (클립 {q['clip']}){rh}", 0, q["text"])
     for q in d.get("report", {}).get("questions", []):
         add(f"{K}.question.{q['id']}.prompt", f, "보고서 질문", 40, q["prompt"])
+        if q.get("topic"):
+            add(f"{K}.question.{q['id']}.topic", f, "판정 화면 재검토 버튼에 표시하는 질문 주제", 22, q["topic"])
         ans = d.get("solution", {}).get("answers", {}).get(q["id"])
         for o in q["options"]:
             mark = " ※정답" if o["id"] == ans else ""

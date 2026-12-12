@@ -73,12 +73,13 @@ func _case_button(entry: Dictionary) -> Control:
 	var id := str(entry.get("id", ""))
 	var installed := Store.case_installed(entry)
 	var unlocked := Store.case_unlocked(entry)
+	var solved := Settings.solved.has(id)
 	var state: String
 	if not installed:
 		state = UiText.t("case_coming")
 	elif not unlocked:
 		state = UiText.t("case_locked")
-	elif Settings.solved.has(id):
+	elif solved:
 		state = UiText.t("case_solved")
 		if Settings.ranks.has(id):
 			state += "　" + UiText.t("rank") % Settings.ranks[id]
@@ -89,13 +90,15 @@ func _case_button(entry: Dictionary) -> Control:
 		var found := GameState.saved_found_count(id)
 		if found >= 0:
 			var line := UiText.t("evidence_count") % found
-			state = (state + "　" + line) if Settings.solved.has(id) else (UiText.t("case_in_progress") + "　" + line)
+			state = (state + "　" + line) if solved else (UiText.t("case_in_progress") + "　" + line)
 	# Card: keyframe thumbnail + number/title, state, and a one-line synopsis
 	# (the briefing's key line), shown for locked cases too.
 	# A PanelContainer sizes itself to the text; a flat Button on top takes taps.
 	var card := PanelContainer.new()
 	card.name = "Card_" + id
-	card.add_theme_stylebox_override("panel", ConsoleStyle.panel(ConsoleStyle.EDGE, 0.0, ConsoleStyle.PANEL, 6, 12))
+	var edge := ConsoleStyle.CYAN_DIM if solved else ConsoleStyle.EDGE
+	var background := Color("#18343af5") if solved else ConsoleStyle.PANEL
+	card.add_theme_stylebox_override("panel", ConsoleStyle.panel(edge, 0.0, background, 6, 12))
 	var b := Button.new()
 	b.name = "Case_" + id
 	b.flat = true
@@ -140,7 +143,6 @@ func _case_button(entry: Dictionary) -> Control:
 	var text := UiKit.vbox(4)
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var solved := Settings.solved.has(id)
 	var title := UiKit.story_label("%s  %s" % [entry.get("number", ""), entry.get("title", "")], 28,
 		UiKit.ACCENT if solved else ConsoleStyle.TEXT)
 	text.add_child(title)

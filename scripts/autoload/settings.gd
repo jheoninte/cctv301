@@ -15,6 +15,7 @@ var prologue_seen := false
 var solved: Dictionary = {}  # case id -> true
 var ranks: Dictionary = {}  # case id -> best rank "S" | "A" | "B"
 var review_asked: Array = []  # case ids after which the review prompt was shown (Review.ASK_AFTER)
+var persist := true
 
 var _cfg := ConfigFile.new()
 
@@ -121,6 +122,8 @@ func set_solved(case_id: String, rank: String = "") -> Error:
 
 
 func save() -> Error:
+	if not persist:
+		return OK
 	_cfg.set_value("audio", "sound_on", sound_on)
 	_cfg.set_value("audio", "haptics_on", haptics_on)
 	_cfg.set_value("audio", "bgm_volume", bgm_volume)

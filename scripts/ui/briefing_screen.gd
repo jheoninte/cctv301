@@ -72,7 +72,7 @@ func _title_card(c: CaseData) -> void:
 	var t := UiKit.story_label(c.title, 60)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(t)
-	var d := UiKit.story_label(_date_ja(str(c.raw.get("date", ""))), 26, UiKit.TEXT_DIM)
+	var d := UiKit.story_label(_date_ja(str(c.raw.get("representative_date", c.raw.get("date", "")))), 26, UiKit.TEXT_DIM)
 	d.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(d)
 

@@ -17,13 +17,17 @@ static func kind(from: String, to: String) -> String:
 			return "submit"
 		["verdict", "reconstruction"]:
 			return "rewind"
-		["verdict", "interlude"]:
+		["verdict", "interlude"], ["verdict", "ending"]:
 			return "fade"
 	return ""
 
 
 ## Plays the effect for from -> to over `root`. Returns the overlay (null for none).
-static func play(root: Control, from: String, to: String) -> Control:
+static func play(root: Control, from: String, to: String, recording_date: String = "") -> Control:
+	for child in root.get_children():
+		if child is Control and child.is_in_group("screen_transition"):
+			child.hide()
+			child.queue_free()
 	var k := kind(from, to)
 	if k == "":
 		return null
@@ -33,6 +37,7 @@ static func play(root: Control, from: String, to: String) -> Control:
 	layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	layer.z_index = 101
 	root.add_child(layer)
+	layer.add_to_group("screen_transition")
 	var tw := layer.create_tween()
 	match k:
 		"power":
@@ -40,7 +45,7 @@ static func play(root: Control, from: String, to: String) -> Control:
 		"file":
 			_file(layer, tw)
 		"rec":
-			_rec(layer, tw)
+			_rec(layer, tw, recording_date)
 		"submit":
 			_submit(layer, tw)
 		"rewind":
@@ -103,17 +108,15 @@ static func _file(layer: Control, tw: Tween) -> void:
 
 
 ## Footage starts: REC lamp and the recording's date before the picture.
-static func _rec(layer: Control, tw: Tween) -> void:
+static func _rec(layer: Control, tw: Tween, date: String) -> void:
 	var black := _rect(layer, Color.BLACK)
 	var rec := UiKit.label("● REC", 30, ConsoleStyle.RED, false)
 	if UiKit.mono_font():
 		rec.add_theme_font_override("font", UiKit.mono_font())
 	rec.position = Vector2(48, 48 + UiKit.safe_insets().x)
 	black.add_child(rec)
-	var date := ""
-	if GameState.case_data:
-		date = str(GameState.case_data.raw.get("date", ""))
 	var d := UiKit.label(date, 40, UiKit.TEXT, false)
+	d.name = "RecordingDate"
 	if UiKit.mono_font():
 		d.add_theme_font_override("font", UiKit.mono_font())
 	d.set_anchors_and_offsets_preset(Control.PRESET_CENTER)

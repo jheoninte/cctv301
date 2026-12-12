@@ -15,6 +15,7 @@ var _position := 0.0
 var _watched_until := 0.0
 var _playing := false
 var _use_video := false
+var _no_recording := false
 ## Playback speed: 1.0, or 0.5 for slow motion.
 var speed := 1.0
 var _base_unix := 0  # unix time of the clip's first frame (for the timestamp)
@@ -116,39 +117,47 @@ func _overlay_label(preset: int) -> Label:
 
 ## camera: case camera dict. slot_time: "23:40". date: "2026/12/06" (night of the case).
 ## Clock options (see docs/CASE_FORMAT.md): clip "start" ("HH:MM:SS", real time of the
-## first frame, default slot_time), camera "clock_offset" (seconds the camera's own
+## first frame, default slot_time), clip "datetime" ("YYYY-MM-DDTHH:MM:SS",
+## overrides the case date and start), camera "clock_offset" (seconds the camera's own
 ## clock is off, -420 = 7 min slow), clip "time_jump" {"at": seconds, "to": "HH:MM:SS"}.
 func set_clip(clip: Dictionary, camera: Dictionary, slot_time: String, date: String,
 		video_path: String, keyframe_path: String, show_caption: bool) -> void:
+	if _flash_tween:
+		_flash_tween.kill()
+		_flash_tween = null
+	_flash.modulate.a = 0.0
 	_clip = clip
-	_length = float(clip.get("duration", 8.0))
+	_no_recording = bool(clip.get("no_signal", false))
+	_length = 0.0 if _no_recording else float(clip.get("duration", 8.0))
 	_position = 0.0
 	_watched_until = 0.0
 	_playing = false
-	var offset := int(camera.get("clock_offset", 0))
-	_base_unix = _compute_base_unix(date, str(clip.get("start", slot_time)), not clip.get("same_day", false)) + offset
-	_jump_at = -1.0
-	var jump: Dictionary = clip.get("time_jump", {})
-	if not jump.is_empty():
-		_jump_at = float(jump.get("at", 0.0))
-		_jump_unix = _compute_base_unix(date, str(jump.get("to", "")), not clip.get("same_day", false)) + offset
+	var clock := _recording_clock(clip, camera, slot_time, date)
+	_base_unix = clock.base
+	_jump_at = clock.jump_at
+	_jump_unix = clock.jump_unix
 	_cam_label.text = "%s  %s" % [camera.get("label", ""), camera.get("name", "")]
 
-	_keyframe.texture = load(keyframe_path) if keyframe_path != "" else null
+	_keyframe.texture = load(keyframe_path) if keyframe_path != "" and not _no_recording else null
 
 	_use_video = false
 	_video.stop()
 	_video.stream = null
 	_video.paused = false  # play() does not clear a pause left over from the previous clip
-	if video_path != "":
+	if video_path != "" and not _no_recording:
 		var stream: VideoStream = load(video_path)
 		if stream:
 			_video.stream = stream
 			_use_video = true
 	_video.visible = _use_video
-	_placeholder_tag.visible = not _use_video
+	_placeholder_tag.visible = not _use_video and not _no_recording
 	var desc := str(clip.get("desc", ""))
-	if _use_video:
+	if _no_recording:
+		_caption.text = UiText.t("no_recording")
+		_caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		_bg.color = Color.BLACK
+		_rec.hide()
+	elif _use_video:
 		_caption.text = desc if show_caption else ""
 		_caption.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	else:
@@ -184,6 +193,8 @@ func set_muted(muted: bool) -> void:
 
 
 func play() -> void:
+	if _no_recording:
+		return
 	if _position >= _length - 0.01:
 		seek(0.0)
 	_playing = true
@@ -243,7 +254,7 @@ func _process(delta: float) -> void:
 			if _position >= _length:
 				_playing = false
 				finished.emit()
-	if not _use_video:
+	if not _use_video and not _no_recording:
 		# Cheap "live signal" flicker for placeholder footage.
 		_noise_t += delta
 		var v := 0.06 + 0.015 * sin(_noise_t * 31.0) + randf() * 0.01
@@ -268,9 +279,41 @@ const CUT_LENGTH := 0.35
 
 ## Unix time shown by the camera clock at the current position.
 func clock_unix() -> int:
-	if _jump_at >= 0.0 and _position >= _jump_at:
-		return _jump_unix + int(_position - _jump_at)
-	return _base_unix + int(_position)
+	return _clock_at(_base_unix, _jump_at, _jump_unix, _position)
+
+
+## Show the same timestamp on a saved photo as the camera showed when it was marked.
+static func recorded_timestamp(clip: Dictionary, camera: Dictionary, slot_time: String, date: String, position: float) -> String:
+	var clock := _recording_clock(clip, camera, slot_time, date)
+	return _format_unix(_clock_at(clock.base, clock.jump_at, clock.jump_unix, position))
+
+
+static func _recording_clock(clip: Dictionary, camera: Dictionary, slot_time: String, date: String) -> Dictionary:
+	var offset := int(camera.get("clock_offset", 0))
+	var recording_date := date
+	var recording_time := str(clip.get("start", slot_time))
+	var next_morning: bool = not clip.get("same_day", false)
+	var datetime := str(clip.get("datetime", "")).split("T")
+	if datetime.size() == 2:
+		recording_date = datetime[0].replace("-", "/")
+		recording_time = datetime[1]
+		next_morning = false
+	var clock := {
+		"base": _compute_base_unix(recording_date, recording_time, next_morning) + offset,
+		"jump_at": -1.0,
+		"jump_unix": 0,
+	}
+	var jump: Dictionary = clip.get("time_jump", {})
+	if not jump.is_empty():
+		clock.jump_at = float(jump.get("at", 0.0))
+		clock.jump_unix = _compute_base_unix(recording_date, str(jump.get("to", "")), next_morning) + offset
+	return clock
+
+
+static func _clock_at(base: int, jump_at: float, jump_unix: int, position: float) -> int:
+	if jump_at >= 0.0 and position >= jump_at:
+		return jump_unix + int(position - jump_at)
+	return base + int(position)
 
 
 static func _format_unix(unix: int) -> String:
@@ -283,8 +326,8 @@ static func _format_unix(unix: int) -> String:
 ## (next_morning true) slots before noon belong to the morning after the case date.
 static func _compute_base_unix(date: String, slot_time: String, next_morning: bool = true) -> int:
 	var d := date.split("/")
-	var next_day := slot_time.begins_with("翌")
-	var hm := slot_time.trim_prefix("翌").split(":")
+	var next_day := slot_time.begins_with(CaseData.NEXT_DAY_PREFIX)
+	var hm := slot_time.trim_prefix(CaseData.NEXT_DAY_PREFIX).split(":")
 	if d.size() != 3 or hm.size() < 2 or hm.size() > 3:
 		return 0
 	var unix := Time.get_unix_time_from_datetime_dict({

@@ -15,6 +15,8 @@ var _pending_evidence: Array[String] = []
 var _picker_cards: Dictionary = {}
 var _picked_buttons: Array[Button] = []
 var _pick_count: Label
+var _pick_feedback: Label
+var _confirm_evidence_button: Button
 var _preview: Control
 var _preview_player: ClipPlayer
 var _preview_focus: Control
@@ -213,6 +215,11 @@ func _slot_content() -> VBoxContainer:
 	where.clip_text = true
 	where.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	caption.add_child(where)
+	var stamp := UiKit.label("", 18, ConsoleStyle.TEXT, false)
+	stamp.name = "RecordedTimestamp"
+	stamp.clip_text = true
+	stamp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	caption.add_child(stamp)
 	var preview := ConsoleStyle.action_icon("play", UiText.t("evidence_preview"), 60)
 	preview.name = "Preview"
 	preview.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -248,7 +255,8 @@ func _refresh() -> void:
 		for n in slots.size():
 			var b: Button = slots[n]
 			var id: String = _evidence[qid][n]
-			var filled: Control = b.get_parent().get_node("Filled")
+			var holder := b.get_parent() as Control
+			var filled := holder.get_node("Filled") as Control
 			filled.visible = id != "" and not GameState.found_clues.is_empty()
 			if GameState.found_clues.is_empty():
 				b.disabled = true
@@ -257,9 +265,24 @@ func _refresh() -> void:
 				b.text = "＋ " + UiText.t("choose_evidence_short")
 			else:
 				b.text = ""
+				var clue := c.clue(id)
 				(filled.get_node("Pic") as TextureRect).texture = GameState.clue_photo(id)
-				(filled.get_node("Details/Caption/Title") as Label).text = str(c.clue(id).get("title", id))
-				(filled.get_node("Details/Caption/Where") as Label).text = c.clue_where(id)
+				(filled.get_node("Details/Caption/Title") as Label).text = str(clue.get("title", id))
+				var where := filled.get_node("Details/Caption/Where") as Label
+				var timestamp := filled.get_node("Details/Caption/RecordedTimestamp") as Label
+				var clip := c.clip_by_id(str(clue.get("clip", "")))
+				timestamp.visible = not clip.is_empty() and GameState.found_at.has(id)
+				if timestamp.visible:
+					var cam := str(clip.get("camera", ""))
+					var camera := c.camera(cam)
+					where.text = str(camera.get("label", ""))
+					var slot_time := c.slot_time(int(clip.get("slot", -1)), cam)
+					var marked := float(GameState.found_at[id])
+					timestamp.text = ClipPlayer.recorded_timestamp(clip, camera, slot_time, str(c.raw.get("date", "")), marked).replace(" ", "\n")
+				else:
+					where.text = c.clue_where(id)
+			var filled_min_height := filled.get_combined_minimum_size().y + 16.0 if filled.visible else 0.0
+			holder.custom_minimum_size.y = maxf(b.custom_minimum_size.y, filled_min_height)
 			_style_slot(b, id != "")
 	var ev := {}
 	for qid in _evidence:
@@ -404,13 +427,24 @@ func open_picker(qid: String) -> void:
 	box.add_child(scroll)
 	for id in GameState.found_clues:
 		grid.add_child(_grid_card(id))
+	_add_reuse_action(box, qid, need)
+	var pick_status := UiKit.vbox(4)
+	box.add_child(pick_status)
 	_pick_count = UiKit.label("", 22, UiKit.ACCENT, false)
 	_pick_count.name = "EvidencePickCount"
-	box.add_child(_pick_count)
+	pick_status.add_child(_pick_count)
+	_pick_feedback = UiKit.label("", 20, UiKit.HINT)
+	_pick_feedback.name = "EvidencePickFeedback"
+	# Reserve two lines so the grid and confirm button stay in place after selection.
+	_pick_feedback.custom_minimum_size.y = UiKit.text_px(20) * 2.5
+	pick_status.add_child(_pick_feedback)
 	var selection := HBoxContainer.new()
 	selection.add_theme_constant_override("separation", 12)
 	for i in _evidence[qid].size():
 		var chip := ConsoleStyle.console_button("", "close", 58)
+		var empty_style := chip.get_theme_stylebox("disabled")
+		ConsoleStyle.style_button(chip, ConsoleStyle.panel(ConsoleStyle.CYAN, 0.16, Color("#24525e"), 6, 10))
+		chip.add_theme_stylebox_override("disabled", empty_style)
 		chip.clip_text = true
 		chip.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -422,9 +456,14 @@ func open_picker(qid: String) -> void:
 	row.add_theme_constant_override("separation", 12)
 	var confirm := ConsoleStyle.console_button(UiText.t("evidence_confirm"), "check_on", 68)
 	confirm.name = "ConfirmEvidence"
+	ConsoleStyle.style_button(confirm, ConsoleStyle.panel(ConsoleStyle.CYAN, 0.22, Color("#1c6068"), 6, 10),
+		ConsoleStyle.panel(ConsoleStyle.CYAN, 0.32, Color("#174a53"), 6, 10))
+	confirm.add_theme_stylebox_override("disabled", ConsoleStyle.panel(ConsoleStyle.EDGE, 0.0, Color("#10232a"), 6, 10))
+	confirm.add_theme_stylebox_override("focus", ConsoleStyle.panel(Color.WHITE, 0.0, Color.TRANSPARENT, 6, 0))
 	confirm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	confirm.pressed.connect(confirm_evidence)
 	row.add_child(confirm)
+	_confirm_evidence_button = confirm
 	var close := ConsoleStyle.action_icon("close", UiText.t("close"))
 	close.pressed.connect(close_picker)
 	row.add_child(close)
@@ -434,6 +473,25 @@ func open_picker(qid: String) -> void:
 	_picker = layer
 	layer.modulate.a = 0.0
 	create_tween().tween_property(layer, "modulate:a", 1.0, 0.15)
+
+
+func _add_reuse_action(parent: VBoxContainer, qid: String, need: int) -> void:
+	if need != 2:
+		return
+	var questions := _evidence.keys()
+	var prev_index := questions.find(qid) - 1
+	if prev_index < 0:
+		return
+	var photos := Verdict.picks(_evidence[questions[prev_index]])
+	if photos.size() != need or photos[0] == photos[1] or photos == _pending_evidence:
+		return
+	var reuse := ConsoleStyle.console_button(UiText.t("reuse_evidence") % (prev_index + 1), "check_on", 54)
+	reuse.name = "ReuseEvidence"
+	reuse.pressed.connect(func():
+		_dismiss_toast()
+		_pending_evidence.assign(photos)
+		_refresh_picker_selection())
+	parent.add_child(reuse)
 
 
 func _grid_card(id: String) -> Control:
@@ -510,17 +568,29 @@ func _grid_card(id: String) -> Control:
 func pick(clue_id: String) -> void:
 	if _picking.is_empty() or not _picker_cards.has(clue_id):
 		return
+	_dismiss_toast()
 	if _pending_evidence.has(clue_id):
 		_pending_evidence.erase(clue_id)
 	elif _pending_evidence.size() < _evidence[_picking].size():
 		_pending_evidence.append(clue_id)
 	else:
-		_show_toast(UiText.t("evidence_pick_limit"))
+		(_picker_cards[clue_id] as Button).set_pressed_no_signal(false)
+		_pick_feedback.text = L10n.keep_tail(UiText.t("evidence_pick_limit"))
+		return
 	_refresh_picker_selection()
 
 
 func _refresh_picker_selection() -> void:
-	_pick_count.text = UiText.t("evidence_pick_count") % [_pending_evidence.size(), _evidence[_picking].size()]
+	var required: int = _evidence[_picking].size()
+	var missing := required - _pending_evidence.size()
+	var to_find := required - GameState.found_clues.size()
+	_pick_count.text = UiText.t("evidence_pick_count") % [_pending_evidence.size(), required]
+	_pick_feedback.text = ""
+	if to_find > 0:
+		_pick_feedback.text = L10n.keep_tail(UiText.t("evidence_collect_more") % to_find)
+	elif missing > 0:
+		_pick_feedback.text = L10n.keep_tail(UiText.t("evidence_pick_more") % missing)
+	_confirm_evidence_button.disabled = missing > 0
 	for i in _picked_buttons.size():
 		var chip := _picked_buttons[i]
 		chip.disabled = i >= _pending_evidence.size()
@@ -547,15 +617,17 @@ func _remove_pending_photo(index: int) -> void:
 func confirm_evidence() -> void:
 	if _picking.is_empty():
 		return
-	var learned := is_instance_valid(_tutorial_slot) and not _pending_evidence.is_empty()
+	var slots: Array = _evidence[_picking]
+	if _pending_evidence.size() < slots.size():
+		return
+	var learned := is_instance_valid(_tutorial_slot)
 	if learned:
 		_tutorial_slot = null
 		_guide.text = L10n.keep_tail(UiText.t("report_guide"))
 		_guide.add_theme_color_override("font_color", UiKit.TEXT_DIM)
 		Settings.set_report_tutorial_done()
-	var slots: Array = _evidence[_picking]
 	for i in slots.size():
-		slots[i] = _pending_evidence[i] if i < _pending_evidence.size() else ""
+		slots[i] = _pending_evidence[i]
 	close_picker()
 	_refresh()
 	Sfx.play("card")
@@ -566,12 +638,15 @@ func confirm_evidence() -> void:
 
 func close_picker() -> void:
 	if is_instance_valid(_picker):
+		_dismiss_toast()
 		_close_preview()
 		remove_child(_picker)
 		_picker.queue_free()
 	_picker = null
 	_picking = ""
 	_pick_count = null
+	_pick_feedback = null
+	_confirm_evidence_button = null
 	_pending_evidence.clear()
 	_picker_cards.clear()
 	_picked_buttons.clear()
@@ -616,7 +691,7 @@ func _open_preview(clue_id: String, inspect_photo: bool = false) -> void:
 	_preview_player = player
 	var cam := str(clip.get("camera", ""))
 	var video := c.video_path(clip)
-	player.set_clip(clip, c.camera(cam), c.slot_time(int(clip.get("slot", 0))),
+	player.set_clip(clip, c.camera(cam), c.slot_time(int(clip.get("slot", 0)), cam),
 		str(c.raw.get("date", "")), video, c.keyframe_path(cam), video.is_empty())
 	var marked := clampf(float(GameState.found_at.get(clue_id, 0.0)), 0.0, player.get_length())
 	var start := maxf(0.0, marked - 1.5)

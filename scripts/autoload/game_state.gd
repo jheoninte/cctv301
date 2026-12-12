@@ -113,6 +113,9 @@ func relocalize() -> void:
 
 ## Snapshot for an evidence card: the captured frame, else the camera keyframe.
 func clue_photo(clue_id: String) -> Texture2D:
+	var image_path := str(case_data.clue(clue_id).get("image", ""))
+	if not image_path.is_empty() and ResourceLoader.exists(image_path, "Texture2D"):
+		return load(image_path) as Texture2D
 	if clue_photos.has(clue_id):
 		return clue_photos[clue_id]
 	var clip := case_data.clip_by_id(str(case_data.clue(clue_id).get("clip", "")))

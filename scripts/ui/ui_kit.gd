@@ -211,6 +211,7 @@ static func centered_modal(content: Control, dismiss: Callable) -> Control:
 static func vertical_scroll() -> ScrollContainer:
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.scroll_deadzone = 12
 	scroll.child_entered_tree.connect(_pass_scroll_input)

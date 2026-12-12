@@ -188,6 +188,10 @@ func _test_timestamp() -> void:
 		"01:09", "2027/01/02", "", "", false)
 	dt = Time.get_datetime_dict_from_unix_time(p.clock_unix())
 	check(dt.hour == 1 and dt.minute == 3 and dt.second == 5, "slow camera clock shows 01:03:05 (got %02d:%02d:%02d)" % [dt.hour, dt.minute, dt.second])
+	check(ClipPlayer.recorded_timestamp({"start": "01:10:05"}, {"clock_offset": -420}, "01:09", "2027/01/02", 2.9)
+		== "2027/01/03 01:03:07", "comparison photo retains the camera's offset and date")
+	check(ClipPlayer.recorded_timestamp({"datetime": "2027-03-04T02:13:53", "time_jump": {"at": 6.5, "to": "02:18:00"}},
+		{}, "02:12", "2027/03/14", 7.6) == "2027/03/04 02:18:01", "archive photo uses its explicit date and recorded jump")
 	p.set_clip({"id": "y", "duration": 8.0, "start": "02:13:53", "time_jump": {"at": 6.5, "to": "02:18:00"}}, {},
 		"02:12", "2027/01/02", "", "", false)
 	p.seek(6.2)
@@ -196,6 +200,17 @@ func _test_timestamp() -> void:
 	p.seek(7.6)
 	dt = Time.get_datetime_dict_from_unix_time(p.clock_unix())
 	check(dt.minute == 18 and dt.second == 1, "clock after the jump reads 02:18:01")
+	p.set_clip({
+		"id": "archive", "duration": 12.0, "datetime": "2027-02-22T02:14:01",
+		"time_jump": {"at": 6.0, "to": "02:18:10"},
+	}, {}, "02:13", "2027/03/03", "", "", false)
+	dt = Time.get_datetime_dict_from_unix_time(p.clock_unix())
+	check(dt.month == 2 and dt.day == 22 and dt.hour == 2 and dt.minute == 14 and dt.second == 1,
+		"archive clock uses the clip date and time instead of the case date and slot label")
+	p.seek(7.0)
+	dt = Time.get_datetime_dict_from_unix_time(p.clock_unix())
+	check(dt.month == 2 and dt.day == 22 and dt.hour == 2 and dt.minute == 18 and dt.second == 11,
+		"archive clock resumes on the recording date after the gap")
 	p.free()
 
 
@@ -359,8 +374,13 @@ func _test_l10n() -> void:
 		check(L10n.pick(loc) == picks[loc], "locale %s -> %s (got %s)" % [loc, picks[loc], L10n.pick(loc)])
 	var ja_start := UiText.t("start")
 	var ja_case := CaseData.load_from_file("res://data/cases/case01/case.json")
+	var case04 := CaseData.load_from_file("res://data/cases/case04/case.json")
+	var next_day_labels := {"ko": "다음 날 10:00", "en": "Next day 10:00", "zh_CN": "次日 10:00", "zh_TW": "隔日 10:00"}
 	for lang in ["ko", "en", "zh_CN", "zh_TW"]:
 		L10n.set_lang(lang)
+		check(case04.slot_display(2).replace("\u2060", "") == next_day_labels[lang],
+			"%s: next-day slot label translated" % lang)
+		check(case04.slot_display(0) == "22:00", "%s: normal slot displays its time" % lang)
 		check(UiText.t("start") != ja_start, "%s: UI text translated" % lang)
 		check(UiText.t("hint_point").count("%s") == 3, "%s: hint keeps its 3 placeholders" % lang)
 		check(UiText.t("choose_evidence_count").count("%d") == 1, "%s: evidence count keeps its placeholder" % lang)
@@ -376,6 +396,8 @@ func _test_l10n() -> void:
 				check(str(c.raw["verdicts"]["correct"]["text"]) != str(ja_case.raw["verdicts"]["correct"]["text"]),
 					"%s: verdict translated" % lang)
 	L10n.set_lang("ja")
+	check(case04.slot_display(2) == case04.slot_time(2) and case04.slot_time(2) == "翌10:00",
+		"Japanese label and timestamp input preserve the source next-day time")
 	check(UiText.t("start") == ja_start, "back to Japanese")
 func _test_analytics() -> void:
 	var script = load("res://scripts/autoload/analytics.gd")

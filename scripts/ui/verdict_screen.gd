@@ -46,6 +46,7 @@ func _ready() -> void:
 	# The slanted sides and glow extend past the button's layout rectangle.
 	# Clip the scroll area outside this padding and keep the text aligned with the footer.
 	var scroll_content := _inset_content(v)
+	scroll_content.add_theme_constant_override("margin_bottom", 16)
 	scroll_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll_content.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.add_child(scroll_content)
@@ -71,6 +72,7 @@ func _ready() -> void:
 	panel.add_child(message)
 	v.add_child(panel)
 	if not solved:
+		_add_question_reviews(v, r)
 		_hint_actions = UiKit.vbox(12)
 		v.add_child(_hint_actions)
 		_build_hint_actions()
@@ -90,25 +92,11 @@ func _ready() -> void:
 	if record:
 		if rank != "":
 			v.add_child(UiKit.story_label("%s　%s" % [UiText.t("case_closed"), UiText.t("rank") % rank], 32, UiKit.ACCENT))
-		next_button = UiKit.button(UiText.t("to_cases"), 100)
+		next_button = UiKit.button(UiText.t("view_ending" if GameState.case_id == "case10" else "to_cases"), 100)
 		ConsoleStyle.primary(next_button, "folder")
-		next_button.pressed.connect(func(): navigate.emit("cases"))
+		next_button.pressed.connect(func(): navigate.emit("ending" if GameState.case_id == "case10" else "cases"))
 	elif solved:
-		var closed := UiKit.story_label("%s　%s" % [UiText.t("case_closed"), UiText.t("rank") % rank], 32, UiKit.ACCENT)
-		v.add_child(closed)
-		var detail := UiKit.label(UiText.t("rank_detail") % [GameState.attempts, GameState.wrong_marks, rank], 22, UiKit.TEXT_DIM)
-		detail.name = "RankDetail"
-		v.add_child(detail)
-		# Now it can be told: how many of the logged things were real clues.
-		var real := Hint.real_clues(GameState.case_data)
-		var real_found := 0
-		for id in real:
-			if GameState.found_clues.has(id):
-				real_found += 1
-		var tally := UiKit.label(UiText.t("clue_tally") % [GameState.found_clues.size(), real_found, real.size()], 22, ConsoleStyle.GOLD)
-		tally.name = "ClueTally"
-		v.add_child(tally)
-		v.add_child(UiKit.label(UiText.t("rank_rule"), 18, Color(UiKit.TEXT_DIM, 0.8)))
+		v.add_child(_rank_summary())
 		var share_btn := UiKit.button(UiText.t("share_result"), 76)
 		share_btn.name = "ShareButton"
 		ConsoleStyle.set_icon(share_btn, "share", 30, ConsoleStyle.CYAN)
@@ -122,7 +110,12 @@ func _ready() -> void:
 		var act_ends := not nxt.is_empty() and int(nxt.get("act", 1)) != Store.act_of(GameState.case_id)
 		if not act_ends and not nxt.is_empty() and not Store.case_installed(nxt):
 			nxt = {}  # next case not in this version yet: the case files are the way on
-		if not nxt.is_empty():
+		if GameState.case_id == "case10":
+			footer.add_child(row)
+			next_button = UiKit.button(UiText.t("view_ending"), 100)
+			ConsoleStyle.primary(next_button, "next")
+			next_button.pressed.connect(func(): navigate.emit("ending"))
+		elif not nxt.is_empty():
 			# Lead straight into the next case (or to the case pack if it is locked).
 			next_button = UiKit.button(UiText.t("next_case"), 100)
 			ConsoleStyle.primary(next_button, "next")
@@ -177,7 +170,12 @@ func _announce_result() -> void:
 		return
 	_result_announced = true
 	if solved:
-		Bgm.play("solved", 2.5)
+		var track := "solved"
+		if GameState.case_id == "case10" and Bgm.has_track("finale_epilogue"):
+			track = "finale_epilogue"
+		elif GameState.case_id == "case09" and Bgm.has_track("confession"):
+			track = "confession"
+		Bgm.play(track, 2.5)
 	Sfx.play("verdict_correct" if solved else "verdict_wrong")
 	Haptics.play("correct" if solved else "wrong")
 
@@ -190,11 +188,70 @@ func _inset_content(content: Control) -> MarginContainer:
 	return margin
 
 
+func _rank_summary() -> PanelContainer:
+	var panel := PanelContainer.new()
+	panel.name = "RankSummary"
+	panel.add_theme_stylebox_override("panel", ConsoleStyle.panel(ConsoleStyle.EDGE, 0.0, ConsoleStyle.PANEL, 6, 18))
+	var body := UiKit.vbox(8)
+	panel.add_child(body)
+	body.add_child(UiKit.story_label("%s　%s" % [UiText.t("case_closed"), UiText.t("rank") % rank], 32, UiKit.ACCENT))
+	var detail := UiKit.label(UiText.t("rank_detail") % [GameState.attempts, GameState.wrong_marks, rank], 22, UiKit.TEXT_DIM)
+	detail.name = "RankDetail"
+	body.add_child(detail)
+
+	var real := Hint.real_clues(GameState.case_data)
+	var real_found := 0
+	for id in real:
+		if GameState.found_clues.has(id):
+			real_found += 1
+	var tally := UiKit.label(UiText.t("clue_tally") % [GameState.found_clues.size(), real_found, real.size()], 22, ConsoleStyle.GOLD)
+	tally.name = "ClueTally"
+	body.add_child(tally)
+
+	var divider := ColorRect.new()
+	divider.color = ConsoleStyle.EDGE
+	divider.custom_minimum_size.y = 1
+	divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	body.add_child(divider)
+	var rule := UiKit.label(UiText.t("rank_rule"), 18, UiKit.TEXT_DIM)
+	rule.name = "VerdictRankRule"
+	rule.add_theme_constant_override("line_spacing", 5)
+	body.add_child(rule)
+	return panel
+
+
 func _feedback_kind(verdict: Dictionary) -> String:
 	if verdict.get("result") == "partial_evidence":
 		return "evidence"
 	var wrong: Array = verdict.get("wrong_questions", [])
 	return "partial" if wrong.size() < int(verdict.get("question_count", 0)) else "conclusion"
+
+
+func _add_question_reviews(parent: VBoxContainer, verdict: Dictionary) -> void:
+	var wrong: Array = verdict.get("wrong_questions", [])
+	var weak: Array = verdict.get("weak_questions", [])
+	var questions: Array = GameState.case_data.raw.get("report", {}).get("questions", [])
+	var actions := UiKit.vbox(8)
+	for i in questions.size():
+		var qid := str(questions[i].get("id", ""))
+		if not wrong.has(qid) and not weak.has(qid):
+			continue
+		var key := "review_conclusion" if wrong.has(qid) else "review_evidence"
+		var topic := str(questions[i].get("topic", questions[i].get("prompt", "")))
+		var title := UiText.t("review_question") % [i + 1, topic]
+		var button := ConsoleStyle.console_button("%s\n%s" % [title, UiText.t(key)], "report", 86)
+		button.name = "ReviewQuestion_" + qid
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		button.pressed.connect(func():
+			GameState.report_scroll = {"question": qid, "offset": 0}
+			GameState.save_progress()
+			navigate.emit("report"))
+		actions.add_child(button)
+	if actions.get_child_count() > 0:
+		parent.add_child(actions)
+	else:
+		actions.free()
 
 
 var _sharing := false
@@ -265,7 +322,7 @@ func _add_star_clips(v: VBoxContainer) -> void:
 		var clip := GameState.case_data.clip_by_id(str(clip_id))
 		var cam := GameState.case_data.camera(str(clip.get("camera", "")))
 		var line := "★ %s %s  %s" % [cam.get("label", ""), cam.get("name", ""),
-			GameState.case_data.slot_time(int(clip.get("slot", -1)))]
+			GameState.case_data.slot_display(int(clip.get("slot", -1)), str(clip.get("camera", "")))]
 		var l := UiKit.label(line, 26, UiKit.HINT)
 		l.name = "StarClip"
 		v.add_child(l)

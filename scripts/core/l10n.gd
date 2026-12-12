@@ -191,6 +191,8 @@ static func localize_case(d: Dictionary) -> void:
 		brief[i] = t("%s.briefing.%d" % [k, i], str(brief[i]))
 	for cam in d.get("cameras", []):
 		cam["name"] = t("%s.camera.%s.name" % [k, cam.get("id", "")], str(cam.get("name", "")))
+		if cam.get("archive", false):
+			cam["label"] = t("%s.camera.%s.label" % [k, cam.get("id", "")], str(cam.get("label", "")))
 	for clip in d.get("clips", []):
 		clip["desc"] = t("%s.clip.%s.desc" % [k, clip.get("id", "")], str(clip.get("desc", "")))
 	for clue in d.get("clues", []):
@@ -200,6 +202,8 @@ static func localize_case(d: Dictionary) -> void:
 	for q in d.get("report", {}).get("questions", []):
 		var qk := "%s.question.%s" % [k, q.get("id", "")]
 		q["prompt"] = t(qk + ".prompt", str(q.get("prompt", "")))
+		if q.has("topic"):
+			q["topic"] = t(qk + ".topic", str(q["topic"]))
 		for o in q.get("options", []):
 			o["label"] = t("%s.option.%s" % [qk, o.get("id", "")], str(o.get("label", "")))
 		if q.has("miss"):
