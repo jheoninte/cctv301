@@ -212,7 +212,9 @@ func _initialize() -> void:
 	var on_init := OnInitializationCompleteListener.new()
 	on_init.on_initialization_complete = func(_status: InitializationStatus) -> void:
 		print("Ads: initialized (%s units)" % ("test" if OS.is_debug_build() else "real"))
-		Analytics.log_event("ads_initialized", {"debug": OS.is_debug_build()})
+		# att: -1 no plugin, 0 not asked yet, 1 restricted, 2 denied, 3 allowed
+		var att := int(Engine.get_singleton("ATT").get_status()) if Engine.has_singleton("ATT") else -1
+		Analytics.log_event("ads_initialized", {"debug": OS.is_debug_build(), "att": att})
 		_load()
 		_load_interstitial()
 	MobileAds.initialize(on_init)
