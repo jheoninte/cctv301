@@ -47,6 +47,11 @@ var _inter_loading := false
 func _ready() -> void:
 	if not has_native():
 		consent_done = true
+		if OS.get_name() == "iOS":
+			# A store build without the AdMob plugin shows no ads at all: make
+			# that visible in Analytics instead of failing silently.
+			push_warning("Ads: AdMob plugin missing in this iOS build")
+			Analytics.log_event("ads_plugin_missing", {"debug": OS.is_debug_build()})
 		return
 	# ATT must be asked while the app is active, so wait a moment after launch.
 	get_tree().create_timer(0.8).timeout.connect(_request_consent)
@@ -97,7 +102,8 @@ func show_after_case(done: Callable) -> void:
 		_load_interstitial()
 	var callbacks := FullScreenContentCallback.new()
 	callbacks.on_ad_dismissed_full_screen_content = finish
-	callbacks.on_ad_failed_to_show_full_screen_content = func(_error: AdError) -> void:
+	callbacks.on_ad_failed_to_show_full_screen_content = func(error: AdError) -> void:
+		_log_show_error("interstitial", error)
 		finish.call()
 	ad.full_screen_content_callback = callbacks
 	Analytics.log_event("interstitial_shown")
@@ -127,7 +133,8 @@ func show_rewarded(done: Callable) -> void:
 	var callbacks := FullScreenContentCallback.new()
 	callbacks.on_ad_dismissed_full_screen_content = func() -> void:
 		finish.call("rewarded" if earned[0] else "skipped")
-	callbacks.on_ad_failed_to_show_full_screen_content = func(_error: AdError) -> void:
+	callbacks.on_ad_failed_to_show_full_screen_content = func(error: AdError) -> void:
+		_log_show_error("rewarded", error)
 		finish.call("unavailable")
 	ad.full_screen_content_callback = callbacks
 	var listener := OnUserEarnedRewardListener.new()
@@ -204,6 +211,8 @@ func _initialize() -> void:
 	MobileAds.set_request_configuration(RequestConfiguration.new())
 	var on_init := OnInitializationCompleteListener.new()
 	on_init.on_initialization_complete = func(_status: InitializationStatus) -> void:
+		print("Ads: initialized (%s units)" % ("test" if OS.is_debug_build() else "real"))
+		Analytics.log_event("ads_initialized", {"debug": OS.is_debug_build()})
 		_load()
 		_load_interstitial()
 	MobileAds.initialize(on_init)
@@ -220,8 +229,9 @@ func _load() -> void:
 		_loading = false
 		_ad = ad
 		ready_changed.emit()
-	callback.on_ad_failed_to_load = func(_error: LoadAdError) -> void:
+	callback.on_ad_failed_to_load = func(error: LoadAdError) -> void:
 		_loading = false
+		_log_load_error("rewarded", error)
 		ready_changed.emit()
 		get_tree().create_timer(RETRY_SEC).timeout.connect(_load)
 	_loader.load(unit_id(), AdRequest.new(), callback)
@@ -237,7 +247,36 @@ func _load_interstitial() -> void:
 	callback.on_ad_loaded = func(ad: InterstitialAd) -> void:
 		_inter_loading = false
 		_inter = ad
-	callback.on_ad_failed_to_load = func(_error: LoadAdError) -> void:
+	callback.on_ad_failed_to_load = func(error: LoadAdError) -> void:
 		_inter_loading = false
+		_log_load_error("interstitial", error)
 		get_tree().create_timer(RETRY_SEC).timeout.connect(_load_interstitial)
 	_inter_loader.load(interstitial_unit(), AdRequest.new(), callback)
+
+
+# --- diagnostics -------------------------------------------------------------
+# Why an ad did not load shows up in the Xcode console and in Firebase
+# Analytics (event ad_load_failed). Common iOS codes: 1 invalid request (bad
+# unit / app ID), 3 no fill (new or unreviewed AdMob app, low demand),
+# 0 internal error, 2 network error.
+
+## Load failures repeat every RETRY_SEC; send the same code once per run.
+var _logged_codes := {}
+
+
+func _log_load_error(kind: String, error: LoadAdError) -> void:
+	var code := error.code if error != null else -1
+	var message := error.message if error != null else ""
+	print("Ads: %s load failed, code %d: %s" % [kind, code, message])
+	var key := "%s:%d" % [kind, code]
+	if _logged_codes.has(key):
+		return
+	_logged_codes[key] = true
+	Analytics.log_event("ad_load_failed", {"format": kind, "code": code, "message": message.left(90)})
+
+
+func _log_show_error(kind: String, error: AdError) -> void:
+	var code := error.code if error != null else -1
+	var message := error.message if error != null else ""
+	print("Ads: %s show failed, code %d: %s" % [kind, code, message])
+	Analytics.log_event("ad_show_failed", {"format": kind, "code": code, "message": message.left(90)})
