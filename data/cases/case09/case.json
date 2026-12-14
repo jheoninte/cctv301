@@ -114,12 +114,12 @@
       "anomalies": [
         {
           "clue": "red_cap_bus",
-          "start": 0,
-          "end": 4
+          "start": 0.5,
+          "end": 4.4
         },
         {
           "clue": "watcher",
-          "start": 4.8,
+          "start": 4.55,
           "end": 8
         }
       ]
@@ -140,12 +140,12 @@
       "slot": 2,
       "datetime": "2027-03-04T02:41:00",
       "duration": 8,
-      "desc": "ひさしから雪が落ち、センサーライトがつく。",
+      "desc": "玄関の外のセンサーライトが一時的につく。人影は映っていない。",
       "anomalies": [
         {
           "clue": "snow_light",
-          "start": 2,
-          "end": 6
+          "start": 3.25,
+          "end": 5.95
         }
       ]
     },
@@ -241,18 +241,20 @@
       "id": "red_cap_bus",
       "title": "赤い帽子とバス停",
       "text": "赤いニット帽の女性が杖をついてバス停に行く。",
-      "clip": "05"
+      "clip": "05",
+      "image": "res://assets/keyframes/case09/red_cap_bus.jpg"
     },
     {
       "id": "watcher",
       "title": "自販機のそばの人物",
       "text": "灰色の作業服の人物が、自販機のそばからバス停を見ている。",
-      "clip": "05"
+      "clip": "05",
+      "image": "res://assets/keyframes/case09/watcher.jpg"
     },
     {
       "id": "snow_light",
       "title": "センサーライト",
-      "text": "雪が落ち、センサーライトがついた。人は映っていない。",
+      "text": "玄関の外のセンサーライトが一時的につく。人影は映っていない。",
       "clip": "07",
       "red_herring": true
     },

@@ -16,7 +16,7 @@
   ],
   "slots": ["19:30", "23:50", "00:05", "00:10"],
   "clips": [
-    {"id": "01", "camera": "C4", "slot": 0, "duration": 8.0, "desc": "グレーのパーカーの男が白い電動自転車を停め、青いチェーンで施錠する。", "anomalies": [{"clue": "blue_chain", "start": 3.5, "end": 7.5}]},
+    {"id": "01", "camera": "C4", "slot": 0, "duration": 8.0, "desc": "グレーのパーカーの男が白い電動自転車をチェーンで施錠する。", "anomalies": [{"clue": "blue_chain", "start": 2.6, "end": 5.85}]},
     {"id": "02", "camera": "C5", "slot": 0, "duration": 8.0, "desc": "無人のエレベーター。", "anomalies": [], "source": "keyframe", "effect": "steady"},
     {"id": "03", "camera": "C1", "slot": 0, "duration": 8.0, "desc": "グレーのパーカーの男がヘルメットを持って帰宅する。", "anomalies": [{"clue": "gray_hoodie", "start": 0.5, "end": 7.5}]},
     {"id": "04", "camera": "C4", "slot": 1, "duration": 8.0, "desc": "フードをかぶった人物が鍵でチェーンを外し、自転車を押して出ていく。", "anomalies": [{"clue": "key_unlock", "start": 2.0, "end": 7.0}]},
@@ -24,15 +24,15 @@
     {"id": "06", "camera": "C1", "slot": 1, "duration": 8.0, "desc": "黒いフードの若い男がヘルメットとワイヤーロックを持って入ってきて、エレベーターを待つ。", "anomalies": [{"clue": "black_hood", "start": 0.5, "end": 8.0}]},
     {"id": "07", "camera": "C4", "slot": 2, "duration": 8.0, "desc": "自転車の消えた駐輪場。切られたチェーンは落ちていない。", "anomalies": [{"clue": "no_cut_chain", "start": 0.5, "end": 7.5}], "source": "keyframe", "effect": "steady"},
     {"id": "08", "camera": "C5", "slot": 2, "duration": 8.0, "desc": "無人のエレベーター。", "anomalies": [{"clue": "elevator_flicker", "start": 3.0, "end": 5.2}], "source": "keyframe", "effect": "dim_flicker"},
-    {"id": "09", "camera": "C1", "slot": 2, "duration": 8.0, "desc": "ガラス扉の外を女性が白い電動自転車を押して通り過ぎ、パーカーの男が白い封筒をしまって戻ってくる。", "anomalies": [{"clue": "envelope", "start": 0.5, "end": 8.0}]},
+    {"id": "09", "camera": "C1", "slot": 2, "duration": 6.0, "desc": "ガラス扉の外を女性が白い電動自転車を押して通り過ぎ、パーカーの男が白い封筒をしまって戻ってくる。", "anomalies": [{"clue": "envelope", "start": 0.5, "end": 3.65}]},
     {"id": "10", "camera": "C4", "slot": 3, "duration": 8.0, "desc": "静かな駐輪場。センサーライトが数秒だけ点き、また消える。", "anomalies": [{"clue": "rack_light", "start": 1.5, "end": 5.5}], "source": "keyframe", "effect": "lights_sweep"},
     {"id": "11", "camera": "C5", "slot": 3, "duration": 8.0, "desc": "無人のエレベーター。", "anomalies": [], "source": "keyframe", "effect": "steady"},
     {"id": "12", "camera": "C1", "slot": 3, "duration": 8.0, "desc": "照明の落ちたエントランス。", "anomalies": [], "source": "keyframe", "effect": "dark"}
   ],
   "clues": [
-    {"id": "blue_chain", "title": "青いチェーンロック", "text": "19:30、402号室の住人は白い電動自転車を太い青のチェーンで施錠した。", "clip": "01"},
+    {"id": "blue_chain", "title": "チェーンロック", "text": "19:30、402号室の住人は白い電動自転車をチェーンで施錠した。", "clip": "01", "image": "res://assets/keyframes/case02/chain_lock.jpg"},
     {"id": "gray_hoodie", "title": "グレーのパーカー", "text": "19:30、402号室の住人は明るいグレーのパーカー姿で帰宅した。", "clip": "03"},
-    {"id": "key_unlock", "title": "外されたチェーン", "text": "23:50、フードの人物がしゃがみ込み、数秒でチェーンを外して自転車を押していく。", "clip": "04"},
+    {"id": "key_unlock", "title": "外されたチェーン", "text": "23:50、フードの人物がしゃがみ込み、数秒でチェーンを外して自転車を押していく。", "clip": "04", "image": "res://assets/keyframes/case02/chain_release.jpg"},
     {"id": "elevator_keys", "title": "鍵束を回す男", "text": "23:50、グレーのパーカーの男が、鍵束を指で回しながら一人で1階へ降りていく。", "clip": "05"},
     {"id": "no_cut_chain", "title": "落ちていないチェーン", "text": "00:05、駐輪場には、切られたチェーンも壊れた部品も落ちていない。", "clip": "07"},
     {"id": "envelope", "title": "白い封筒", "text": "00:05、ガラス扉の外を、女性が白い電動自転車を押して通り過ぎる。パーカーの男は白い封筒をポケットにしまった。", "clip": "09"},
@@ -107,7 +107,7 @@
     "防犯カメラの映像が、またひとつ嘘を暴いた。"
   ],
   "reconstruction": [
-    { "clip": "01", "text": "402号室の住人が、白い電動自転車を青いチェーンで施錠する。" },
+    { "clip": "01", "text": "402号室の住人が、白い電動自転車をチェーンで施錠する。" },
     { "clip": "03", "text": "グレーのパーカー姿で、ヘルメットを手に帰宅。" },
     { "clip": "05", "text": "深夜。同じ男が鍵束を回しながら、一人で1階へ降りていく。" },
     { "clip": "04", "text": "フードの男は、自分の鍵でチェーンを外した。切る必要はなかった。" },

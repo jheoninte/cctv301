@@ -75,13 +75,13 @@
       "anomalies": [
         {
           "clue": "bench_snow",
-          "start": 0,
-          "end": 4
+          "start": 5.4,
+          "end": 8
         },
         {
           "clue": "no_watcher",
-          "start": 4.1,
-          "end": 8
+          "start": 0,
+          "end": 3.8
         }
       ]
     },
@@ -169,18 +169,18 @@
       "camera": "C1",
       "slot": 2,
       "datetime": "2027-03-14T02:53:00",
-      "duration": 8,
+      "duration": 19.458333,
       "desc": "若い女性が鍵で正面玄関を開け、赤い帽子の女性と中へ。管理人室のインターホンに応答はない。",
       "anomalies": [
         {
           "clue": "key_opens",
-          "start": 0,
-          "end": 2.65
+          "start": 0.45,
+          "end": 9.741667
         },
         {
           "clue": "no_answer",
-          "start": 5.25,
-          "end": 8
+          "start": 16.191667,
+          "end": 19.458333
         }
       ]
     },
@@ -189,7 +189,7 @@
       "camera": "C9",
       "slot": 2,
       "datetime": "2027-03-14T02:51:00",
-      "duration": 8,
+      "duration": 6.5,
       "desc": "タクシーを降りた女性が、ベンチの赤い帽子の女性に紺色のマフラーを巻く。",
       "anomalies": [
         {
@@ -204,7 +204,7 @@
       "camera": "C5",
       "slot": 2,
       "datetime": "2027-03-14T02:54:00",
-      "duration": 8,
+      "duration": 7.666667,
       "desc": "赤い帽子と紺色のマフラーの二人が、階表示「3」で降りる。",
       "anomalies": [
         {
@@ -318,12 +318,14 @@
       "id": "key_opens",
       "title": "鍵で開いた扉",
       "text": "連れの女性が鍵で正面玄関を開け、二人で中に入る。",
+      "image": "res://assets/keyframes/case10/entry_panel.jpg",
       "clip": "09"
     },
     {
       "id": "no_answer",
       "title": "応答なし",
       "text": "管理人室のインターホンに応答はない。",
+      "image": "res://assets/keyframes/case10/call_not_answered.jpg",
       "clip": "09"
     },
     {
@@ -336,12 +338,14 @@
       "id": "to_3f",
       "title": "3階で降りた二人",
       "text": "階表示が「3」のとき、赤い帽子と紺色のマフラーの二人が降りる。",
+      "image": "res://assets/keyframes/case10/third_floor_exit.jpg",
       "clip": "11"
     },
     {
       "id": "door_301",
       "title": "301号室の表札",
       "text": "二人が「301」と表示されたドアに入る。",
+      "image": "res://assets/keyframes/case10/room_301_entry.jpg",
       "clip": "12"
     }
   ],

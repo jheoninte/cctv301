@@ -328,8 +328,9 @@ func _ready() -> void:
 	_refresh_board()
 	# Back from options / the report: the same camera, time slot and moment.
 	if GameState.view.get("case", "") == GameState.case_id and _camera_buttons.has(str(GameState.view.get("camera", ""))):
+		var resume_time := float(GameState.view.get("time", 0.0))
 		select(str(GameState.view["camera"]), int(GameState.view.get("slot", 0)))
-		player.seek(float(GameState.view.get("time", 0.0)))
+		player.seek(resume_time)
 	else:
 		select(str(c.cameras[0].get("id", "")), 0)
 	set_slow(bool(GameState.view.get("slow", false)))
