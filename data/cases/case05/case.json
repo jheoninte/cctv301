@@ -86,7 +86,7 @@
     "evidence": {
       "clock": ["enters_0109", "arrives_2f"],
       "home": ["enters_0109", "arrives_2f"],
-      "cause": ["box_302", "sweaty"]
+      "cause": ["box_302", "flat_box"]
     },
     "wrong_if": { "home": "before" }
   },

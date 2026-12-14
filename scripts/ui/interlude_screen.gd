@@ -56,6 +56,11 @@ func _ready() -> void:
 			var t := UiKit.story_label("%s　%s" % [next_entry.get("number", ""), next_entry.get("title", "")], 26, UiKit.TEXT_DIM)
 			t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			later.add_child(t)
+			var premise := str(next_entry.get("teaser", ""))
+			if not premise.is_empty():
+				var teaser := UiKit.story_label(premise, 24)
+				teaser.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+				later.add_child(teaser)
 	v.add_child(later)
 	_parts.append(later)
 

@@ -13,6 +13,7 @@ func _initialize() -> void:
 	_test_verdicts()
 	_test_timestamp()
 	_test_case_index()
+	_test_season_media_and_summaries()
 	_test_haptics()
 	_test_bgm_tracks()
 	_test_rank()
@@ -22,6 +23,7 @@ func _initialize() -> void:
 	_test_analytics()
 	_test_progress_save()
 	_test_watch_completion()
+	_test_recent_evidence_mark()
 	_test_keep_tail()
 	_test_store_events()
 	print("%d checks, %d failed" % [_count, _failures])
@@ -78,10 +80,15 @@ func _test_verdicts() -> void:
 	var c := _case()
 	var good := {"what": "left", "when": "t0310", "box": "resident_took", "courier": "third_party"}
 	var good_ev := {"what": ["bigger_bag", "small_bag"], "when": ["white_sneakers", "door_closing"],
-		"box": ["box_gone", "courier_stairs"], "courier": ["courier_return", "no_label_box"]}
+		"box": ["no_label_box", "box_gone"], "courier": ["courier_return", "no_label_box"]}
 	check(c.raw["report"]["questions"].size() >= 3, "case01 report has 3+ questions")
 	var r := Verdict.evaluate(c, good, good_ev)
 	check(r.result == "correct", "correct answer -> correct (got %s)" % r.result)
+	var old_box_evidence := good_ev.duplicate()
+	old_box_evidence["box"] = ["box_gone", "courier_stairs"]
+	r = Verdict.evaluate(c, good, old_box_evidence)
+	check(r.result == "partial_evidence" and r.bad_picks.get("box", []) == ["courier_stairs"],
+		"case01 box needs the earlier hallway photo")
 	var bad := good.duplicate()
 	bad["what"] = "abducted"
 	r = Verdict.evaluate(c, bad, good_ev)
@@ -137,7 +144,7 @@ func _test_verdicts() -> void:
 	check(r.result == "wrong" and r.wrong_questions.size() == 3,
 		"a report with zero matching conclusions cannot be partly correct")
 	var bicycle_photos := {"what": ["gray_hoodie", "elevator_keys"], "how": ["key_unlock", "elevator_keys"],
-		"why": ["envelope", "no_cut_chain"]}
+		"why": ["envelope", "key_unlock"]}
 	r = Verdict.evaluate(bicycle, bicycle_answers, bicycle_photos)
 	check(r.weak_questions == ["how"] and r.bad_picks.get("how") == ["elevator_keys"],
 		"case02: holding keys does not show how the lock was opened")
@@ -145,7 +152,10 @@ func _test_verdicts() -> void:
 	bicycle_photos["how"] = ["key_unlock", "no_cut_chain"]
 	r = Verdict.evaluate(bicycle, bicycle_answers, bicycle_photos)
 	check(r.result == "correct" and r.evidence_misses.is_empty(), "case02: stronger photos resolve the feedback")
-	# Every case: answers exist, each question accepts 2+ clues that are real, reconstruction clips exist.
+	bicycle_photos["why"] = ["elevator_keys", "no_cut_chain"]
+	r = Verdict.evaluate(bicycle, bicycle_answers, bicycle_photos)
+	check(r.weak_questions == ["why"], "case02: the handoff needs evidence of the woman and bicycle")
+	# Every case: answers exist, each question accepts real clues, reconstruction clips exist.
 	for n in range(1, 11):
 		if not FileAccess.file_exists("res://data/cases/case%02d/case.json" % n):
 			continue
@@ -157,7 +167,7 @@ func _test_verdicts() -> void:
 			for o in q["options"]:
 				opts.append(str(o["id"]))
 			check(opts.has(str(sol["answers"].get(qid, ""))), "case%02d %s has its answer among the options" % [n, qid])
-			check((sol["evidence"].get(qid, []) as Array).size() >= 2, "case%02d %s accepts two clues" % [n, qid])
+			check(not (sol["evidence"].get(qid, []) as Array).is_empty(), "case%02d %s accepts evidence" % [n, qid])
 			for id in sol["evidence"].get(qid, []):
 				check(not cc.clue(str(id)).is_empty(), "case%02d evidence %s is a clue" % [n, id])
 			for clip in q.get("hint_clips", []):
@@ -214,6 +224,50 @@ func _test_timestamp() -> void:
 	p.free()
 
 
+func _test_recent_evidence_mark() -> void:
+	var gs: Node = load("res://scripts/autoload/game_state.gd").new()
+	gs.persist = false
+	var player := ClipPlayer.new()
+	player.track_evidence_frames = true
+	var clip := {"id": "test", "duration": 8.0, "anomalies": [
+		{"clue": "first", "start": 2.0, "end": 3.0},
+		{"clue": "second", "start": 4.0, "end": 5.0},
+	]}
+	var camera := {"label": "CAM", "name": "Camera"}
+	player.set_clip(clip, camera, "10:00", "2026/01/01", "", "res://assets/keyframes/case01/C1.jpg", false)
+	player.seek(2.85)
+	player.play()
+	player._process(0.1)
+	player._process(0.1)
+	player.pause()
+	var frame: Dictionary = player.recent_evidence_frames.get(0, {})
+	var photo := frame.get("photo") as Texture2D
+	check(photo != null, "recent mark caches the actual evidence frame")
+	var exact: Dictionary = gs.mark(clip, 4.0, player.recent_evidence_frames)
+	check(exact.clue == "second" and not exact.has("recent_photo"), "current evidence wins over previous evidence")
+	var late: Dictionary = gs.mark(clip, 3.8, player.recent_evidence_frames)
+	check(late.status == "new" and late.clue == "first" and photo != null and late.get("recent_photo") == photo,
+		"late mark uses the previously seen evidence photo")
+	check(is_equal_approx(float(gs.found_at.get("first", -1.0)), 2.95) and gs.wrong_marks == 0,
+		"late mark saves evidence time and does not penalize the player")
+	check(gs.mark(clip, 3.8, player.recent_evidence_frames).status == "already" and gs.wrong_marks == 0,
+		"repeating an accepted late mark reports that the clue was already recorded")
+	gs.found_clues.clear()
+	var first_only := {"anomalies": [clip["anomalies"][0]]}
+	check(gs.mark(first_only, 4.46, {0: frame}).status == "none",
+		"expired frames cannot award a late mark")
+	player.seek(3.7)
+	check(player.recent_evidence_frames.is_empty() and gs.mark(clip, 3.7, player.recent_evidence_frames).status != "new",
+		"seeking clears recent frames and cannot award evidence it skipped")
+	player.seek(2.85)
+	player.play()
+	player._process(0.1)
+	player.set_clip(clip, camera, "10:00", "2026/01/01", "", "", false)
+	check(player.recent_evidence_frames.is_empty(), "changing clips clears recent frames")
+	player.free()
+	gs.free()
+
+
 func _test_case_index() -> void:
 	var d = JSON.parse_string(FileAccess.get_file_as_string("res://data/cases/index.json"))
 	check(typeof(d) == TYPE_DICTIONARY, "index.json parses")
@@ -224,16 +278,15 @@ func _test_case_index() -> void:
 	var free := 0
 	for e in d.get("cases", []):
 		var prod := str(e.get("product", ""))
-		var coming: bool = e.has("teaser")
+		var installed := FileAccess.file_exists(str(e.get("path", "")))
 		check(int(e.get("act", 0)) >= 1, "case %s has an act" % e.get("id"))
-		if coming:
-			check(str(e["teaser"]) != "", "coming case %s has a teaser" % e.get("id"))
+		if not installed:
+			check(not str(e.get("teaser", "")).is_empty(), "coming case %s has a teaser" % e.get("id"))
 		elif prod == "":
 			free += 1
-			check(FileAccess.file_exists(str(e.get("path", ""))), "free case file exists: %s" % e.get("id"))
 		else:
 			check(products.has(prod), "case %s uses a known product" % e.get("id"))
-		if FileAccess.file_exists(str(e.get("path", ""))):
+		if installed:
 			var c := CaseData.load_from_file(str(e["path"]))
 			check(c.is_valid(), "case %s is valid" % e.get("id"))
 			check(c.id == str(e.get("id")), "case %s id matches index" % e.get("id"))
@@ -248,6 +301,30 @@ func _test_case_index() -> void:
 		check(act_names.has(a) and act_names[a] != "", "act %d of %s is named" % [a, e.get("id")])
 		check(a >= last_act, "acts run in order at %s" % e.get("id"))
 		last_act = a
+
+
+func _test_season_media_and_summaries() -> void:
+	var index: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/cases/index.json"))
+	var summaries := {}
+	for entry: Dictionary in index.get("cases", []):
+		var data := CaseData.load_from_file(str(entry.get("path", "")))
+		if not data or not data.is_valid():
+			continue
+		for camera: Dictionary in data.cameras:
+			var camera_id := str(camera["id"])
+			check(not data.keyframe_path(camera_id).is_empty(), "%s/%s has a keyframe" % [data.id, camera_id])
+		if entry.has("cover_camera"):
+			check(not data.keyframe_path(str(entry["cover_camera"])).is_empty(), "%s has its chosen cover" % data.id)
+		for clip: Dictionary in data.clips:
+			var video := data.video_path(clip)
+			var clip_name := "%s/%s" % [data.id, clip["id"]]
+			if clip.get("no_signal", false):
+				check(video.is_empty(), "%s has an intentional recording gap" % clip_name)
+			else:
+				check(not video.is_empty() and not video.contains("/_placeholder/"), "%s has production footage" % clip_name)
+		var summary := str(data.raw["verdicts"]["correct"]["text"])
+		check(not summary.is_empty() and not summaries.has(summary), "%s has its own solution summary" % data.id)
+		summaries[summary] = true
 
 
 func _test_haptics() -> void:

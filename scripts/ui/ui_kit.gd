@@ -254,6 +254,15 @@ static func label(text: String, size: int = 26, color: Color = TEXT, wrap: bool 
 	return l
 
 
+static func copyright_label(size: int = 18) -> Label:
+	var notice := label(UiText.t("copyright"), size, Color(TEXT_DIM, 0.75), false)
+	notice.name = "Copyright"
+	notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	notice.text_direction = Control.TEXT_DIRECTION_LTR
+	notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return notice
+
+
 static func button(text: String, min_height: int = 84) -> Button:
 	var b := Button.new()
 	b.text = text

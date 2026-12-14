@@ -93,8 +93,7 @@ func _case_button(entry: Dictionary) -> Control:
 		if found >= 0:
 			var line := UiText.t("evidence_count") % found
 			state = (state + "　" + line) if solved else (UiText.t("case_in_progress") + "　" + line)
-	# Card: keyframe thumbnail + number/title, state, and a one-line synopsis
-	# (the briefing's key line), shown for locked cases too.
+	# Card: camera still, case state and a short premise.
 	# A PanelContainer sizes itself to the text; a flat Button on top takes taps.
 	var card := PanelContainer.new()
 	card.name = "Card_" + id
@@ -115,19 +114,21 @@ func _case_button(entry: Dictionary) -> Control:
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var data := CaseData.load_from_file(str(entry.get("path", ""))) if installed else null
 	var pic := TextureRect.new()
+	pic.name = "CaseThumbnail"
 	pic.custom_minimum_size = Vector2(176, 99)
 	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	if data and not data.cameras.is_empty():
-		var kf := data.keyframe_path(str(data.cameras[0].get("id", "")))
+		var camera_id := str(entry.get("cover_camera", data.cameras[0].get("id", "")))
+		var kf := data.keyframe_path(camera_id)
 		if kf != "":
 			pic.texture = load(kf)
 	if not unlocked:
 		pic.modulate = Color(0.55, 0.6, 0.62)
-	if data == null:
-		# Not in this version yet: a dark monitor instead of a frame.
+	if pic.texture == null:
+		# Show a dark monitor when the still is unavailable.
 		var dark := ColorRect.new()
 		dark.color = Color(0, 0, 0, 0.45)
 		dark.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -151,13 +152,13 @@ func _case_button(entry: Dictionary) -> Control:
 	var st := UiKit.label(state, 20, state_color, false)
 	st.name = "State"
 	text.add_child(st)
-	if data:
+	var synopsis := str(entry.get("teaser", ""))
+	if synopsis.is_empty() and data:
 		var brief: Array = data.raw.get("briefing", [])
 		if brief.size() > 1:
-			text.add_child(UiKit.story_label(str(brief[1]), 19, UiKit.TEXT_DIM))
-	elif entry.has("teaser"):
-		# Not in this version yet: the one-line teaser stands in for the synopsis.
-		text.add_child(UiKit.story_label(str(entry["teaser"]), 19, UiKit.TEXT_DIM))
+			synopsis = str(brief[1])
+	if not synopsis.is_empty():
+		text.add_child(UiKit.story_label(synopsis, 19, UiKit.TEXT_DIM))
 	for c in text.get_children():
 		(c as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(text)
@@ -289,7 +290,7 @@ func _solved_choice(entry: Dictionary) -> void:
 	box.add_child(UiKit.label(UiText.t("replay_note"), 20, UiKit.TEXT_DIM))
 	var close := ConsoleStyle.action_icon("close", UiText.t("close"))
 	close.pressed.connect(close_choice)
-	close.size_flags_horizontal = Control.SIZE_SHRINK_END
+	close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	box.add_child(close)
 	var layer := UiKit.centered_modal(box, close_choice)
 	layer.name = "SolvedChoice"

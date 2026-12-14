@@ -1,13 +1,10 @@
 class_name Transitions
 extends RefCounted
 ## Screen-to-screen effects on top of main.gd's "channel change" veil.
-## Two families only: monitor effects while investigating, paper-file effects
-## when a case opens. Overlays free themselves when their effect ends.
+## Overlays free themselves when their effect ends.
 
 ## Which effect goes with a screen change ("" = the plain channel change).
 static func kind(from: String, to: String) -> String:
-	if to == "briefing":
-		return "file"  # the case file opens
 	match [from, to]:
 		["title", "cases"]:
 			return "power"
@@ -17,7 +14,7 @@ static func kind(from: String, to: String) -> String:
 			return "submit"
 		["verdict", "reconstruction"]:
 			return "rewind"
-		["verdict", "interlude"], ["verdict", "ending"]:
+		["verdict", "interlude"], ["verdict", "ending_montage"], ["ending_montage", "ending"]:
 			return "fade"
 	return ""
 
@@ -42,8 +39,6 @@ static func play(root: Control, from: String, to: String, recording_date: String
 	match k:
 		"power":
 			_power(layer, tw)
-		"file":
-			_file(layer, tw)
 		"rec":
 			_rec(layer, tw, recording_date)
 		"submit":
@@ -82,29 +77,6 @@ static func _power(layer: Control, tw: Tween) -> void:
 	tw.parallel().tween_property(line, "modulate:a", 0.0, 0.32)
 	tw.parallel().tween_property(black, "modulate:a", 0.0, 0.32).set_delay(0.08)
 	Haptics.play("switch")
-
-
-## Case file opening: the cover lifts away upwards.
-static func _file(layer: Control, tw: Tween) -> void:
-	var cover := _rect(layer, ConsoleStyle.DEEP)
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	cover.add_child(center)
-	var plate := PanelContainer.new()
-	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	plate.add_theme_stylebox_override("panel",
-		ConsoleStyle.panel(ConsoleStyle.EDGE, 0.0, ConsoleStyle.PANEL, 4, 16))
-	center.add_child(plate)
-	var tab := UiKit.label("CONFIDENTIAL", 26, Color("#c39086"), false)
-	tab.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if UiKit.mono_font():
-		tab.add_theme_font_override("font", UiKit.mono_font())
-	plate.add_child(tab)
-	var h := layer.get_viewport_rect().size.y
-	tw.tween_interval(0.12)
-	tw.tween_property(cover, "position:y", -h, 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-	Sfx.play("click")
 
 
 ## Footage starts: REC lamp and the recording's date before the picture.

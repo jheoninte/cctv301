@@ -84,7 +84,7 @@
     "evidence": {
       "what": ["swollen_battery", "fire_spot", "pocket_ashtray", "nobody_came"],
       "who": ["bag_position", "swollen_battery", "fire_spot"],
-      "ashtray": ["pocket_ashtray", "nobody_came"]
+      "ashtray": ["pocket_ashtray"]
     },
     "wrong_if": { "what": "cigarette" }
   },

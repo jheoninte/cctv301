@@ -13,6 +13,7 @@ const SCREENS := {
 	"options": preload("res://scripts/ui/options_screen.gd"),
 	"reconstruction": preload("res://scripts/ui/reconstruction_screen.gd"),
 	"interlude": preload("res://scripts/ui/interlude_screen.gd"),
+	"ending_montage": preload("res://scripts/ui/ending_montage_screen.gd"),
 	"ending": preload("res://scripts/ui/ending_screen.gd"),
 }
 
@@ -67,7 +68,8 @@ func go(screen_name: String) -> void:
 	current_name = screen_name
 	current.navigate.connect(go)
 	add_child(current)
-	_transition()
+	if screen_name not in ["ending_montage", "ending"]:
+		_transition()
 	var recording_date := ""
 	if from == "briefing" and screen_name == "investigation":
 		var player := current.get("player") as ClipPlayer

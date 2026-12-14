@@ -85,8 +85,8 @@
     "answers": { "what": "owner", "how": "key", "why": "sold" },
     "evidence": {
       "what": ["key_unlock", "elevator_keys", "no_cut_chain", "gray_hoodie"],
-      "how": ["blue_chain", "key_unlock", "no_cut_chain"],
-      "why": ["envelope", "elevator_keys", "no_cut_chain"]
+      "how": ["key_unlock", "no_cut_chain"],
+      "why": ["envelope", "key_unlock"]
     },
     "wrong_if": { "what": "outsider" }
   },

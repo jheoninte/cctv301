@@ -94,7 +94,7 @@ func _ready() -> void:
 			v.add_child(UiKit.story_label("%s　%s" % [UiText.t("case_closed"), UiText.t("rank") % rank], 32, UiKit.ACCENT))
 		next_button = UiKit.button(UiText.t("view_ending" if GameState.case_id == "case10" else "to_cases"), 100)
 		ConsoleStyle.primary(next_button, "folder")
-		next_button.pressed.connect(func(): navigate.emit("ending" if GameState.case_id == "case10" else "cases"))
+		next_button.pressed.connect(func(): navigate.emit("ending_montage" if GameState.case_id == "case10" else "cases"))
 	elif solved:
 		v.add_child(_rank_summary())
 		var share_btn := UiKit.button(UiText.t("share_result"), 76)
@@ -114,7 +114,7 @@ func _ready() -> void:
 			footer.add_child(row)
 			next_button = UiKit.button(UiText.t("view_ending"), 100)
 			ConsoleStyle.primary(next_button, "next")
-			next_button.pressed.connect(func(): navigate.emit("ending"))
+			next_button.pressed.connect(func(): navigate.emit("ending_montage"))
 		elif not nxt.is_empty():
 			# Lead straight into the next case (or to the case pack if it is locked).
 			next_button = UiKit.button(UiText.t("next_case"), 100)

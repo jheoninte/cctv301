@@ -11,12 +11,12 @@
     {"id": "case01", "path": "res://data/cases/case01/case.json", "number": "CASE 01", "title": "301号室の宅配便", "product": "", "act": 1},
     {"id": "case02", "path": "res://data/cases/case02/case.json", "number": "CASE 02", "title": "消えた自転車", "product": "", "act": 1},
     {"id": "case03", "path": "res://data/cases/case03/case.json", "number": "CASE 03", "title": "ゴミ置き場の煙", "product": "", "act": 1},
-    {"id": "case04", "path": "res://data/cases/case04/case.json", "number": "CASE 04", "title": "301号室、再び", "product": "", "act": 1},
-    {"id": "case05", "path": "res://data/cases/case05/case.json", "number": "CASE 05", "title": "真夜中の足音", "product": "", "act": 2},
-    {"id": "case06", "path": "res://data/cases/case06/case.json", "number": "CASE 06", "title": "届かない置き配", "product": "", "act": 2, "teaser": "玄関の前に置き配されたはずの水が、消えた。"},
+    {"id": "case04", "path": "res://data/cases/case04/case.json", "number": "CASE 04", "title": "301号室、再び", "product": "", "act": 1, "teaser": "301号室の前に、配達員らしい人物が再び現れた。"},
+    {"id": "case05", "path": "res://data/cases/case05/case.json", "number": "CASE 05", "title": "真夜中の足音", "product": "", "act": 2, "teaser": "深夜1時、2階に響く足音。疑われたのは「その時間はまだ外にいた」と言う住人だった。", "cover_camera": "C7"},
+    {"id": "case06", "path": "res://data/cases/case06/case.json", "number": "CASE 06", "title": "届かない置き配", "product": "", "act": 2, "teaser": "玄関の前に置き配されたはずの水が、消えた。", "cover_camera": "C2"},
     {"id": "case07", "path": "res://data/cases/case07/case.json", "number": "CASE 07", "title": "401号室の猫", "product": "", "act": 2, "teaser": "引っ越しの日、401号室の猫がいなくなった。"},
     {"id": "case08", "path": "res://data/cases/case08/case.json", "number": "CASE 08", "title": "点検業者", "product": "", "act": 2, "teaser": "「消防設備の点検です」。管理会社は、そんな点検を頼んでいない。"},
-    {"id": "case09", "path": "res://data/cases/case09/case.json", "number": "CASE 09", "title": "消えた4分間", "product": "", "act": 3, "teaser": "エントランスの映像が、毎晩4分だけ消えている。"},
-    {"id": "case10", "path": "res://data/cases/case10/case.json", "number": "CASE 10", "title": "赤い帽子", "product": "", "act": 3, "teaser": "雪の夜、102号室の住人が帰ってこなかった。"}
+    {"id": "case09", "path": "res://data/cases/case09/case.json", "number": "CASE 09", "title": "消えた4分間", "product": "", "act": 3, "teaser": "夜明け前、エントランスの映像が4分間途切れていた。"},
+    {"id": "case10", "path": "res://data/cases/case10/case.json", "number": "CASE 10", "title": "赤い帽子", "product": "", "act": 3, "teaser": "雪の朝、102号室のドアは開いていた。中には誰もいない。", "cover_camera": "C9"}
   ]
 }

@@ -10,7 +10,7 @@ func _ready() -> void:
 	top.add_theme_constant_override("separation", 18)
 	var back := ConsoleStyle.action_icon("back", UiText.t("back"))
 	back.name = "BackButton"
-	back.pressed.connect(func(): navigate.emit("title" if previous_screen == "title" else "cases"))
+	back.pressed.connect(func(): navigate.emit("cases"))
 	top.add_child(back)
 	var number := UiKit.label(str(c.raw.get("subtitle", "")), 24, UiKit.ACCENT, false)
 	number.vertical_alignment = VERTICAL_ALIGNMENT_CENTER

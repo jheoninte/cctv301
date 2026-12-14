@@ -2,7 +2,6 @@ extends ScreenBase
 
 
 func _ready() -> void:
-	Bgm.play("ending" if Bgm.has_track("ending") else "solved", 2.0)
 	var outer := UiKit.vbox(24)
 	add_child(UiKit.screen_margin(outer, 40))
 	var scroll := UiKit.vertical_scroll()
@@ -17,10 +16,13 @@ func _ready() -> void:
 	title.name = "SeasonComplete"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	credits.add_child(title)
-	for line in [UiText.t("ending_credit") % "jun", UiText.t("ending_teaser")]:
-		var label := UiKit.story_label(line, 28)
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		credits.add_child(label)
+
+	var teaser := UiKit.story_label(UiText.t("ending_teaser"), 28)
+	teaser.name = "EndingTeaser"
+	teaser.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	credits.add_child(teaser)
+
+	outer.add_child(UiKit.copyright_label())
 
 	var files := UiKit.button(UiText.t("to_cases"), 100)
 	files.name = "FilesButton"

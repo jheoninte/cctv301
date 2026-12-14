@@ -83,7 +83,7 @@
     "answers": { "who": "stalker", "plan": "copy_key", "fail": "lock" },
     "evidence": {
       "who": ["empty_hands", "keyhole", "notebook"],
-      "plan": ["keyhole", "wrong_key", "lock_changed", "notebook"],
+      "plan": ["wrong_key", "keyhole"],
       "fail": ["lock_changed", "wrong_key"]
     },
     "wrong_if": { "who": "real_courier" }

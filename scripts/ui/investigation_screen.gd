@@ -97,6 +97,7 @@ func _ready() -> void:
 	monitor.add_theme_stylebox_override("panel", ConsoleStyle.panel(ConsoleStyle.CYAN_DIM, 0.35, Color.BLACK, 4, 6))
 	monitor.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	player = ClipPlayer.new()
+	player.track_evidence_frames = true
 	player.finished.connect(_refresh_play_button)
 	player.finished.connect(_show_report_coach)
 	player.finished.connect(func():
@@ -583,10 +584,10 @@ func _on_seek_end(_changed: bool) -> void:
 func _on_mark() -> void:
 	if current_clip().get("no_signal", false):
 		return
-	var snap := player.snapshot()
-	var r := GameState.mark(current_clip(), player.get_time())
+	var r := GameState.mark(current_clip(), player.get_time(), player.recent_evidence_frames)
 	match r["status"]:
 		"new":
+			var snap := r["recent_photo"] as Texture2D if r.has("recent_photo") else player.snapshot()
 			Sfx.play("shutter")
 			Sfx.play("mark_found")
 			Haptics.play("shutter")

@@ -72,12 +72,21 @@ func _ready() -> void:
 	var lang := OptionButton.new()
 	lang.name = "LanguagePicker"
 	lang.custom_minimum_size = Vector2(0, 76)
-	lang.add_theme_font_override("font", _all_scripts_font())
-	lang.get_popup().add_theme_font_override("font", _all_scripts_font())
-	lang.get_popup().max_size = Vector2i(0, 520)
+	var picker_font := _language_picker_font()
+	lang.add_theme_font_override("font", picker_font)
+	var menu := lang.get_popup()
+	menu.add_theme_font_override("font", picker_font)
+	menu.max_size = Vector2i(0, 520)
 	for code in LANGS:
 		lang.add_item(UiText.t("opt_lang_auto") if code == "" else LANG_NAMES[code])
-	lang.select(maxi(0, LANGS.find(Settings.language)))
+		var locale: String = L10n.current() if code == "" else code
+		var index := lang.item_count - 1
+		menu.set_item_language(index, locale.replace("_", "-"))
+		menu.set_item_text_direction(index, Control.TEXT_DIRECTION_AUTO)
+	var selected_index := maxi(0, LANGS.find(Settings.language))
+	lang.select(selected_index)
+	lang.language = menu.get_item_language(selected_index)
+	lang.text_direction = Control.TEXT_DIRECTION_AUTO
 	lang.item_selected.connect(func(i: int): set_language(LANGS[i]))
 	v.add_child(lang)
 
@@ -153,9 +162,7 @@ func _ready() -> void:
 		18, UiKit.TEXT_DIM, false)
 	ver.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(ver)
-	var copy := UiKit.label(UiText.t("copyright"), 16, Color(UiKit.TEXT_DIM, 0.75), false)
-	copy.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(copy)
+	v.add_child(UiKit.copyright_label(16))
 
 
 ## Switch language, rebuild the theme and this screen in it.
@@ -272,19 +279,24 @@ func _slider(scroll: ScrollContainer, node_name: String, text: String, value: fl
 	return box
 
 
-## UI font with every language's script behind it, for the language names.
-func _all_scripts_font() -> Font:
-	var base := UiKit.ui_font()
-	var f := FontVariation.new()
-	f.base_font = base
-	var extra: Array[Font] = []
-	for path in ["res://assets/fonts/NotoSansJP-Subset.ttf", "res://assets/fonts/NotoSansKR-Subset.ttf",
-			"res://assets/fonts/NotoSansSC-Subset.ttf", "res://assets/fonts/NotoSansTC-Subset.ttf", UiKit.INTERNATIONAL_FONT,
-			UiKit.THAI_FONT, UiKit.ARABIC_FONT]:
-		if ResourceLoader.exists(path):
-			extra.append(load(path))
-	f.fallbacks = extra
-	return f
+## The picker uses the same bundled Noto Sans faces in every UI language.
+func _language_picker_font() -> Font:
+	var faces: Array[Font] = []
+	var weight := TextServerManager.get_primary_interface().name_to_tag("wght")
+	for path: String in [UiKit.INTERNATIONAL_FONT, UiKit.FONT_PATH, UiKit.LANG_UI["ko"],
+			UiKit.LANG_UI["zh_CN"], UiKit.LANG_UI["zh_TW"], UiKit.THAI_FONT, UiKit.ARABIC_FONT]:
+		var face := (load(path) as FontFile).duplicate() as FontFile
+		face.allow_system_fallback = false
+		if face.get_supported_variation_list().has(weight):
+			var medium := FontVariation.new()
+			medium.base_font = face
+			medium.variation_opentype = {weight: 500}
+			faces.append(medium)
+		else:
+			faces.append(face)
+	var primary := faces.pop_front() as Font
+	primary.fallbacks = faces
+	return primary
 
 
 func _on_purchase_finished(_product: String, ok: bool, _message: String) -> void:

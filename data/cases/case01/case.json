@@ -77,14 +77,14 @@
       {
         "id": "box",
         "topic": "伝票のない箱",
-        "prompt": "伝票のない箱はどうなった？ 映像から見て、最も可能性が高いものを選ぼう。",
+        "prompt": "23:40と翌日01:15の301号室前の映像を比べると、何が確認できる？",
         "options": [
           { "id": "courier_took", "label": "配達員風の人物が持ち帰った" },
-          { "id": "resident_took", "label": "住人が部屋に取り込んだ" },
+          { "id": "resident_took", "label": "23:40に置かれた箱は、翌日01:15にはなくなっていた" },
           { "id": "neighbor_took", "label": "別の住人が持ち去った" }
         ],
-        "miss": "箱が消えたのは01:15より前。そのとき配達員風の人物は、もう階段を下りていた。",
-        "hint_clips": ["08", "06"]
+        "miss": "同じ廊下のカメラで、二つの時刻の301号室前を見比べてみよう。",
+        "hint_clips": ["05", "08"]
       },
       {
         "id": "courier",
@@ -104,8 +104,8 @@
     "answers": { "what": "left", "when": "t0310", "box": "resident_took", "courier": "third_party" },
     "evidence": {
       "what": ["bigger_bag", "white_sneakers", "small_bag"],
-      "when": ["white_sneakers", "door_closing", "bigger_bag", "lights_offscreen"],
-      "box": ["box_gone", "courier_stairs", "drunk_neighbor"],
+      "when": ["white_sneakers", "door_closing"],
+      "box": ["no_label_box", "box_gone"],
       "courier": ["courier_return", "no_label_box", "courier_hides", "courier_stairs"]
     },
     "wrong_if": { "what": "abducted" }

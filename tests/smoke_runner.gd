@@ -31,6 +31,24 @@ func _frames(n: int = 2) -> void:
 		await get_tree().process_frame
 
 
+func _missing_picker_glyph(picker: OptionButton) -> String:
+	var menu := picker.get_popup()
+	var font := menu.get_theme_font("font")
+	var bundled_faces := font.get_rids()
+	var text_server := TextServerManager.get_primary_interface()
+	for i in picker.item_count:
+		var label := picker.get_item_text(i)
+		var line := TextLine.new()
+		line.add_string(label, font, menu.get_theme_font_size("font_size"), menu.get_item_language(i))
+		for glyph in text_server.shaped_text_get_glyphs(line.get_rid()):
+			# Korean translations use a zero-width word joiner to control wrapping.
+			if label.unicode_at(glyph.start) == 0x2060:
+				continue
+			if glyph.index == 0 or not bundled_faces.has(glyph.font_rid):
+				return label
+	return ""
+
+
 func _run_season() -> void:
 	Settings.solved.clear()
 	Settings.ranks.clear()
@@ -124,14 +142,38 @@ func _run_season() -> void:
 				return _fail("the act 3 interlude did not play its track")
 			main.current.find_child("NextButton", true, false).pressed.emit()
 		elif id == "case10":
+			if main.current_name != "ending_montage" or main.current.find_child("SeasonComplete", true, false) != null:
+				return _fail("the final verdict should open the montage before the completion screen")
+			var footage := main.current.find_child("EndingFootage", true, false) as VideoStreamPlayer
+			if footage == null or footage.stream == null or Bgm.current != "ending":
+				return _fail("the ending montage did not load its footage and music")
+			await get_tree().create_timer(4.25).timeout
+			if main.current_name != "ending_montage" or not footage.is_playing():
+				return _fail("the ending footage did not start after the opening line")
+			await _shot("season-ending-montage")
+			await get_tree().create_timer(22.7).timeout
+			var credit := main.current.find_child("EndingCredit", true, false) as Control
+			if credit == null or credit.modulate.a < 0.8 or not footage.is_playing():
+				return _fail("the director credit did not appear over the final CCTV scene")
+			await get_tree().create_timer(6.1).timeout
+			var ending_title := main.current.find_child("EndingTitle", true, false) as Control
+			if ending_title == null or ending_title.modulate.a < 0.8:
+				return _fail("the montage did not show the title before the completion screen")
+			await get_tree().create_timer(3.0).timeout
 			var heading := main.current.find_child("SeasonComplete", true, false) as Label
 			if main.current_name != "ending" or heading == null:
-				return _fail("final verdict did not open the ending")
-			if Bgm.has_track("ending") and Bgm.current != "ending":
-				return _fail("ending did not play its track")
+				return _fail("the montage did not lead to the season completion screen")
+			if Bgm.current == "ending":
+				return _fail("the completion screen restarted the montage music")
 			if heading.get_line_count() != 1:
 				return _fail("ending title wrapped unexpectedly")
 			await _shot("season-ending")
+			main.go("ending_montage")
+			await _frames()
+			main.current.find_child("SkipEnding", true, false).pressed.emit()
+			await _frames()
+			if main.current_name != "ending":
+				return _fail("skipping the ending montage did not open the completion screen")
 			main.current.find_child("FilesButton", true, false).pressed.emit()
 	await _frames()
 	if main.current_name != "cases" or Settings.solved.size() != 10 or not Store.next_open_case().is_empty():
@@ -390,6 +432,9 @@ func _run() -> void:
 	var picker := main.current.find_child("LanguagePicker", true, false) as OptionButton
 	if picker == null or picker.item_count != L10n.SUPPORTED.size() + 1:
 		return _fail("language picker does not list all supported languages and Auto")
+	var uncovered_label := _missing_picker_glyph(picker)
+	if not uncovered_label.is_empty():
+		return _fail("language picker used a missing or system glyph in " + uncovered_label)
 	picker.item_selected.emit(1 + L10n.SUPPORTED.find("ar"))
 	await _frames()
 	if L10n.current() != "ar" or main.layout_direction != Control.LAYOUT_DIRECTION_RTL:
@@ -397,6 +442,8 @@ func _run() -> void:
 	picker = main.current.find_child("LanguagePicker", true, false) as OptionButton
 	if picker.selected != 1 + L10n.SUPPORTED.find("ar"):
 		return _fail("language picker lost the selected Arabic locale")
+	if picker.language != "ar" or picker.get_theme_font("font") != picker.get_popup().get_theme_font("font"):
+		return _fail("the selected Arabic label does not use the picker font and locale")
 	await _shot("1e_options_ar")
 	main.current.set_language("")
 	L10n.set_lang(_start_lang)
@@ -411,6 +458,9 @@ func _run() -> void:
 	await _frames()
 	if main.current_name != "briefing":
 		return _fail("case01 did not open briefing")
+	if main.current.get_node_or_null("TitleCard") == null \
+			or not get_tree().get_nodes_in_group("screen_transition").is_empty():
+		return _fail("briefing did not open directly on its title card")
 	if not shots_dir.is_empty():
 		var title_card: Node = main.current.get_node_or_null("TitleCard")
 		if title_card:
@@ -911,7 +961,7 @@ func _run() -> void:
 	await _frames()
 	main.current.fill({"what": "abducted", "when": "t0400", "box": "courier_took", "courier": "resident"},
 		{"what": ["bigger_bag", "small_bag"], "when": ["white_sneakers", "door_closing"],
-		"box": ["box_gone", "courier_stairs"], "courier": ["courier_return", "no_label_box"]})
+		"box": ["box_gone", "no_label_box"], "courier": ["courier_return", "no_label_box"]})
 	await _shot("4_report")
 	if main.current._submit.disabled:
 		return _fail("submit disabled after filling report")
@@ -1011,7 +1061,7 @@ func _run() -> void:
 			or main.current._evidence["box"] != ["box_gone", "small_bag"]
 			or main.current.find_child("Bad", true, false) != null):
 		return _fail("review report did not restore the draft privately at its saved position")
-	main.current.set_evidence("box", 1, "courier_stairs")
+	main.current.set_evidence("box", 1, "no_label_box")
 	# A wrong time alone shows general partial feedback.
 	main.current.fill({"what": "left", "when": "t0400"}, {})
 	main.current._on_submit()
@@ -1260,6 +1310,52 @@ func _run() -> void:
 	await _frames()
 	if main.current_name != ("briefing" if next_ready else "cases"):
 		return _fail("interlude did not lead to the next case (or the case files)")
+	# The title can open Case 07 directly, but the briefing back button leads to the files.
+	var case07 := Store.case_entry("case07")
+	if Store.case_installed(case07):
+		Settings.solved.erase("case07")
+		main.go("title")
+		await _frames()
+		var resume := main.current.find_child("StartButton", true, false) as Button
+		if resume == null or resume.text != UiText.t("continue_case") % str(case07["number"]):
+			return _fail("the title did not offer to continue Case 07")
+		var title_scroll := main.current.find_children("*", "ScrollContainer", true, false)[0] as ScrollContainer
+		var resume_style := resume.get_theme_stylebox("normal") as StyleBoxFlat
+		var clearance := absf(resume_style.skew.x) * resume.size.y + resume_style.shadow_size + 1.0
+		var painted := resume.get_global_rect().grow(clearance)
+		var clip := title_scroll.get_global_rect()
+		if painted.position.x < clip.position.x or painted.end.x > clip.end.x:
+			return _fail("the title scroll clips the Continue button's sides")
+		await _shot("9b_title_continue_case07")
+		resume.pressed.emit()
+		await _frames()
+		if main.current_name != "briefing" or GameState.case_id != "case07":
+			return _fail("Continue did not open the Case 07 briefing")
+		main.current.find_child("BackButton", true, false).pressed.emit()
+		await _frames()
+		if main.current_name != "cases" or main.current.find_child("Card_case07", true, false) == null:
+			return _fail("back from the resumed briefing did not open the case files")
+		GameState.mark(GameState.case_data.clip_by_id("09"), 4.0)
+		main.go("report")
+		await _frames(3)
+		var call_panel := main.current.find_child("Question_call", true, false) as PanelContainer
+		var call_slot := call_panel.find_child("Slot_call_0", true, false) as Button
+		var inactive_slot := call_panel.find_child("InactiveEvidenceSlot", true, false) as Button
+		if call_slot == null or call_slot.disabled or inactive_slot == null or not inactive_slot.disabled \
+				or inactive_slot.focus_mode != Control.FOCUS_NONE or absf(call_slot.size.x - inactive_slot.size.x) > 1.0:
+			return _fail("a one-photo question should have two equal columns with only one selectable")
+		call_slot.pressed.emit()
+		await _frames()
+		var pick_box_out := main.current.find_child("Pick_box_out", true, false) as Button
+		pick_box_out.pressed.emit()
+		var call_confirm := main.current.find_child("ConfirmEvidence", true, false) as Button
+		if call_confirm.disabled:
+			return _fail("one photo did not enable confirmation for the one-photo question")
+		call_confirm.pressed.emit()
+		await _frames()
+		if GameState.report_evidence.get("call", []) != ["box_out"] or not inactive_slot.disabled:
+			return _fail("confirming evidence should fill only the usable slot")
+		Settings.solved["case07"] = true
 	# The title's main button now continues; with every installed case solved it opens the files.
 	main.go("title")
 	await _frames()

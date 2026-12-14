@@ -13,6 +13,8 @@ var _clip: Dictionary = {}
 var _length := 8.0
 var _position := 0.0
 var _watched_until := 0.0
+var track_evidence_frames := false
+var recent_evidence_frames: Dictionary = {}
 var _playing := false
 var _use_video := false
 var _no_recording := false
@@ -132,6 +134,7 @@ func set_clip(clip: Dictionary, camera: Dictionary, slot_time: String, date: Str
 	_length = 0.0 if _no_recording else float(clip.get("duration", 8.0))
 	_position = 0.0
 	_watched_until = 0.0
+	recent_evidence_frames.clear()
 	_playing = false
 	var clock := _recording_clock(clip, camera, slot_time, date)
 	_base_unix = clock.base
@@ -231,6 +234,7 @@ func watched_to_end() -> bool:
 
 
 func seek(t: float) -> void:
+	recent_evidence_frames.clear()
 	_position = clampf(t, 0.0, _length)
 	if _use_video:
 		# The stream must be open to seek (it closes after the clip ends).
@@ -249,6 +253,11 @@ func _process(delta: float) -> void:
 			_position = minf(_video.stream_position, _length)
 		else:
 			_position = minf(_position + delta * speed, _length)
+		if track_evidence_frames:
+			if _position < previous or _position - previous > maxf(0.15, delta * speed * 3.0):
+				recent_evidence_frames.clear()
+			elif _position > previous:
+				_capture_evidence_frames()
 		if previous <= _watched_until + 0.05 and _position - previous <= maxf(0.15, delta * speed * 3.0):
 			_watched_until = maxf(_watched_until, _position)
 		if not _use_video:
@@ -262,6 +271,24 @@ func _process(delta: float) -> void:
 		_bg.color = Color(v * 0.8, v * 1.2, v * 0.9)
 	_rec.visible = _playing and fmod(Time.get_ticks_msec() / 500.0, 2.0) < 1.0
 	_update_overlay()
+
+
+func _capture_evidence_frames() -> void:
+	var anomalies: Array = _clip.get("anomalies", [])
+	var photo: Texture2D
+	var captured := false
+	for i in anomalies.size():
+		var anomaly: Dictionary = anomalies[i]
+		if anomaly.get("requires_full_view", false) or _position < float(anomaly["start"]) \
+				or _position > float(anomaly["end"]):
+			continue
+		var last: Dictionary = recent_evidence_frames.get(i, {})
+		if _position - float(last.get("time", -1.0)) < 0.12:
+			continue
+		if not captured:
+			photo = snapshot()
+			captured = true
+		recent_evidence_frames[i] = {"time": _position, "photo": photo}
 
 
 func _on_video_finished() -> void:

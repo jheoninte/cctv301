@@ -1,5 +1,5 @@
 extends ScreenBase
-## Report: per question, tap an answer and back it with two different clues,
+## Report: per question, tap an answer and back it with the required clues,
 ## picked from a grid of the evidence photos; then submit.
 
 var _answers := {}  # question id -> option id ("" = none yet)
@@ -75,7 +75,7 @@ func _ready() -> void:
 
 		# Supporting clues: photo slots that open the evidence grid.
 		var need := Verdict.picks_needed(c, qid)
-		pv.add_child(UiKit.label(UiText.t("evidence_label_n") % need if need > 1 else UiText.t("evidence_label"), 22, UiKit.TEXT_DIM))
+		pv.add_child(UiKit.label(UiText.t("evidence_label_n") % need, 22, UiKit.TEXT_DIM))
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 12)
 		var slots: Array[Button] = []
@@ -98,6 +98,18 @@ func _ready() -> void:
 			row.add_child(holder)
 			slots.append(slot)
 			empty.append("")
+		if need == 1:
+			# Fill the second column without adding a pick to the report.
+			var inactive := _slot_button()
+			inactive.name = "InactiveEvidenceSlot"
+			inactive.disabled = true
+			inactive.focus_mode = Control.FOCUS_NONE
+			inactive.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			inactive.text = UiText.t("no_extra_evidence")
+			inactive.add_theme_stylebox_override("disabled", ConsoleStyle.panel(
+				Color(ConsoleStyle.EDGE, 0.45), 0.0, Color(0.04, 0.09, 0.1, 0.45), 6, 8))
+			inactive.add_theme_color_override("font_disabled_color", Color(ConsoleStyle.TEXT_DIM, 0.7))
+			row.add_child(inactive)
 		_slots[qid] = slots
 		_evidence[qid] = empty
 		pv.add_child(row)

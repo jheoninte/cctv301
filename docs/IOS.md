@@ -64,7 +64,11 @@ xcodebuild -exportArchive -archivePath build/ios/CCTV301.xcarchive \
 
 `ExportOptions.plist`는 `method`=`app-store-connect`, `destination`=`upload`, `teamID`를 넣어 `build/`(git 제외)에 둔다.
 
-## 5. 확인할 것 (실기기 TestFlight)
+## 5. App Store 페이지 메타데이터 원고
+
+- 저작권 표시 문구 — © 2026 COMINO Inc. / Interest LLC. All Rights Reserved.
+
+## 6. 확인할 것 (실기기 TestFlight)
 
 - 첫 실행 때 ATT 창이 뜨지 않고, 첫 힌트 광고 직전에 뜨는지. 거부해도 게임과 힌트가 동작하는지
 - 힌트 → 광고 → ★ 표시, 광고를 중간에 닫으면 힌트 없음 안내
