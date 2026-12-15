@@ -17,27 +17,27 @@
   ],
   "slots": ["22:00", "23:30", "翌10:00", "翌23:50"],
   "clips": [
-    {"id": "01", "camera": "C1", "slot": 0, "duration": 8.0, "desc": "配達員風の人物が手ぶらで入ってきて、顔を伏せたままエレベーターへ向かう。", "anomalies": [{"clue": "empty_hands", "start": 1.0, "end": 6.5}]},
-    {"id": "02", "camera": "C2", "slot": 0, "duration": 8.0, "desc": "無人の3階外廊下。", "anomalies": [], "source": "keyframe", "effect": "steady"},
-    {"id": "03", "camera": "C3", "slot": 0, "duration": 8.0, "desc": "無人の非常階段。", "anomalies": [], "source": "keyframe", "effect": "steady"},
-    {"id": "04", "camera": "C1", "slot": 1, "duration": 8.0, "desc": "照明の落ちたエントランス。", "anomalies": [], "source": "keyframe", "effect": "dark"},
-    {"id": "05", "camera": "C2", "slot": 1, "duration": 8.0, "desc": "同じ人物が301号室のドアノブを回し、しゃがんで鍵穴をのぞき込む。", "anomalies": [{"clue": "keyhole", "start": 1.0, "end": 4.75}]},
-    {"id": "06", "camera": "C3", "slot": 1, "duration": 3.75, "desc": "同じ人物が階段に座り、小さな手帳に何かを書き込む。", "anomalies": [{"clue": "notebook", "start": 0.3, "end": 3.6}]},
-    {"id": "07", "camera": "C1", "slot": 2, "duration": 8.0, "desc": "朝の明るいエントランス。", "anomalies": [], "source": "keyframe", "source_keyframe": "season1/C1_day.jpg"},
-    {"id": "08", "camera": "C2", "slot": 2, "duration": 3.625, "desc": "管理人が301号室の鍵を新しいものに交換している。", "anomalies": [{"clue": "lock_changed", "start": 0.125, "end": 3.5}]},
-    {"id": "09", "camera": "C3", "slot": 2, "duration": 8.0, "desc": "緑の制服の配達員が、伝票の貼られた箱を持って非常階段を下りていく。顔は隠していない。", "anomalies": [{"clue": "uniformed_courier", "start": 1.1, "end": 7.5}]},
-    {"id": "10", "camera": "C1", "slot": 3, "start": "23:50:45", "duration": 1.875, "desc": "配達員風の人物が共同玄関の外から離れていく。", "anomalies": []},
-    {"id": "11", "camera": "C2", "slot": 3, "duration": 8.0, "desc": "配達員風の人物が301号室の錠に鍵を差し込むが、回らずに立ち去る。", "anomalies": [{"clue": "wrong_key", "start": 0.5, "end": 4.85}]},
-    {"id": "12", "camera": "C3", "slot": 3, "duration": 8.0, "desc": "無人の非常階段。照明がちらつく。", "anomalies": [{"clue": "stair_flicker", "start": 3.0, "end": 5.2}], "source": "keyframe", "effect": "dim_flicker"}
+    {"id": "01", "camera": "C1", "slot": 0, "start": "22:00:07", "duration": 8.0, "desc": "配達員風の人物が手ぶらで入ってきて、顔を伏せたままエレベーターへ向かう。", "anomalies": [{"clue": "empty_hands", "start": 1.0, "end": 6.5}]},
+    {"id": "02", "camera": "C2", "slot": 0, "start": "22:00:28", "duration": 8.0, "desc": "無人の3階外廊下。", "anomalies": [], "source": "keyframe", "effect": "steady"},
+    {"id": "03", "camera": "C3", "slot": 0, "start": "22:00:52", "duration": 8.0, "desc": "無人の非常階段。", "anomalies": [], "source": "keyframe", "effect": "steady"},
+    {"id": "04", "camera": "C1", "slot": 1, "start": "23:30:03", "duration": 8.0, "desc": "照明の落ちたエントランス。", "anomalies": [], "source": "keyframe", "effect": "dark"},
+    {"id": "05", "camera": "C2", "slot": 1, "start": "23:30:20", "duration": 8.0, "desc": "同じ人物が301号室のドアノブを回し、しゃがんで鍵穴をのぞき込む。", "anomalies": [{"clue": "keyhole", "start": 1.0, "end": 4.75}]},
+    {"id": "06", "camera": "C3", "slot": 1, "start": "23:31:50", "duration": 3.75, "desc": "同じ人物が階段に座り、小さな手帳に何かを書き込む。", "anomalies": [{"clue": "notebook", "start": 0.3, "end": 3.6}]},
+    {"id": "07", "camera": "C1", "slot": 2, "start": "10:00:02", "duration": 8.0, "desc": "朝の明るいエントランス。", "anomalies": [], "source": "keyframe", "source_keyframe": "season1/C1_day.jpg"},
+    {"id": "08", "camera": "C2", "slot": 2, "start": "10:00:15", "duration": 3.625, "desc": "管理人が301号室の鍵を新しいものに交換している。", "anomalies": [{"clue": "lock_changed", "start": 0.125, "end": 3.5}]},
+    {"id": "09", "camera": "C3", "slot": 2, "start": "10:01:30", "duration": 8.0, "desc": "緑の制服の配達員が、伝票の貼られた箱を持って非常階段を下りていく。顔は隠していない。", "anomalies": [{"clue": "uniformed_courier", "start": 1.1, "end": 7.5}]},
+    {"id": "10", "camera": "C1", "slot": 3, "start": "翌23:51:38", "duration": 1.875, "desc": "配達員風の人物が共同玄関の外から離れていく。", "anomalies": []},
+    {"id": "11", "camera": "C2", "slot": 3, "start": "翌23:50:04", "duration": 8.0, "desc": "配達員風の人物が301号室の錠に鍵を差し込むが、回らずに立ち去る。", "anomalies": [{"clue": "wrong_key", "start": 0.5, "end": 4.85}]},
+    {"id": "12", "camera": "C3", "slot": 3, "start": "翌23:52:20", "duration": 8.0, "desc": "無人の非常階段。照明がちらつく。", "anomalies": [{"clue": "stair_flicker", "start": 3.0, "end": 5.2}], "source": "keyframe", "effect": "dim_flicker"}
   ],
   "clues": [
     {"id": "empty_hands", "title": "手ぶらの配達員", "text": "22:00、配達員の服装の人物が、荷物を持たずに入ってくる。顔はカメラから背けたまま。", "clip": "01"},
     {"id": "keyhole", "title": "鍵穴をのぞく", "text": "23:30、その人物が301号室のドアノブを回し、しゃがんで鍵穴をのぞき込む。", "clip": "05"},
-    {"id": "notebook", "title": "手帳のメモ", "text": "23:30、その人物が非常階段に座り、小さな手帳に何かを書き込んでいる。", "clip": "06"},
+    {"id": "notebook", "title": "手帳のメモ", "text": "23:31、その人物が非常階段に座り、小さな手帳に何かを書き込んでいる。", "clip": "06"},
     {"id": "lock_changed", "title": "交換された鍵", "text": "翌10:00、管理人が301号室の鍵を新しいものに交換している。", "clip": "08", "image": "res://assets/keyframes/case04/room_lock_replacement.jpg"},
     {"id": "wrong_key", "title": "回らない鍵", "text": "翌23:50、配達員の服装の人物が301号室の錠に鍵を差し込むが、回らない。そのまま立ち去る。", "clip": "11", "image": "res://assets/keyframes/case04/room_lock_attempt.jpg"},
-    {"id": "stair_flicker", "title": "ちらつく非常階段", "text": "翌日23:50、非常階段の照明がちらつく。人の姿はない。", "clip": "12"},
-    {"id": "uniformed_courier", "title": "緑の制服の配達員", "text": "翌日10:00、緑の制服の配達員が、伝票の貼られた箱を持って非常階段を下りていく。顔は隠していない。", "clip": "09", "image": "res://assets/keyframes/case04/uniformed_courier.jpg"}
+    {"id": "stair_flicker", "title": "ちらつく非常階段", "text": "翌日23:52、非常階段の照明がちらつく。人の姿はない。", "clip": "12"},
+    {"id": "uniformed_courier", "title": "緑の制服の配達員", "text": "翌日10:01、緑の制服の配達員が、伝票の貼られた箱を持って非常階段を下りていく。顔は隠していない。", "clip": "09", "image": "res://assets/keyframes/case04/uniformed_courier.jpg"}
   ],
   "report": {
     "questions": [
