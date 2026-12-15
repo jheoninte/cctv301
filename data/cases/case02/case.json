@@ -20,7 +20,7 @@
     {"id": "02", "camera": "C5", "slot": 0, "start": "19:29:48", "duration": 8.0, "desc": "無人のエレベーター。", "anomalies": [], "source": "keyframe", "effect": "steady"},
     {"id": "03", "camera": "C1", "slot": 0, "start": "19:31:05", "duration": 8.0, "desc": "グレーのパーカーの男がヘルメットを持って帰宅する。", "anomalies": [{"clue": "gray_hoodie", "start": 0.5, "end": 7.5}]},
     {"id": "04", "camera": "C4", "slot": 1, "start": "23:51:22", "duration": 5.333333, "desc": "フードをかぶった人物が鍵でチェーンを外し、自転車を押して出ていく。", "anomalies": [{"clue": "key_unlock", "start": 1.5, "end": 5.3}]},
-    {"id": "05", "camera": "C5", "slot": 1, "start": "23:50:05", "duration": 8.0, "desc": "グレーのパーカーの男が鍵束を回しながら一人で降りていく。", "anomalies": [{"clue": "elevator_keys", "start": 0.5, "end": 7.0}]},
+    {"id": "05", "camera": "C5", "slot": 1, "start": "23:50:05", "duration": 6.208333, "desc": "グレーのパーカーの男が鍵束を回しながら一人で降りていく。", "anomalies": [{"clue": "elevator_keys", "start": 0.3, "end": 6.0}]},
     {"id": "06", "camera": "C1", "slot": 1, "start": "23:53:40", "duration": 8.0, "desc": "黒いフードの若い男がヘルメットとワイヤーロックを持って入ってきて、エレベーターを待つ。", "anomalies": [{"clue": "black_hood", "start": 0.5, "end": 8.0}]},
     {"id": "07", "camera": "C4", "slot": 2, "start": "00:06:02", "duration": 8.0, "desc": "自転車の消えた駐輪場。切られたチェーンは落ちていない。", "anomalies": [{"clue": "no_cut_chain", "start": 0.5, "end": 7.5}], "source": "keyframe", "effect": "steady"},
     {"id": "08", "camera": "C5", "slot": 2, "start": "00:04:31", "duration": 8.0, "desc": "無人のエレベーター。", "anomalies": [{"clue": "elevator_flicker", "start": 3.0, "end": 5.2}], "source": "keyframe", "effect": "dim_flicker"},
