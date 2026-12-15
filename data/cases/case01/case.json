@@ -18,7 +18,7 @@
   "slots": ["22:10", "23:40", "01:15", "02:30", "03:10", "04:00"],
   "clips": [
     { "id": "01", "camera": "C1", "slot": 0, "duration": 8.0, "desc": "住人が小さなバッグを持って入ってきて、エレベーターへ向かう。", "anomalies": [ { "clue": "small_bag", "start": 1.5, "end": 6.5 } ] },
-    { "id": "02", "camera": "C2", "slot": 0, "duration": 8.0, "desc": "住人が廊下の奥から歩いてきて、手前左の301号室に入る。", "anomalies": [{ "clue": "resident_enters_301", "start": 3.4, "end": 5.2 }] },
+    { "id": "02", "camera": "C2", "slot": 0, "duration": 4.708333, "desc": "住人が廊下の奥から歩いてきて、手前左の301号室に入る。", "anomalies": [{ "clue": "resident_enters_301", "start": 3.4, "end": 4.7 }] },
     { "id": "03", "source": "keyframe", "effect": "steady", "camera": "C3", "slot": 0, "duration": 8.0, "desc": "誰もいない階段。非常口の誘導灯だけが光っている。", "anomalies": [] },
     { "id": "04", "camera": "C1", "slot": 1, "duration": 6.708333, "desc": "配達員風の人物が箱を抱えて入ってくる。顔を伏せてカメラを避けている。", "anomalies": [ { "clue": "courier_hides", "start": 0.0, "end": 6.0 } ] },
     { "id": "05", "camera": "C2", "slot": 1, "duration": 8.0, "desc": "同じ人物が301号室の前に箱を置き、ノックせずに去る。", "anomalies": [ { "clue": "no_label_box", "start": 3.0, "end": 8.0 } ] },
