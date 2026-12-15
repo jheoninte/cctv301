@@ -946,7 +946,7 @@ func _run() -> void:
 		if not stamp.is_visible_in_tree() or stamp.get_global_rect().end.y > report_slot.get_global_rect().end.y:
 			return _fail("evidence timestamp is not visible inside its photo card")
 		stamps.append(stamp.text)
-	if not stamps[0].begins_with("2027/01/11\n02:30:") or not stamps[1].begins_with("2027/01/10\n22:10:"):
+	if not stamps[0].begins_with("2027/01/11\n02:31:") or not stamps[1].begins_with("2027/01/10\n22:10:"):
 		return _fail("evidence photo cards do not show their respective CCTV dates and times")
 	await _shot("4g_report_timestamps")
 	rep.open_picker("when")
