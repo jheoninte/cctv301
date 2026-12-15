@@ -1,5 +1,7 @@
 """Freeze the background of a fixed-camera clip completely.
 usage: bgfreeze.py in_video out.mp4 plate.jpg [--thr 26] [--grow 18] [--debug mask.mp4]
+                   [--keep N] [--hull] [--overlay obj.png --ovl-from SEC]  (RGBA still object added to the frozen
+                   background from SEC on, e.g. a box that was put down; actors stay in front)
 
 The clip must already be aligned to the plate (lockh.py / lockconst.py). Every pixel that does not
 differ from the plate (walls, doors, pipes) is taken from the still plate, so the camera cannot move
@@ -14,6 +16,9 @@ src, dst, pp = a[:3]
 opt = lambda k, d: type(d)(a[a.index(k) + 1]) if k in a else d
 THR, GROW = opt('--thr', 26), opt('--grow', 18)
 dbg = opt('--debug', '')
+HULL = '--hull' in a  # fill each kept blob's convex hull (pale clothes on pale walls)
+KEEP = opt('--keep', 0)  # keep only the N largest moving blobs (0 = all)
+ovl, ovl_from = opt('--overlay', ''), opt('--ovl-from', 0.0)
 
 cap = cv2.VideoCapture(src)
 F = []
@@ -64,9 +69,15 @@ for f in F:
     m = cv2.morphologyEx(m, cv2.MORPH_OPEN, k_open)
     n, lab, st, _ = cv2.connectedComponentsWithStats(m)
     keep = np.zeros_like(m)
-    for i in range(1, n):
-        if st[i, cv2.CC_STAT_AREA] >= 400:
-            keep[lab == i] = 1
+    ids = [i for i in range(1, n) if st[i, cv2.CC_STAT_AREA] >= 400]
+    if KEEP:
+        ids = sorted(ids, key=lambda i: -st[i, cv2.CC_STAT_AREA])[:KEEP]
+    for i in ids:
+        keep[lab == i] = 1
+        if HULL:
+            ys, xs = np.nonzero(lab == i)
+            hull = cv2.convexHull(np.stack([xs, ys], 1).astype(np.int32))
+            cv2.fillConvexPoly(keep, hull, 1)
     keep = cv2.morphologyEx(keep, cv2.MORPH_CLOSE, k_close)
     keep = cv2.dilate(keep, k_grow)
     masks.append(keep.astype(np.float32))
@@ -86,6 +97,12 @@ for i, f in enumerate(F):
     grain = rng.normal(0, noise, (H // 2, W // 2, 1)).astype(np.float32)
     grain = cv2.resize(grain, (W, H), interpolation=cv2.INTER_LINEAR)[..., None]
     bg = Pm + grain
+    if ovl:
+        if i == 0:
+            O = cv2.imread(ovl, cv2.IMREAD_UNCHANGED).astype(np.float32)
+            Oa = O[..., 3:4] / 255.0
+        fa = np.clip((i / 24.0 - ovl_from) * 12.0, 0, 1)
+        bg = bg * (1 - Oa * fa) + O[..., :3] * Oa * fa
     o = f.astype(np.float32) * al + bg * (1 - al)
     proc.stdin.write(np.clip(o, 0, 255).astype(np.uint8).tobytes())
     if vw is not None:
