@@ -16,7 +16,7 @@
   ],
   "slots": ["19:30", "23:50", "00:05", "00:10"],
   "clips": [
-    {"id": "01", "camera": "C4", "slot": 0, "start": "19:30:10", "duration": 8.0, "desc": "グレーのパーカーの男が白い電動自転車をチェーンで施錠する。", "anomalies": [{"clue": "blue_chain", "start": 2.6, "end": 5.85}]},
+    {"id": "01", "camera": "C4", "slot": 0, "start": "19:30:10", "duration": 6.583333, "desc": "グレーのパーカーの男が白い電動自転車をチェーンで施錠する。", "anomalies": [{"clue": "blue_chain", "start": 2.0, "end": 6.5}]},
     {"id": "02", "camera": "C5", "slot": 0, "start": "19:29:48", "duration": 8.0, "desc": "無人のエレベーター。", "anomalies": [], "source": "keyframe", "effect": "steady"},
     {"id": "03", "camera": "C1", "slot": 0, "start": "19:31:05", "duration": 8.0, "desc": "グレーのパーカーの男がヘルメットを持って帰宅する。", "anomalies": [{"clue": "gray_hoodie", "start": 0.5, "end": 7.5}]},
     {"id": "04", "camera": "C4", "slot": 1, "start": "23:51:22", "duration": 8.0, "desc": "フードをかぶった人物が鍵でチェーンを外し、自転車を押して出ていく。", "anomalies": [{"clue": "key_unlock", "start": 2.0, "end": 7.0}]},
