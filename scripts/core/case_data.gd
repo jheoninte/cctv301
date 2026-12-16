@@ -6,6 +6,7 @@ extends RefCounted
 const VIDEO_DIR := "res://assets/video/%s/clip_%s.ogv"
 const PLACEHOLDER_VIDEO_DIR := "res://assets/video/_placeholder/%s/clip_%s.ogv"
 const KEYFRAME_DIR := "res://assets/keyframes/%s/%s.%s"
+const NEXT_DAY_PREFIX := "翌"
 
 var raw: Dictionary = {}
 var id: String = ""
@@ -141,20 +142,36 @@ func clue_where(clue_id: String) -> String:
 	if clip.is_empty():
 		return ""
 	var cam := camera(str(clip.get("camera", "")))
-	return "%s %s" % [cam.get("label", ""), slot_time(int(clip.get("slot", -1)))]
+	return "%s %s" % [cam.get("label", ""), slot_display(int(clip.get("slot", -1)), str(cam.get("id", "")))]
 
 
-func slot_time(slot: int) -> String:
+## Translate the display label while keeping the raw time for the CCTV clock.
+func slot_display(slot: int, camera_id: String = "") -> String:
+	var time := slot_time(slot, camera_id)
+	if time.begins_with(NEXT_DAY_PREFIX):
+		return UiText.t("slot_next_day") % time.trim_prefix(NEXT_DAY_PREFIX)
+	return time
+
+
+func slot_time(slot: int, camera_id: String = "") -> String:
 	if slot < 0 or slot >= slots.size():
 		return "--:--"
+	if not camera_id.is_empty():
+		var labels: Array = camera(camera_id).get("slot_labels", [])
+		if slot < labels.size():
+			return str(labels[slot])
 	return str(slots[slot])
 
 
 ## Real clip first, then a generated placeholder clip, else "" (procedural placeholder).
 func video_path(clip: Dictionary) -> String:
+	if clip.get("no_signal", false) or clip.is_empty():
+		return ""
 	var clip_id := str(clip.get("id", ""))
+	var source_case := str(clip.get("source_case", id))
+	var source_clip := str(clip.get("source_clip", clip_id))
 	for template in [VIDEO_DIR, PLACEHOLDER_VIDEO_DIR]:
-		var p: String = template % [id, clip_id]
+		var p: String = template % [source_case, source_clip]
 		if ResourceLoader.exists(p):
 			return p
 	return ""

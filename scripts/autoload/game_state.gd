@@ -10,6 +10,7 @@ const DEFAULT_CASE := "res://data/cases/case01/case.json"
 const SAVE_PATH := "user://progress.cfg"
 const PHOTO_DIR := "user://photos"
 const NEAR_MARK_SECONDS := 0.45
+const RECENT_MARK_SECONDS := 1.5
 
 var case_data: CaseData
 var case_id := ""
@@ -113,6 +114,9 @@ func relocalize() -> void:
 
 ## Snapshot for an evidence card: the captured frame, else the camera keyframe.
 func clue_photo(clue_id: String) -> Texture2D:
+	var image_path := str(case_data.clue(clue_id).get("image", ""))
+	if not image_path.is_empty() and ResourceLoader.exists(image_path, "Texture2D"):
+		return load(image_path) as Texture2D
 	if clue_photos.has(clue_id):
 		return clue_photos[clue_id]
 	var clip := case_data.clip_by_id(str(case_data.clue(clue_id).get("clip", "")))
@@ -157,10 +161,16 @@ func set_report_draft(answers: Dictionary, evidence: Dictionary) -> void:
 
 ## Player tapped "mark anomaly" at time t (seconds) in clip.
 ## A near miss offers replay advice and still counts as an incorrect mark.
-func mark(clip: Dictionary, t: float) -> Dictionary:
+func mark(clip: Dictionary, t: float, recent_frames: Dictionary = {}) -> Dictionary:
 	var near := false
 	var watch_first := false
-	for a in clip.get("anomalies", []):
+	var anomalies: Array = clip.get("anomalies", [])
+	var recent_time := -1.0
+	var recent_clue := ""
+	var recent_already := ""
+	var recent_photo: Texture2D
+	for i in anomalies.size():
+		var a: Dictionary = anomalies[i]
 		var start := float(a.get("start", 0.0))
 		var end := float(a.get("end", 0.0))
 		var clue_id := str(a.get("clue", ""))
@@ -170,20 +180,42 @@ func mark(clip: Dictionary, t: float) -> Dictionary:
 			if a.get("requires_full_view", false) and not completed_clips.has(str(clip.get("id", ""))):
 				watch_first = true
 				continue
-			found_clues.append(clue_id)
-			found_at[clue_id] = t
-			Analytics.log_event("clue_found", {"case_id": case_id, "clue_id": clue_id,
-				"count": found_clues.size()})
-			save_progress()
-			clue_found.emit(clue_id)
-			return {"status": "new", "clue": clue_id}
-		if not found_clues.has(clue_id) and minf(absf(t - start), absf(t - end)) <= NEAR_MARK_SECONDS:
+			return _record_mark(clue_id, t)
+		var recorded := found_clues.has(clue_id)
+		if not recorded and minf(absf(t - start), absf(t - end)) <= NEAR_MARK_SECONDS:
 			near = true
+		if t > end and not a.get("requires_full_view", false):
+			var frame: Dictionary = recent_frames.get(i, {})
+			var frame_time := float(frame.get("time", -1.0))
+			if frame_time >= start and frame_time <= end and frame_time > recent_time \
+					and t - frame_time <= RECENT_MARK_SECONDS:
+				if recorded:
+					recent_already = clue_id
+				else:
+					recent_time = frame_time
+					recent_clue = clue_id
+					recent_photo = frame.get("photo") as Texture2D
 	if watch_first:
 		return {"status": "watch_first", "clue": ""}
+	if not recent_clue.is_empty():
+		var result := _record_mark(recent_clue, recent_time)
+		result["recent_photo"] = recent_photo
+		return result
+	if not recent_already.is_empty():
+		return {"status": "already", "clue": recent_already}
 	wrong_marks += 1
 	save_progress()
 	return {"status": "near" if near else "none", "clue": ""}
+
+
+func _record_mark(clue_id: String, t: float) -> Dictionary:
+	found_clues.append(clue_id)
+	found_at[clue_id] = t
+	Analytics.log_event("clue_found", {"case_id": case_id, "clue_id": clue_id,
+		"count": found_clues.size()})
+	save_progress()
+	clue_found.emit(clue_id)
+	return {"status": "new", "clue": clue_id}
 
 
 func clip_has_found_clue(clip: Dictionary) -> bool:

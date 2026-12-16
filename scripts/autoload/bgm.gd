@@ -14,9 +14,14 @@ const VOLUME_DB := {
 	"interlude": -6.0,
 	"report": -12.0,
 	"solved": -8.0,
+	"finale_epilogue": -8.0,
+	"ending": -8.0,
+	"confession": -8.0,
+	"investigation_snow": -15.0,
+	"interlude_act3": -6.0,
 }
 ## Tracks that play once instead of looping.
-const ONE_SHOT := ["prologue", "interlude"]
+const ONE_SHOT := ["prologue", "interlude", "finale_epilogue", "ending", "confession", "interlude_act3"]
 const SILENT_DB := -60.0
 
 var current := ""

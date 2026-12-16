@@ -4,6 +4,8 @@ extends Control
 
 signal navigate(screen_name: String)
 
+const TOAST_FADE_SECONDS := 0.22
+
 var previous_screen := ""
 var _toast_panel: PanelContainer
 var _toast_label: Label
@@ -40,9 +42,12 @@ func _show_toast(message: String, color: Color = UiKit.HINT) -> void:
 	_toast_panel.add_theme_stylebox_override("panel",
 		ConsoleStyle.panel(color, 0.0, Color("#111d26"), 10, 16))
 	_toast_label.text = L10n.keep_tail(message)
+	_toast_panel.modulate.a = 1.0
 	_toast_panel.show()
 	_toast_timer = create_tween()
 	_toast_timer.tween_interval(clampf(2.3 + message.length() * 0.028, 2.6, 4.5))
+	if TOAST_FADE_SECONDS > 0.0:
+		_toast_timer.tween_property(_toast_panel, "modulate:a", 0.0, TOAST_FADE_SECONDS)
 	_toast_timer.tween_callback(_toast_panel.hide)
 
 

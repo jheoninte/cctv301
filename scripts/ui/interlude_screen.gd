@@ -9,7 +9,9 @@ var _tween: Tween
 
 
 func _ready() -> void:
-	Bgm.play("interlude", 2.0)
+	var act := Store.act_of(GameState.case_id)
+	var track := "interlude_act3" if act == 2 and Bgm.has_track("interlude_act3") else "interlude"
+	Bgm.play(track, 2.0)
 	var bg := ColorRect.new()
 	bg.color = Color.BLACK
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -21,7 +23,6 @@ func _ready() -> void:
 	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(margin)
 
-	var act := Store.act_of(GameState.case_id)
 	var info := Store.act_info(act)
 	var end := UiKit.story_label(UiText.t("act_end") % str(info.get("label", "")), 56)
 	end.name = "ActEnd"
@@ -55,6 +56,11 @@ func _ready() -> void:
 			var t := UiKit.story_label("%s　%s" % [next_entry.get("number", ""), next_entry.get("title", "")], 26, UiKit.TEXT_DIM)
 			t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			later.add_child(t)
+			var premise := str(next_entry.get("teaser", ""))
+			if not premise.is_empty():
+				var teaser := UiKit.story_label(premise, 24)
+				teaser.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+				later.add_child(teaser)
 	v.add_child(later)
 	_parts.append(later)
 

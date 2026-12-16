@@ -45,6 +45,31 @@ def mix(*parts):
     return [sum(p[i] for p in parts if i < len(p)) for i in range(n)]
 
 
+def clear_note(freq, duration, volume):
+    # The higher partials fade first, giving each note a struck, bell-like attack.
+    return mix(
+        tone(freq, duration, volume, attack=0.007, release=duration * 0.89),
+        tone(freq * 2, duration * 0.42, volume * 0.24, attack=0.003, release=duration * 0.37),
+        tone(freq * 3, duration * 0.20, volume * 0.08, attack=0.002, release=duration * 0.17),
+    )
+
+
+def verdict_clear():
+    # A compact impact marks contact, then D resolves to a sustained G-major chord.
+    contact = mix(
+        tone(185, 0.095, 0.32, "tri", 0.001, 0.089),
+        tone(740, 0.025, 0.12, "tri", 0.001, 0.022),
+    )
+    pickup = mix(clear_note(587.33, 0.19, 0.28), clear_note(440.00, 0.15, 0.10))
+    resolved = mix(
+        clear_note(196.00, 0.66, 0.22),  # G3
+        clear_note(293.66, 0.59, 0.14),  # D4
+        clear_note(493.88, 0.54, 0.15),  # B4
+        clear_note(783.99, 0.56, 0.26),  # G5
+    )
+    return mix(contact, silence(0.018) + pickup, silence(0.137) + resolved)
+
+
 def save(name, samples):
     OUT.mkdir(parents=True, exist_ok=True)
     peak = max(1e-9, max(abs(s) for s in samples))
@@ -69,7 +94,7 @@ def main():
     # Camera / time switch: brief static burst
     save("switch", tone(0, 0.08, 0.25, "noise", 0.002, 0.05))
     # Report submitted / verdict
-    save("verdict_correct", tone(523, 0.12, 0.45) + tone(659, 0.12, 0.45) + tone(784, 0.12, 0.45) + tone(1047, 0.45, 0.5, release=0.35))
+    save("verdict_correct", verdict_clear())
     save("verdict_wrong", tone(392, 0.18, 0.45, "tri") + silence(0.03) + tone(311, 0.45, 0.45, "tri", release=0.3))
     # Prologue: monitor turning on / signal lost (crackly static that fades)
     st = tone(0, 0.7, 0.45, "noise", 0.003, 0.4)

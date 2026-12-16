@@ -33,11 +33,26 @@ func _ready() -> void:
 	monitor.add_child(_static)
 	_next_clip()
 
-	var v := UiKit.vbox(18)
-	var m := UiKit.margin(v, 48)
+	var lower := UiKit.vbox(18)
+	var m := UiKit.margin(lower, 0)
 	m.offset_top = MONITOR_TOP + 405 + 40
+	m.add_theme_constant_override("margin_top", 48)
 	m.add_theme_constant_override("margin_bottom", 28 + int(UiKit.safe_insets().y))
 	add_child(m)
+	var scroll := UiKit.vertical_scroll()
+	scroll.follow_focus = true
+	lower.add_child(scroll)
+	var v := UiKit.vbox(18)
+	# Keep the horizontal padding inside the scroll clip so the angled button can glow into it.
+	var content := UiKit.margin(v, 0)
+	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	content.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.add_child(content)
+	var copyright := UiKit.margin(UiKit.copyright_label(), 0)
+	lower.add_child(copyright)
+	for inset in [content, copyright]:
+		inset.add_theme_constant_override("margin_left", 48)
+		inset.add_theme_constant_override("margin_right", 48)
 	# Logo: small kicker over the room number. Japanese and Chinese use the
 	# mincho story font ("CCTV" is not an everyday word in Japan); Korean and
 	# English keep the monospace monitor look. A kicker of "-" means none.
@@ -96,10 +111,6 @@ func _ready() -> void:
 	row.add_child(opts)
 	for b in [pro, opts]:
 		b.add_theme_font_size_override("font_size", 22)
-	var copy := UiKit.label(UiText.t("copyright"), 18, Color(UiKit.TEXT_DIM, 0.75), false)
-	copy.name = "Copyright"
-	copy.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(copy)
 
 
 func _next_clip() -> void:

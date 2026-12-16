@@ -201,8 +201,12 @@ for cid in sorted(os.listdir(os.path.join(ROOT, "data/cases"))):
     for i, b in enumerate(d.get("briefing", [])):
         add(f"{K}.briefing.{i}", f, f"브리핑 문장 {i+1}/{len(d['briefing'])} (관리회사가 조사원에게 하는 의뢰, 정중체)", 0, b)
     for cam in d.get("cameras", []):
+        if cam.get("archive"):
+            add(f"{K}.camera.{cam['id']}.label", f, "과거 기록 버튼", 16, cam.get("label", ""))
         add(f"{K}.camera.{cam['id']}.name", f, f"카메라 위치 이름 ({cam['label']}). 영상 왼쪽 위 + 카메라 버튼(3개가 한 줄, 2줄 표시)", 16, cam["name"])
     for cl in d.get("clips", []):
+        if not cl.get("desc"):
+            continue
         add(f"{K}.clip.{cl['id']}.desc", f, f"클립 {cl['id']} 장면 설명. 실제 영상이 없을 때만 자막으로 나옴 → 우선순위 낮음 (번역가 참고용으로도 유용)", 0, cl["desc"])
     for q in d.get("clues", []):
         rh = " ※함정 단서(정답과 무관)" if q.get("red_herring") else ""
@@ -210,6 +214,8 @@ for cid in sorted(os.listdir(os.path.join(ROOT, "data/cases"))):
         add(f"{K}.clue.{q['id']}.text", f, f"증거 카드 설명 (클립 {q['clip']}){rh}", 0, q["text"])
     for q in d.get("report", {}).get("questions", []):
         add(f"{K}.question.{q['id']}.prompt", f, "보고서 질문", 40, q["prompt"])
+        if q.get("topic"):
+            add(f"{K}.question.{q['id']}.topic", f, "판정 화면 재검토 버튼에 표시하는 질문 주제", 22, q["topic"])
         ans = d.get("solution", {}).get("answers", {}).get(q["id"])
         for o in q["options"]:
             mark = " ※정답" if o["id"] == ans else ""
@@ -227,7 +233,9 @@ for cid in sorted(os.listdir(os.path.join(ROOT, "data/cases"))):
         add(f"{K}.verdict.{vk}.title", f, f"판정 제목 ({names.get(vk, vk)}). 아주 큰 글씨", 16, v["title"])
         add(f"{K}.verdict.{vk}.text", f, f"판정 본문 ({names.get(vk, vk)})", 0, v["text"])
 
-LANGS = ["ko", "en", "zh_CN", "zh_TW"]
+from l10n_import import LANGS as GAME_LANGS
+
+LANGS = GAME_LANGS[1:]
 HDR = ["key", "status", "source_file", "context_ko", "max_len", "ja"] + LANGS + ["translator_note"]
 
 # Current translations (localization/strings.csv) are the source of truth for
@@ -280,15 +288,16 @@ for c in ws0["A"]: c.alignment = Alignment(wrap_text=True, vertical="top")
 ws0["A1"].font = Font(bold=True, size=14)
 ws = wb.create_sheet("strings"); ws.append(HDR)
 for r in out: ws.append(r)
-widths = [34, 12, 22, 46, 8, 48, 40, 40, 40, 40, 30]
-for i, wdt in enumerate(widths): ws.column_dimensions[chr(65 + i)].width = wdt
+from openpyxl.utils import get_column_letter
+widths = [34, 12, 22, 46, 8, 48] + [40] * len(LANGS) + [30]
+for i, wdt in enumerate(widths, 1): ws.column_dimensions[get_column_letter(i)].width = wdt
 hdr_fill = PatternFill("solid", fgColor="1F3B45"); edit_fill = PatternFill("solid", fgColor="FFF8DC")
 new_fill = PatternFill("solid", fgColor="FFD6D6")
 for c in ws[1]: c.font = Font(bold=True, color="FFFFFF"); c.fill = hdr_fill
 for row in ws.iter_rows(min_row=2):
     for c in row:
         c.alignment = Alignment(wrap_text=True, vertical="top")
-    for c in row[6:10]: c.fill = edit_fill
+    for c in row[6:6 + len(LANGS)]: c.fill = edit_fill
     if row[1].value: row[1].fill = new_fill
 ws.freeze_panes = "G2"; ws.auto_filter.ref = ws.dimensions
 

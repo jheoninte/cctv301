@@ -13,6 +13,8 @@ const CYAN_DIM := Color("2f8f9c")
 const RED := Color("d6343c")
 const RED_DEEP := Color("5a1418")
 const GOLD := Color("eac35a")
+## Archive (old recorder) footage: pale silver, so it never reads as the gold hint colour.
+const ARCHIVE := Color("c3cbcf")
 const TEXT := Color("e9f1f2")
 const TEXT_DIM := Color("8fa7ad")
 const BG_PATH := "res://assets/ui/desk_bg.jpg"

@@ -61,6 +61,8 @@ func _ready() -> void:
 	text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	text.position = Vector2(40, MONITOR_TOP + MONITOR_H + 40)
 	text.size = Vector2(640, 420)
+	if L10n.current() == L10n.RTL_LANGUAGE:
+		text.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING
 	text.visible_characters = 0
 	add_child(text)
 
@@ -176,18 +178,19 @@ func _run() -> void:
 	player.play()
 	if await _wait(0.6): return
 	_say(UiText.t("pro_4"), 24.0)
-	if await _wait(1.4): return
+	if await _wait(0.55): return
+	player.pause()
+	if await _wait(0.85): return
 	_say(UiText.t("pro_5"), 8.0, UiKit.TEXT_DIM)
 	Sfx.play("thump")
 	Haptics.play("heartbeat")
 	if await _wait(0.7): return
-	player.pause()
 	Sfx.play("stinger")
 	Haptics.play("stinger")
 	_glitch()
 	# Push in on the face inside the monitor frame (the frame clips), so the
 	# shoes and bag that are Case 1 clues stay out of the close-up.
-	player.pivot_offset = Vector2(720 * 0.50, MONITOR_H * 0.30)
+	player.pivot_offset = Vector2(720 * 0.58, MONITOR_H * 0.41)
 	create_tween().set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT) \
 		.tween_property(player, "scale", Vector2(2.3, 2.3), 0.9)
 	_say(UiText.t("pro_6"), 30.0, UiKit.ALERT)

@@ -116,7 +116,7 @@ func go_step(i: int) -> void:
 	player.seek(at)
 	player.play()
 	var cam := c.camera(cam_id)
-	_where.text = "%d/%d   %s  %s  %s" % [step + 1, _steps.size(), c.slot_time(slot), cam.get("label", ""), cam.get("name", "")]
+	_where.text = "%d/%d   %s  %s  %s" % [step + 1, _steps.size(), c.slot_display(slot, cam_id), cam.get("label", ""), cam.get("name", "")]
 	_caption.text = L10n.keep_tail(str(s.get("text", "")))
 	_caption.visible_ratio = 0.0
 	var tw := create_tween()

@@ -10,7 +10,7 @@ func _ready() -> void:
 	top.add_theme_constant_override("separation", 18)
 	var back := ConsoleStyle.action_icon("back", UiText.t("back"))
 	back.name = "BackButton"
-	back.pressed.connect(func(): navigate.emit("title" if previous_screen == "title" else "cases"))
+	back.pressed.connect(func(): navigate.emit("cases"))
 	top.add_child(back)
 	var number := UiKit.label(str(c.raw.get("subtitle", "")), 24, UiKit.ACCENT, false)
 	number.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -72,7 +72,7 @@ func _title_card(c: CaseData) -> void:
 	var t := UiKit.story_label(c.title, 60)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(t)
-	var d := UiKit.story_label(_date_ja(str(c.raw.get("date", ""))), 26, UiKit.TEXT_DIM)
+	var d := UiKit.story_label(_date_ja(str(c.raw.get("representative_date", c.raw.get("date", "")))), 26, UiKit.TEXT_DIM)
 	d.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(d)
 

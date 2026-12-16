@@ -57,7 +57,7 @@ pointing/emulate_touch_from_mouse=true
 
 [internationalization]
 
-locale/translations=PackedStringArray("res://localization/strings.ja.translation", "res://localization/strings.ko.translation", "res://localization/strings.en.translation", "res://localization/strings.zh_CN.translation", "res://localization/strings.zh_TW.translation")
+locale/translations=PackedStringArray("res://localization/strings.ja.translation", "res://localization/strings.ko.translation", "res://localization/strings.en.translation", "res://localization/strings.zh_CN.translation", "res://localization/strings.zh_TW.translation", "res://localization/strings.fr.translation", "res://localization/strings.de.translation", "res://localization/strings.th.translation", "res://localization/strings.vi.translation", "res://localization/strings.id.translation", "res://localization/strings.ru.translation", "res://localization/strings.es.translation", "res://localization/strings.pt_BR.translation", "res://localization/strings.pl.translation", "res://localization/strings.it.translation", "res://localization/strings.tr.translation", "res://localization/strings.uk.translation", "res://localization/strings.cs.translation", "res://localization/strings.ar.translation")
 locale/include_text_server_data=true
 
 [rendering]

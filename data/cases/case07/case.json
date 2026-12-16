@@ -2,12 +2,12 @@
   "id": "case07",
   "title": "401号室の猫",
   "subtitle": "CASE 07",
-  "date": "2027/01/17",
+  "date": "2027/02/21",
   "daytime": true,
   "briefing": [
     "管理会社からの依頼です。",
-    "401号室で飼っている三毛猫の「モモ」が、昨日から見当たりません。",
-    "昨日は隣の402号室の引っ越しがあり、廊下もエレベーターも一日中にぎやかでした。",
+    "401号室で飼っている三毛猫の「モモ」が、今日の昼前から見当たりません。",
+    "今日は隣の402号室の引っ越しがあり、廊下もエレベーターも一日中にぎやかでした。",
     "部屋の中も建物のまわりも探しましたが、見つかりません。モモがどこへ行ったのか、防犯カメラで確かめてください。"
   ],
   "cameras": [
@@ -17,34 +17,36 @@
   ],
   "slots": ["09:30", "11:00", "11:40", "13:10"],
   "clips": [
-    {"id": "01", "camera": "C8", "slot": 0, "duration": 8.0, "desc": "引越し業者が402号室から段ボールを運び出す。手前の401号室のドアから男の子が顔を出してのぞき、ドアを少し開けたまま部屋に戻る。", "anomalies": [{"clue": "door_ajar", "start": 1.0, "end": 7.5}]},
-    {"id": "02", "camera": "C5", "slot": 0, "duration": 8.0, "desc": "引越し業者が、台車に積んだ段ボールとエレベーターに乗っている。", "anomalies": [{"clue": "movers", "start": 0.5, "end": 7.5}]},
-    {"id": "03", "camera": "C1", "slot": 0, "duration": 8.0, "desc": "ガラス扉の外にトラックが止まり、引越し業者が段ボールを運び出していく。", "anomalies": [{"clue": "truck", "start": 1.0, "end": 7.5}]},
-    {"id": "04", "camera": "C8", "slot": 1, "duration": 8.0, "desc": "少し開いた401号室のドアから三毛猫が出てきて、廊下を歩き、開いたままの402号室に入っていく。", "anomalies": [{"clue": "cat_402", "start": 1.0, "end": 7.5}]},
-    {"id": "05", "camera": "C5", "slot": 1, "duration": 8.0, "desc": "無人のエレベーター。", "anomalies": [], "source": "keyframe", "effect": "day"},
-    {"id": "06", "camera": "C1", "slot": 1, "duration": 8.0, "desc": "ガラス扉の外の植え込みを、黒い猫が横切っていく。", "anomalies": [{"clue": "black_cat", "start": 1.0, "end": 7.0}]},
-    {"id": "07", "camera": "C8", "slot": 2, "duration": 8.0, "desc": "402号室の前で、引越し業者が最後の段ボールのふたを赤いガムテープで閉じ、抱えて運んでいく。", "anomalies": [{"clue": "red_tape", "start": 1.0, "end": 7.5}]},
-    {"id": "08", "camera": "C5", "slot": 2, "duration": 8.0, "desc": "台車の上の、赤いガムテープの段ボールが、ひとりでに小さく揺れる。引越し業者が首をかしげる。", "anomalies": [{"clue": "box_moves", "start": 1.0, "end": 7.5}]},
-    {"id": "09", "camera": "C1", "slot": 2, "duration": 8.0, "desc": "引越し業者が赤いガムテープの段ボールを運び出し、トラックに積む。トラックが走り去る。", "anomalies": [{"clue": "box_out", "start": 1.0, "end": 7.5}]},
-    {"id": "10", "camera": "C8", "slot": 3, "duration": 8.0, "desc": "402号室のドアが閉まった、静かな4階の外廊下。", "anomalies": [{"clue": "closed_402", "start": 0.5, "end": 7.5}]},
-    {"id": "11", "camera": "C5", "slot": 3, "duration": 8.0, "desc": "無人のエレベーター。", "anomalies": [], "source": "keyframe", "effect": "day"},
-    {"id": "12", "camera": "C1", "slot": 3, "duration": 8.0, "desc": "郵便受けの前で、赤いニット帽の老婦人が男の子にあめを渡す。そばで管理人が笑っている。", "anomalies": []}
+    {"id": "01", "camera": "C8", "slot": 0, "start": "09:30:10", "duration": 4.5, "desc": "引越し業者が廊下で箱を運ぶ。401号室の男の子が顔を出し、ドアが開いたまま室内へ下がる。", "anomalies": [{"clue": "door_ajar", "start": 1.05, "end": 4.45}]},
+    {"id": "02", "camera": "C5", "slot": 0, "start": "09:31:00", "duration": 8.0, "desc": "引越し業者が、台車に積んだ段ボールとエレベーターに乗っている。", "anomalies": [{"clue": "movers", "start": 0.5, "end": 7.5}]},
+    {"id": "03", "camera": "C1", "slot": 0, "start": "09:31:46", "duration": 6.791667, "desc": "ガラス扉の外にトラックが止まり、引越し業者が段ボールを運び出していく。", "anomalies": [{"clue": "truck", "start": 0.1, "end": 6.7}]},
+    {"id": "04", "camera": "C8", "slot": 1, "start": "11:00:12", "duration": 8.0, "desc": "少し開いた401号室のドアから三毛猫が出てきて、廊下を歩き、開いたままの402号室に入っていく。", "anomalies": [{"clue": "cat_402", "start": 1.75, "end": 6.85}]},
+    {"id": "05", "camera": "C5", "slot": 1, "start": "11:00:40", "duration": 8.0, "desc": "無人のエレベーター。", "anomalies": [], "source": "keyframe", "effect": "steady"},
+    {"id": "06", "camera": "C1", "slot": 1, "start": "11:01:05", "duration": 8.0, "desc": "ガラス扉の向こうを黒い猫が右から左へ横切る。", "anomalies": [{"clue": "black_cat", "start": 1.4, "end": 5.1}]},
+    {"id": "07", "camera": "C8", "slot": 2, "start": "11:40:06", "duration": 4.0, "desc": "402号室の前で、引越し業者が最後の段ボールのふたを赤いガムテープで閉じ、抱えて運んでいく。", "anomalies": [{"clue": "red_tape", "start": 0.0, "end": 4.0}]},
+    {"id": "08", "camera": "C5", "slot": 2, "start": "11:40:50", "duration": 8.0, "desc": "台車の上の、赤いガムテープの段ボールが、ひとりでに小さく揺れる。", "anomalies": [{"clue": "box_moves", "start": 3.0, "end": 4.5}]},
+    {"id": "09", "camera": "C1", "slot": 2, "start": "11:41:35", "duration": 8.0, "desc": "引越し業者が赤いガムテープの段ボールを運び出し、トラックに積む。", "anomalies": [{"clue": "box_out", "start": 1.0, "end": 7.5}]},
+    {"id": "10", "camera": "C8", "slot": 3, "start": "13:10:05", "duration": 8.0, "desc": "402号室のドアが閉まった、静かな4階の外廊下。", "anomalies": [{"clue": "closed_402", "start": 0.5, "end": 7.5}], "source": "keyframe", "source_keyframe": "case07/C8_closed.jpg"},
+    {"id": "11", "camera": "C5", "slot": 3, "start": "13:10:33", "duration": 8.0, "desc": "無人のエレベーター。", "anomalies": [], "source": "keyframe", "effect": "steady"},
+    {"id": "12", "camera": "C1", "slot": 3, "start": "13:11:02", "duration": 8.0, "desc": "郵便受けの前で、赤いニット帽の老婦人が男の子にあめを渡す。そばで管理人が笑っている。", "anomalies": [{"clue": "boy_home", "start": 1.5, "end": 7.8}]}
   ],
   "clues": [
-    {"id": "door_ajar", "title": "開いたままのドア", "text": "09:30、401号室から男の子が顔を出して引っ越しをのぞき、ドアを少し開けたまま部屋に戻る。", "clip": "01"},
-    {"id": "cat_402", "title": "三毛猫", "text": "11:00、少し開いた401号室のドアから三毛猫が出てきて、開いたままの402号室に入っていく。", "clip": "04"},
-    {"id": "red_tape", "title": "赤いガムテープ", "text": "11:40、402号室の前で、引越し業者が最後の段ボールを赤いガムテープで閉じ、運んでいく。", "clip": "07"},
-    {"id": "box_moves", "title": "揺れる段ボール", "text": "11:40、エレベーターの中で、赤いガムテープの段ボールがひとりでに小さく揺れる。引越し業者が首をかしげる。", "clip": "08"},
-    {"id": "box_out", "title": "積み込まれた箱", "text": "11:40、赤いガムテープの段ボールがトラックに積まれ、トラックが走り去る。", "clip": "09"},
-    {"id": "movers", "title": "引越し業者", "text": "09:30、引越し業者が、台車に積んだ段ボールとエレベーターに乗っている。", "clip": "02"},
-    {"id": "truck", "title": "引越しのトラック", "text": "09:30、ガラス扉の外にトラックが止まり、引越し業者が段ボールを運び出していく。", "clip": "03"},
-    {"id": "closed_402", "title": "閉まった402号室", "text": "13:10、402号室のドアは閉まっている。廊下には誰もいない。", "clip": "10"},
-    {"id": "black_cat", "title": "植え込みの猫", "text": "11:00、ガラス扉の外の植え込みを、黒い猫が横切っていく。", "clip": "06", "red_herring": true}
+    {"id": "door_ajar", "title": "開いたままのドア", "text": "09:30、401号室から男の子が顔を出して引っ越しをのぞき、ドアを少し開けたまま部屋に戻る。", "clip": "01", "image": "res://assets/keyframes/case07/door_401_ajar.jpg"},
+    {"id": "cat_402", "title": "三毛猫", "text": "11:00、少し開いた401号室のドアから三毛猫が出てきて、開いたままの402号室に入っていく。", "clip": "04", "image": "res://assets/keyframes/case07/cat_enters_402.jpg"},
+    {"id": "red_tape", "title": "赤いガムテープ", "text": "11:40、402号室の前で、引越し業者が最後の段ボールを赤いガムテープで閉じ、運んでいく。", "clip": "07", "image": "res://assets/keyframes/case07/red_tape_packing.jpg"},
+    {"id": "box_moves", "title": "揺れる段ボール", "text": "11:40、エレベーターの中で、赤いガムテープの段ボールがひとりでに小さく揺れる。", "clip": "08"},
+    {"id": "box_out", "title": "積み込まれた箱", "text": "11:41、赤いガムテープの段ボールがトラックに積まれる。", "clip": "09", "image": "res://assets/keyframes/case07/truck_loading.jpg"},
+    {"id": "movers", "title": "引越し業者", "text": "09:31、引越し業者が、台車に積んだ段ボールとエレベーターに乗っている。", "clip": "02"},
+    {"id": "truck", "title": "引越しのトラック", "text": "09:31、ガラス扉の外にトラックが止まり、引越し業者が段ボールを運び出していく。", "clip": "03"},
+    {"id": "closed_402", "title": "閉まった402号室", "text": "13:10、402号室のドアは閉まっている。廊下には誰もいない。", "clip": "10", "image": "res://assets/keyframes/case07/C8_closed.jpg"},
+    {"id": "boy_home", "title": "帰ってきた男の子", "text": "13:11、ランドセルを背負った男の子が帰ってくる。郵便受けの前で、赤いニット帽の老婦人からあめをもらう。そばで管理人が笑っている。", "clip": "12"},
+    {"id": "black_cat", "title": "玄関の黒猫", "text": "11:01、ガラス扉の向こうを黒い猫が右から左へ横切る。", "clip": "06", "red_herring": true}
   ],
   "report": {
     "questions": [
       {
         "id": "into",
+        "topic": "モモが入った場所",
         "prompt": "部屋を出たモモが入っていったのは？",
         "options": [
           { "id": "r402", "label": "402号室" },
@@ -56,7 +58,8 @@
       },
       {
         "id": "how",
-        "prompt": "モモは、どうやって建物を出た？",
+        "topic": "モモが建物を出た経路",
+        "prompt": "映像から見て、モモはどうやって建物を出たと考えるのが最も自然？",
         "options": [
           { "id": "front", "label": "自分で玄関から外へ出た" },
           { "id": "box", "label": "引っ越しの段ボールに入ったまま運ばれた" },
@@ -67,6 +70,7 @@
       },
       {
         "id": "call",
+        "topic": "モモを捜す連絡先",
         "prompt": "モモを取り戻すには、どこに連絡すればいい？",
         "options": [
           { "id": "police", "label": "警察" },
@@ -83,7 +87,7 @@
     "evidence": {
       "into": ["door_ajar", "cat_402", "closed_402"],
       "how": ["red_tape", "box_moves", "box_out", "cat_402"],
-      "call": ["box_out", "movers", "truck", "red_tape"]
+      "call": ["box_out"]
     },
     "wrong_if": { "how": "front" }
   },
@@ -99,10 +103,10 @@
     "partial_evidence": ["04", "09"]
   },
   "epilogue": [
-    "その日の夕方、引越し業者から管理会社に電話があった。新居で開けた段ボールから、三毛猫が飛び出してきたという。",
+    "その夜、引越し業者から管理会社に電話があった。新居で荷ほどきをしていたら、段ボールから三毛猫が飛び出してきたという。",
     "モモを抱えて401号室まで届けに来たのは、402号室の元住人だった。",
     "「すみません。……あの自転車のことも」と、彼は小さく頭を下げた。",
-    "1階の郵便受けの前では、赤いニット帽のおばあさんが、男の子と一緒にモモの帰りを喜んでいた。"
+    "翌朝、1階の郵便受けの前では、赤いニット帽のおばあさんが、男の子と一緒にモモの帰りを喜んでいた。"
   ],
   "reconstruction": [
     { "clip": "01", "text": "09:30。引っ越しが気になった男の子が、ドアを開けたまま部屋に戻る。" },
