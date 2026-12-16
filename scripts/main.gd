@@ -32,10 +32,6 @@ func _ready() -> void:
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 	move_child(ConsoleStyle.add_background(self), bg.get_index() + 1)
-	# On iOS the ad consent / tracking popups come first; the prologue (music,
-	# typing, haptics) starts only after they are answered.
-	if not Ads.consent_done:
-		await Ads.consent_finished
 	if OS.is_debug_build():
 		for arg in OS.get_cmdline_user_args():
 			if arg.begins_with("--preview-case="):

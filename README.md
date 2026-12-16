@@ -20,6 +20,18 @@ python tools/make_placeholder_clips.py      # assets/video/_placeholder/case01/*
 
 생성 후 에디터를 한 번 열어 임포트하면 플레이스홀더 대신 이 .ogv가 재생된다.
 
+## Android 유료 APK
+
+Android 유료 브랜치는 앱 구매에 시즌 1의 사건 10개를 모두 포함한다. 사건은 기존 순서대로 열리며, 조사·판정 힌트는 횟수 제한 없이 볼 수 있다.
+
+Android APK를 다시 빌드하려면 Godot 4.7.2 Android 내보내기 템플릿과 SDK/JDK를 설정한 뒤 `tools/export_presets.android-paid.cfg`를 프로젝트 루트의 `export_presets.cfg`로 복사한다. `builds` 폴더를 만들고 아래 명령을 실행한다.
+
+```powershell
+godot --headless --path . --export-debug "Android Paid" builds/CCTV301-Android-Paid.apk
+```
+
+스토어용으로 내보낼 때는 배포 키를 Android 프리셋에 설정하고 `--export-release`를 사용한다.
+
 ## 테스트
 
 ```

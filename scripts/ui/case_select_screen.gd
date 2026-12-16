@@ -1,9 +1,7 @@
 extends ScreenBase
-## Case list ("事件ファイル"): pick a case (they open in order), buy
-## Ad removal, ad-free hints, and purchase restoration.
+## Cases open in order.
 
 var _list: VBoxContainer
-var _last_restore_status := ""
 
 
 func _ready() -> void:
@@ -38,11 +36,6 @@ func _ready() -> void:
 	scroll.add_child(_list)
 	v.add_child(scroll)
 
-	_last_restore_status = Store.restore_status
-
-	Store.products_changed.connect(_rebuild)
-	Store.purchase_finished.connect(_on_purchase_finished)
-	Store.restore_status_changed.connect(_update_restore_status)
 	_rebuild()
 
 
@@ -50,9 +43,6 @@ func _rebuild() -> void:
 	for c in _list.get_children():
 		_list.remove_child(c)
 		c.queue_free()
-	# The no-ads offer leads the list.
-	if not Store.no_ads():
-		_list.add_child(NoAdsCard.build(_show_toast))
 	var act := 0
 	for entry in Store.cases:
 		var a := int(entry.get("act", 1))
@@ -60,13 +50,6 @@ func _rebuild() -> void:
 			act = a
 			_list.add_child(_act_header(a))
 		_list.add_child(_case_button(entry))
-	if Store.has_store():
-		var r := UiKit.button(UiText.t("restore_wait" if Store.restore_status == "restore_wait" else "restore"), 64)
-		r.name = "RestoreButton"
-		r.disabled = not Store.can_restore()
-		r.add_theme_color_override("font_color", UiKit.TEXT_DIM)
-		r.pressed.connect(Store.restore)
-		_list.add_child(r)
 
 
 func _case_button(entry: Dictionary) -> Control:
@@ -212,10 +195,6 @@ func _act_header(act: int) -> Control:
 	return box
 
 
-func buy(product: String) -> void:
-	NoAdsCard.buy(product, _show_toast)
-
-
 func _clue_total(path: String) -> int:
 	if not FileAccess.file_exists(path):
 		return 0
@@ -234,17 +213,6 @@ func open_case(id: String) -> void:
 			elif not Store.case_unlocked(entry):
 				_locked_tap(id)
 			return
-
-
-func _on_purchase_finished(_product: String, ok: bool, _message: String) -> void:
-	_show_toast(UiText.t("purchase_done" if ok else "purchase_failed"))
-
-
-func _update_restore_status() -> void:
-	if Store.restore_status != _last_restore_status:
-		_last_restore_status = Store.restore_status
-		if not _last_restore_status.is_empty():
-			_show_toast(UiText.t(_last_restore_status))
 
 
 ## A solved case: look back at the ending, or investigate again

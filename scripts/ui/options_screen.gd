@@ -1,6 +1,6 @@
 extends ScreenBase
 ## オプション: language, sound (on/off, music and effects volume), vibration,
-## text size, restore purchases, reset progress, version.
+## text size, reset progress, version.
 ## Opened from the title and the case list; "back" returns there.
 
 const LANGS := [""] + L10n.SUPPORTED
@@ -24,10 +24,6 @@ const LANG_NAMES := {"ja": "日本語", "ko": "한국어", "en": "English", "zh_
 
 static var return_to := "title"
 
-var _last_restore_status := ""
-var _no_ads: Control
-var _offer: VBoxContainer
-var _restore_button: Button
 ## The last 友達に共有 result: "shared" or "copied" (for the smoke test).
 var share_status := ""
 var share_text := ""
@@ -56,14 +52,6 @@ func _ready() -> void:
 	var scroll := UiKit.vertical_scroll()
 	var v := UiKit.vbox(14)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_last_restore_status = Store.restore_status
-	# Offer ad removal and unlimited ad-free hints until the player buys it.
-	_offer = UiKit.vbox(0)
-	v.add_child(_offer)
-	_rebuild_offer()
-	Store.products_changed.connect(_rebuild_offer)
-	Store.purchase_finished.connect(_on_purchase_finished)
-	Store.restore_status_changed.connect(_update_restore_status)
 	scroll.add_child(v)
 	outer.add_child(scroll)
 
@@ -145,19 +133,12 @@ func _ready() -> void:
 		Review.open_store_page())
 	v.add_child(cheer)
 	v.add_child(UiKit.label(UiText.t("opt_support_note"), 20, UiKit.TEXT_DIM))
-	if Store.has_store():
-		var r := UiKit.button(UiText.t("restore"), 72)
-		r.name = "RestoreButton"
-		r.pressed.connect(Store.restore)
-		_restore_button = r
-		v.add_child(r)
 	_reset_button = UiKit.button(UiText.t("opt_reset"), 72)
 	_reset_button.name = "ResetButton"
 	_reset_button.add_theme_color_override("font_color", UiKit.ALERT)
 	_reset_button.pressed.connect(press_reset)
 	v.add_child(_reset_button)
 
-	_update_restore_status()
 	var ver := UiKit.label(UiText.t("version") % str(ProjectSettings.get_setting("application/config/version", "1.0")),
 		18, UiKit.TEXT_DIM, false)
 	ver.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -297,32 +278,6 @@ func _language_picker_font() -> Font:
 	var primary := faces.pop_front() as Font
 	primary.fallbacks = faces
 	return primary
-
-
-func _on_purchase_finished(_product: String, ok: bool, _message: String) -> void:
-	if not is_inside_tree():
-		return
-	_show_toast(UiText.t("purchase_done" if ok else "purchase_failed"))
-
-
-func _rebuild_offer() -> void:
-	if is_instance_valid(_no_ads):
-		_offer.remove_child(_no_ads)
-		_no_ads.queue_free()
-		_no_ads = null
-	if not Store.no_ads():
-		_no_ads = NoAdsCard.build(_show_toast)
-		_offer.add_child(_no_ads)
-
-
-func _update_restore_status() -> void:
-	if Store.restore_status != _last_restore_status:
-		_last_restore_status = Store.restore_status
-		if not _last_restore_status.is_empty():
-			_show_toast(UiText.t(_last_restore_status))
-	if is_instance_valid(_restore_button):
-		_restore_button.disabled = not Store.can_restore()
-		_restore_button.text = UiText.t("restore_wait" if Store.restore_status == "restore_wait" else "restore")
 
 
 ## 友達に共有: share sheet with the app icon, a short introduction and the link

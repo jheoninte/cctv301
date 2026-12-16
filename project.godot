@@ -8,11 +8,6 @@
 
 config_version=5
 
-[admob]
-
-general/android/enabled=false
-general/ios/app_id="ca-app-pub-6762072012517736~2622888667"
-
 [application]
 
 config/name="CCTV 301"
@@ -35,7 +30,6 @@ Store="*res://scripts/autoload/store.gd"
 Bgm="*res://scripts/autoload/bgm.gd"
 Haptics="*res://scripts/autoload/haptics.gd"
 Analytics="*res://scripts/autoload/analytics.gd"
-Ads="*res://scripts/autoload/ads.gd"
 
 [display]
 
@@ -46,10 +40,6 @@ window/size/window_height_override=800
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=1
-
-[editor_plugins]
-
-enabled=PackedStringArray("res://addons/admob/plugin.cfg")
 
 [input_devices]
 

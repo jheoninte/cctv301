@@ -321,14 +321,11 @@ func _run() -> void:
 	await _shot("1b_cases")
 	var case_scroll: ScrollContainer = main.current.find_children("*", "ScrollContainer", true, false)[0]
 	# Cases are free and open in order: case02 is locked until case01 is solved.
-	Store.debug_reset()
 	Settings.solved.clear()
 	main.current._rebuild()
 	await _frames()
-	if Store.no_ads():
-		return _fail("no-ads owned after reset")
-	if main.current.find_child("Buy_noads", true, false) == null:
-		return _fail("no buy button for no-ads")
+	if main.current.find_child("Buy_noads", true, false) != null or main.current.find_child("RestoreButton", true, false) != null:
+		return _fail("case list exposes purchase controls")
 	var locked: Button = main.current.find_child("Case_case02", true, false)
 	if locked == null or locked.modulate.a > 0.9:
 		return _fail("case02 not shown as locked before case01 is solved")
@@ -345,32 +342,6 @@ func _run() -> void:
 	if main.current_name != "cases" or toast == null or not toast.visible:
 		return _fail("locked case tap gave no feedback")
 	await _shot("1c_locked_tap")
-	Store.purchase_finished.emit(Store.NO_ADS, false, "test")
-	await _frames()
-	var toast_label := toast.get_child(0) as Label
-	if toast_label.text != L10n.keep_tail(UiText.t("purchase_failed")):
-		return _fail("purchase failure did not replace the previous toast")
-	if toast.anchor_top <= 0.5 or toast.mouse_filter != Control.MOUSE_FILTER_IGNORE \
-			or toast_label.mouse_filter != Control.MOUSE_FILTER_IGNORE:
-		return _fail("toast position or input handling is wrong")
-	var fading_toast: Tween = main.current._toast_timer
-	fading_toast.pause()
-	var hold_time := clampf(2.3 + UiText.t("purchase_failed").length() * 0.028, 2.6, 4.5)
-	fading_toast.custom_step(hold_time + ScreenBase.TOAST_FADE_SECONDS * 0.5)
-	if not toast.visible or toast.modulate.a <= 0.0 or toast.modulate.a >= 1.0:
-		return _fail("toast did not fade before hiding")
-	Store.purchase_finished.emit(Store.NO_ADS, false, "test")
-	if not toast.visible or not is_equal_approx(toast.modulate.a, 1.0):
-		return _fail("replacement toast was not fully opaque")
-	await main.current._toast_timer.finished
-	if toast.visible:
-		return _fail("purchase failure toast did not dismiss")
-	main.current.buy("noads")
-	await _frames(3)
-	if not Store.no_ads() or main.current.find_child("Buy_noads", true, false) != null:
-		return _fail("debug purchase did not remove ads")
-	Store.debug_reset()
-	await _frames()
 	# Options: text size and language switch rebuild the screen.
 	main.go("options")
 	await _frames()
@@ -394,14 +365,12 @@ func _run() -> void:
 		return _fail("text size option did not apply")
 	if main.current.find_child("SupportButton", true, false) == null or main.current.find_child("ShareAppButton", true, false) == null:
 		return _fail("options has no support / share-with-friends button")
-	var no_ads_first: Node = main.current.find_child("NoAdsCard", true, false)
-	if not Store.no_ads() and (no_ads_first == null or no_ads_first.get_index() != 0):
-		return _fail("the no-ads offer is not at the top of Options")
+	if main.current.find_child("NoAdsCard", true, false) != null or main.current.find_child("RestoreButton", true, false) != null:
+		return _fail("options expose purchase controls")
 	main.current.share_app()
 	if main.current.share_status != "copied" or not main.current.share_text.ends_with(ShareCard.STORE_URL):
 		return _fail("share with friends did not give the link (%s)" % main.current.share_status)
 	await _shot("1d_options")
-	Store.debug_unlock(Store.NO_ADS)
 	Settings.solved["case01"] = true
 	Settings.ranks["case01"] = "S"
 	GameState.found_clues.append("small_bag")
@@ -422,9 +391,8 @@ func _run() -> void:
 	await _frames()
 	if is_instance_valid(reset_dialog) or not Settings.solved.is_empty() or not Settings.ranks.is_empty() \
 			or not GameState.found_clues.is_empty() or not GameState.case_id.is_empty() \
-			or not Store.no_ads() or Settings.text_size != 1:
-		return _fail("confirmed reset did not clear case progress or preserve purchases and settings")
-	Store.debug_reset()
+			or Settings.text_size != 1:
+		return _fail("confirmed reset did not clear case progress or preserve settings")
 	main.current.set_language("en")
 	await _frames()
 	if L10n.current() != "en" or main.current.find_child("BackButton", true, false).accessibility_name != "Back":
@@ -617,21 +585,15 @@ func _run() -> void:
 	await _frames()
 	inv = main.current
 
-	# Hint button: no ad plugin here, so the debug stand-in rewards at once. It stars the clue's
-	# camera and time slot and can jump straight to that clip.
 	var hint_clue := GameState.next_hint_clue()
 	if hint_clue == "":
 		return _fail("no hint available at the start")
-	inv._on_hint_ad("skipped", hint_clue)
-	inv._on_hint_ad("unavailable", hint_clue)
-	if not GameState.hint_clips.is_empty() or not GameState.hinted_clues.is_empty():
-		return _fail("an unfinished or unavailable ad revealed a clue")
 	inv.open_hint()
 	await _frames()
 	await _shot("3g_hint_offer")
 	var hint_go: Button = inv.find_child("HintGoButton", true, false)
-	if hint_go == null or hint_go.text != UiText.t("hint_watch_ad"):
-		return _fail("free investigation hint did not offer a rewarded ad")
+	if hint_go == null or hint_go.text != UiText.t("hint_show"):
+		return _fail("investigation hint was not immediately available")
 	var hint_close := inv.find_child("CloseHint", true, false) as Button
 	if hint_close == null or hint_close.get_global_rect().end.y > hint_go.get_global_rect().position.y:
 		return _fail("hint close button is not in the header")
@@ -657,7 +619,6 @@ func _run() -> void:
 	await _frames()
 	if inv.current_clip().get("id") != hint_clip.get("id"):
 		return _fail("hint jump went to %s" % inv.current_clip().get("id"))
-	Store.debug_unlock(Store.NO_ADS)
 	var ad_requests := Analytics.recent.filter(func(e): return e["name"] == "hint_requested").size()
 	for i in 2:
 		var paid_clue := GameState.next_hint_clue()
@@ -672,12 +633,7 @@ func _run() -> void:
 			return _fail("paid player did not receive a new hint")
 	if Analytics.recent.filter(func(e): return e["name"] == "hint_requested").size() != ad_requests:
 		return _fail("paid hints requested a video ad")
-	var continued := [false]
-	Ads.show_after_case(func(): continued[0] = true)
-	if not continued[0] or Analytics.last("interstitial_skipped").get("params", {}).get("reason") != "no_ads":
-		return _fail("paid player's automatic ad was not skipped")
 	inv._close_hint()
-	Store.debug_reset()
 	GameState.hint_clips.clear()
 
 	# Visit every clip and mark once.
@@ -1084,10 +1040,6 @@ func _run() -> void:
 		return _fail("first partial verdict tells too much or too little")
 	var expected_feedback := initial_feedback.text
 	await _shot("5b_verdict_partial")
-	pv._on_hint_ad_result("skipped")
-	pv._on_hint_ad_result("unavailable")
-	if GameState.verdict_revealed or pv.find_child("StarClip", true, false) != null:
-		return _fail("a failed or skipped ad revealed the verdict hints")
 	pv.find_child("VerdictHint", true, false).pressed.emit()
 	await _frames()
 	if (pv.find_child("StarClip", true, false) == null or pv.find_child("VerdictHint", true, false) != null
@@ -1114,8 +1066,6 @@ func _run() -> void:
 		if (repeat_feedback == null or repeat_feedback.text != expected_feedback or _verdict_exposes_answers()
 				or pv.find_child("StarClip", true, false) != null or GameState.verdict_revealed):
 			return _fail("repeated reports exposed details before an explicit hint")
-		if i == 1:
-			Store.debug_unlock(Store.NO_ADS)
 	ad_requests = Analytics.recent.filter(func(e): return e["name"] == "hint_requested").size()
 	var paid_verdict := pv.find_child("VerdictHint", true, false) as Button
 	if paid_verdict == null or paid_verdict.text != UiText.t("hint_show"):
@@ -1127,7 +1077,6 @@ func _run() -> void:
 		return _fail("paid verdict hint did not stay limited to footage or altered the draft")
 	if Analytics.recent.filter(func(e): return e["name"] == "hint_requested").size() != ad_requests:
 		return _fail("paid verdict requested an ad")
-	Store.debug_reset()
 	pv.find_child("ReviewReportButton", true, false).pressed.emit()
 	await _frames()
 	main.current.fill({"what": "left", "when": "t0310"}, {})
@@ -1229,8 +1178,8 @@ func _run() -> void:
 		return _fail("returning from the reconstruction replayed the result sound")
 	if Analytics.recent.filter(func(e): return e["name"] == "case_solved").size() != solved_count:
 		return _fail("returning to the verdict counted the solve twice")
-	for ev in ["prologue_skip", "case_start", "clue_found", "hint_requested", "hint_rewarded",
-			"report_submit", "case_solved", "purchase_start"]:
+	for ev in ["prologue_skip", "case_start", "clue_found", "hint_free",
+			"report_submit", "case_solved"]:
 		if Analytics.last(ev).is_empty():
 			return _fail("analytics event %s was not logged" % ev)
 	if Analytics.last("case_solved")["params"].get("case_id") != "case01":

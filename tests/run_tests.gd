@@ -25,31 +25,8 @@ func _initialize() -> void:
 	_test_watch_completion()
 	_test_recent_evidence_mark()
 	_test_keep_tail()
-	_test_store_events()
 	print("%d checks, %d failed" % [_count, _failures])
 	quit(1 if _failures > 0 else 0)
-
-
-func _test_store_events() -> void:
-	var store = load("res://scripts/autoload/store.gd").new()
-	store.products = [{"id": "noads", "store_id": "test.noads", "fallback_price": "¥300"}]
-	check(store.price("noads") == "", "purchase has no price before StoreKit responds")
-	store._handle_event({"type": "product_info", "result": "ok",
-		"ids": PackedStringArray(["test.noads"]), "localized_prices": PackedStringArray(["$1.99"])})
-	check(store.price("noads") == "$1.99", "reads StoreKit packed localized prices")
-	store.restore_status = "restore_wait"
-	store._handle_event({"type": "restore", "result": "completed"})
-	check(store.restore_status == "restore_empty", "finished restore with no purchase")
-	store.restore_status = "restore_wait"
-	store._handle_event({"type": "restore", "result": "error"})
-	check(store.restore_status == "restore_failed", "failed restore gives feedback")
-	store.restore_status = "restore_wait"
-	store.owned["noads"] = true
-	store._handle_event({"type": "restore", "result": "ok", "product_id": "test.noads"})
-	check(store.restore_status == "restore_wait", "restore waits for terminal StoreKit event")
-	store._handle_event({"type": "restore", "result": "completed"})
-	check(store.restore_status == "restore_done", "finished restore with purchase")
-	store.free()
 
 
 func check(cond: bool, what: String) -> void:
@@ -271,26 +248,14 @@ func _test_recent_evidence_mark() -> void:
 func _test_case_index() -> void:
 	var d = JSON.parse_string(FileAccess.get_file_as_string("res://data/cases/index.json"))
 	check(typeof(d) == TYPE_DICTIONARY, "index.json parses")
-	var products := {}
-	for p in d.get("products", []):
-		products[str(p.get("id", ""))] = true
-		check(str(p.get("store_id", "")).begins_with("jp.interest.cctv301."), "store id has bundle prefix")
-	var free := 0
+	check(not d.has("products"), "paid catalog has no in-app products")
+	check(d.get("cases", []).size() == 10, "paid catalog has all ten cases")
 	for e in d.get("cases", []):
-		var prod := str(e.get("product", ""))
-		var installed := FileAccess.file_exists(str(e.get("path", "")))
+		check(not e.has("product") and not e.get("wip", false), "case %s has no entitlement gate" % e.get("id"))
 		check(int(e.get("act", 0)) >= 1, "case %s has an act" % e.get("id"))
-		if not installed:
-			check(not str(e.get("teaser", "")).is_empty(), "coming case %s has a teaser" % e.get("id"))
-		elif prod == "":
-			free += 1
-		else:
-			check(products.has(prod), "case %s uses a known product" % e.get("id"))
-		if installed:
-			var c := CaseData.load_from_file(str(e["path"]))
-			check(c.is_valid(), "case %s is valid" % e.get("id"))
-			check(c.id == str(e.get("id")), "case %s id matches index" % e.get("id"))
-	check(free >= 1, "at least one free case")
+		var c := CaseData.load_from_file(str(e["path"]))
+		check(c.is_valid(), "case %s is valid" % e.get("id"))
+		check(c.id == str(e.get("id")), "case %s id matches index" % e.get("id"))
 	# Acts: every case's act is listed, acts run in order, and each act has a name.
 	var act_names := {}
 	for a in d.get("acts", []):
@@ -416,19 +381,6 @@ func _test_hint() -> void:
 			check(not cc.clip_by_id(str(cc.clue(h).get("clip", ""))).is_empty(),
 				"case %s hint %s has a clip" % [cc.id, h])
 			seen.append(h)
-	# The ad unit switches to Google's test unit in debug builds.
-	var ads = load("res://scripts/autoload/ads.gd")
-	check(str(ads.TEST_REWARDED_UNIT).begins_with("ca-app-pub-3940256099942544/"), "debug uses Google test unit")
-	check(str(ads.REWARDED_UNIT).begins_with("ca-app-pub-6762072012517736/"), "release uses the app's unit")
-	# Off iOS there are no consent popups: the first screen must not wait.
-	var ads_node: Node = ads.new()
-	ads_node._ready()
-	check(ads_node.consent_done, "consent is done at once without the iOS plugin")
-	check(not ads_node.is_ready(), "ordinary desktop launches have no rewarded ad")
-	var got := []
-	ads_node.show_rewarded(func(r: String) -> void: got.append(r))
-	check(got == ["unavailable"], "missing native ad gives no reward (got %s)" % [got])
-	ads_node.free()
 
 
 func _test_ui_bits() -> void:
