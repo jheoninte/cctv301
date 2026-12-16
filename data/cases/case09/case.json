@@ -109,18 +109,18 @@
       "camera": "C9",
       "slot": 1,
       "datetime": "2027-03-04T02:16:00",
-      "duration": 8,
+      "duration": 5.708333,
       "desc": "赤い帽子の女性が杖をついてバス停へ。作業服の人物は自販機のそばに立つ。",
       "anomalies": [
         {
           "clue": "red_cap_bus",
-          "start": 0.5,
-          "end": 4.4
+          "start": 0.1,
+          "end": 3.3
         },
         {
           "clue": "watcher",
-          "start": 4.55,
-          "end": 8
+          "start": 3.4,
+          "end": 5.6
         }
       ]
     },
