@@ -95,7 +95,7 @@
       "camera": "C2",
       "slot": 1,
       "datetime": "2027-02-26T11:20:05",
-      "duration": 8.916667,
+      "duration": 8.416667,
       "desc": "二人組は3階でも設備を通り過ぎ、応答がないドアの横にシールを貼る。",
       "anomalies": [
         {
@@ -106,7 +106,7 @@
         {
           "clue": "sticker_3f",
           "start": 6.8,
-          "end": 8.85
+          "end": 8.0
         }
       ]
     },
@@ -161,13 +161,13 @@
       "camera": "C7",
       "slot": 3,
       "datetime": "2027-02-27T14:01:32",
-      "duration": 4.875,
+      "duration": 3.541667,
       "desc": "私服の男が手帳に目を落としながら廊下を歩く。",
       "anomalies": [
         {
           "clue": "notebook_2f",
-          "start": 1.0,
-          "end": 4.8
+          "start": 0.1,
+          "end": 3.5
         }
       ]
     },
