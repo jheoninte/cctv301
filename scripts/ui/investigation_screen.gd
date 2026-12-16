@@ -254,8 +254,8 @@ func _ready() -> void:
 		ConsoleStyle.style_button(b, ConsoleStyle.panel(ConsoleStyle.EDGE, 0.0, ConsoleStyle.PANEL, 6, 8),
 			ConsoleStyle.panel(ConsoleStyle.CYAN, 0.45, Color(0.06, 0.2, 0.22, 0.96), 6, 8))
 		if cam.get("archive", false):
-			ConsoleStyle.style_button(b, ConsoleStyle.panel(UiKit.HINT, 0.65, ConsoleStyle.PANEL, 6, 8),
-				ConsoleStyle.panel(UiKit.HINT, 1.0, ConsoleStyle.PANEL_HI, 6, 8))
+			ConsoleStyle.style_button(b, ConsoleStyle.panel(ConsoleStyle.ARCHIVE, 0.5, ConsoleStyle.PANEL, 6, 8),
+				ConsoleStyle.panel(ConsoleStyle.ARCHIVE, 0.9, ConsoleStyle.PANEL_HI, 6, 8))
 		b.add_theme_color_override("font_color", ConsoleStyle.TEXT_DIM)
 		b.add_theme_color_override("font_pressed_color", ConsoleStyle.TEXT)
 		b.add_theme_color_override("font_hover_pressed_color", ConsoleStyle.TEXT)
@@ -432,7 +432,7 @@ func select(camera_id: String, slot: int) -> void:
 	current_slot = slot
 	var clip := c.clip_at(camera_id, slot)
 	var camera := c.camera(camera_id)
-	_bracket.color = ConsoleStyle.GOLD if camera.get("archive", false) else ConsoleStyle.CYAN
+	_bracket.color = ConsoleStyle.ARCHIVE if camera.get("archive", false) else ConsoleStyle.CYAN
 	_bracket.queue_redraw()
 	var video := c.video_path(clip)
 	# Placeholder clips have nothing to see, so they always show the description.

@@ -42,7 +42,7 @@
       "camera": "C1",
       "slot": 0,
       "datetime": "2027-03-04T02:13:46",
-      "duration": 18,
+      "duration": 16.916667,
       "desc": "灰色の作業服の人物が、腰に鍵束を下げて管理人室のほうへ向かう。その直後に映像が飛ぶ。",
       "anomalies": [
         {
@@ -53,7 +53,7 @@
         {
           "clue": "gap_0304",
           "start": 12.35,
-          "end": 18
+          "end": 16.8
         }
       ],
       "time_jump": {
@@ -179,19 +179,19 @@
       "id": "10",
       "camera": "C1",
       "slot": 3,
-      "datetime": "2027-03-04T10:00:00",
-      "duration": 8,
+      "datetime": "2027-03-04T10:00:02",
+      "duration": 6.416667,
       "desc": "赤い帽子の女性が102の郵便受けを開ける。作業服の男性が「管理人」の腕章をつけ、鍵束で掲示板を開ける。",
       "anomalies": [
         {
           "clue": "mailbox_102",
           "start": 0,
-          "end": 3.9
+          "end": 2.3
         },
         {
           "clue": "armband",
-          "start": 4,
-          "end": 8
+          "start": 2.4,
+          "end": 6.3
         }
       ]
     },
