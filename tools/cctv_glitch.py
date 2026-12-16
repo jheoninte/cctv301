@@ -6,6 +6,8 @@ buffering pixelation. usage:
   --blocky 0.3      chance per frame of light macroblock damage (dot break-up)
   --pixel 3.0:3     whole frame drops to coarse blocks for 3 frames (buffering)
   --from 5.0        --blocky only applies after this time
+  --lead 1.4        the first 1.4 s stutter, then freeze under heavy noise and jump to 1.4 s
+  --lead-hold 0.5   with --lead: last real frame shown before the freeze (default = lead)
 Frames stay at 24 fps; duration is unchanged."""
 import sys, subprocess, numpy as np, cv2
 a = sys.argv[1:]
@@ -29,6 +31,16 @@ for s in opts('--stall'):
 for s in opts('--pixel'):
     t, ln = s.split(':'); f0 = int(float(t) * 24)
     px.update(range(f0, min(N, f0 + int(ln))))
+L = opt('--lead', 0.0); LF = int(L * 24)
+HF = opt('--lead-hold', LF / 24) * 24  # last frame shown before the jump (hides what happens in between)
+HF = int(min(HF, LF))
+for j in range(min(LF, N)):
+    if j < HF:
+        idx[j] = j - j % 3; nz[j] = 2 if j % 4 else 1   # stuttering, damaged signal
+    elif j < LF - 3:
+        idx[j] = HF; nz[j] = 0                          # frozen under heavy noise
+    else:
+        idx[j] = LF; nz[j] = 1 if j < LF - 1 else 2
 P = opt('--blocky', 0.0); T0 = opt('--from', 0.0)
 def tear(o, strength):
     for _ in range(rng.integers(3, 7)):
