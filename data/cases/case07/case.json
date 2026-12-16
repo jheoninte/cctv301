@@ -87,7 +87,7 @@
     "evidence": {
       "into": ["door_ajar", "cat_402", "closed_402"],
       "how": ["red_tape", "box_moves", "box_out", "cat_402"],
-      "call": ["box_out"]
+      "call": ["box_out", "red_tape"]
     },
     "wrong_if": { "how": "front" }
   },
