@@ -45,9 +45,10 @@ func _ready() -> void:
 						return
 	var show_prologue := not Settings.prologue_seen or "--prologue" in OS.get_cmdline_user_args()
 	go("prologue" if show_prologue else "title")
-	if "--smoke" in OS.get_cmdline_user_args():
-		add_child(preload("res://tests/smoke_runner.gd").new())
-	elif "--demo" in OS.get_cmdline_user_args():
+	# Release exports can omit the development runners.
+	if "--smoke" in OS.get_cmdline_user_args() and ResourceLoader.exists("res://tests/smoke_runner.gd"):
+		add_child(load("res://tests/smoke_runner.gd").new())
+	elif "--demo" in OS.get_cmdline_user_args() and ResourceLoader.exists("res://tests/demo_runner.gd"):
 		add_child(load("res://tests/demo_runner.gd").new())
 
 
