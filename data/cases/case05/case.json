@@ -23,7 +23,7 @@
     {"id": "04", "camera": "C1", "slot": 1, "start": "01:05:12", "duration": 8.0, "desc": "紺色のジャンパーの男性が、タバコの箱を手にエレベーターから降り、外へ出ていく。", "anomalies": [{"clue": "smoker_out", "start": 1.0, "end": 6.5}]},
     {"id": "05", "camera": "C7", "slot": 1, "start": "01:05:50", "duration": 8.0, "desc": "203号室のドアが開き、女性が天井を見上げて顔をしかめる。", "anomalies": [{"clue": "looks_up", "start": 1.0, "end": 7.5}]},
     {"id": "06", "camera": "C2", "slot": 1, "start": "01:05:20", "duration": 8.0, "desc": "302号室のドアの横に、走る人の絵の大きな段ボールがたたんで立てかけてある。", "anomalies": [{"clue": "flat_box", "start": 0.5, "end": 7.5}], "source": "keyframe", "source_keyframe": "case05/C2_flatbox.jpg"},
-    {"id": "07", "camera": "C1", "slot": 2, "start": "01:09:04", "duration": 8.0, "desc": "コートの男性が外から鍵でオートロックを開けて入り、エレベーターへ向かう。", "anomalies": [{"clue": "enters_0109", "start": 1.5, "end": 8.0}]},
+    {"id": "07", "camera": "C1", "slot": 2, "start": "01:09:04", "duration": 5.833333, "desc": "コートの男性が外から鍵でオートロックを開けて入り、エレベーターへ向かう。", "anomalies": [{"clue": "enters_0109", "start": 0.2, "end": 5.7}]},
     {"id": "08", "camera": "C7", "slot": 2, "start": "01:10:05", "duration": 12.4583, "desc": "コートの男性がドアを開け、204号室に入る。", "anomalies": [{"clue": "arrives_2f", "start": 4.5, "end": 12.3}]},
     {"id": "09", "camera": "C2", "slot": 2, "start": "01:09:40", "duration": 8.0, "desc": "302号室から、首にタオルをかけた運動着の若い男性が出てくる。汗をぬぐい、深呼吸して部屋に戻る。", "anomalies": [{"clue": "sweaty", "start": 1.0, "end": 7.5}]},
     {"id": "10", "camera": "C1", "slot": 3, "start": "02:13:53", "time_jump": {"at": 6.5, "to": "02:18:00"}, "duration": 8.0, "desc": "無人のエントランス。", "anomalies": [{"clue": "time_skip", "start": 5.5, "end": 8.0}], "source": "keyframe", "effect": "steady"},
