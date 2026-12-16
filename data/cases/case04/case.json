@@ -17,7 +17,7 @@
   ],
   "slots": ["22:00", "23:30", "翌10:00", "翌23:50"],
   "clips": [
-    {"id": "01", "camera": "C1", "slot": 0, "start": "22:00:07", "duration": 7.041667, "desc": "配達員風の人物が手ぶらで入ってきて、顔を伏せたままエレベーターへ向かう。", "anomalies": [{"clue": "empty_hands", "start": 1.0, "end": 5.4}]},
+    {"id": "01", "camera": "C1", "slot": 0, "start": "22:00:07", "duration": 6.5, "desc": "配達員風の人物が手ぶらで入ってきて、顔を伏せたままエレベーターへ向かう。", "anomalies": [{"clue": "empty_hands", "start": 1.0, "end": 5.4}]},
     {"id": "02", "camera": "C2", "slot": 0, "start": "22:00:28", "duration": 8.0, "desc": "無人の3階外廊下。", "anomalies": [], "source": "keyframe", "effect": "steady"},
     {"id": "03", "camera": "C3", "slot": 0, "start": "22:00:52", "duration": 8.0, "desc": "無人の非常階段。", "anomalies": [], "source": "keyframe", "effect": "steady"},
     {"id": "04", "camera": "C1", "slot": 1, "start": "23:30:03", "duration": 8.0, "desc": "照明の落ちたエントランス。", "anomalies": [], "source": "keyframe", "effect": "dark"},
