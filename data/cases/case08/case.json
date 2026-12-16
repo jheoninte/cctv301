@@ -37,19 +37,19 @@
       "id": "01",
       "camera": "C7",
       "slot": 0,
-      "datetime": "2027-02-26T11:00:12",
-      "duration": 16.083333,
+      "datetime": "2027-02-26T11:00:14",
+      "duration": 13.208333,
       "desc": "203号室では住人が応答した。204号室では応答がなく、シールが貼られた。",
       "anomalies": [
         {
           "clue": "skip_2f",
           "start": 0,
-          "end": 3
+          "end": 2.5
         },
         {
           "clue": "sticker_2f",
-          "start": 12.625,
-          "end": 15.958333
+          "start": 11.0,
+          "end": 13.1
         }
       ]
     },
@@ -68,14 +68,14 @@
       "id": "03",
       "camera": "C1",
       "slot": 0,
-      "datetime": "2027-02-26T11:00:20",
-      "duration": 8,
+      "datetime": "2027-02-26T11:00:24",
+      "duration": 3.708333,
       "desc": "郵便受けにガス点検の案内が入る。",
       "anomalies": [
         {
           "clue": "gas_notice",
-          "start": 2,
-          "end": 6
+          "start": 0.2,
+          "end": 3.6
         }
       ]
     },
@@ -95,7 +95,7 @@
       "camera": "C2",
       "slot": 1,
       "datetime": "2027-02-26T11:20:05",
-      "duration": 11.708333,
+      "duration": 8.916667,
       "desc": "二人組は3階でも設備を通り過ぎ、応答がないドアの横にシールを貼る。",
       "anomalies": [
         {
@@ -105,8 +105,8 @@
         },
         {
           "clue": "sticker_3f",
-          "start": 8.0833,
-          "end": 11.4
+          "start": 6.8,
+          "end": 8.85
         }
       ]
     },
@@ -161,9 +161,15 @@
       "camera": "C7",
       "slot": 3,
       "datetime": "2027-02-27T14:01:32",
-      "duration": 3.5,
+      "duration": 4.875,
       "desc": "私服の男が手帳に目を落としながら廊下を歩く。",
-      "anomalies": []
+      "anomalies": [
+        {
+          "clue": "notebook_2f",
+          "start": 1.0,
+          "end": 4.8
+        }
+      ]
     },
     {
       "id": "11",
@@ -239,6 +245,12 @@
       "title": "14:00 · 共同玄関の中",
       "text": "私服の男が開いている共同玄関を通って中に入る。",
       "clip": "12"
+    },
+    {
+      "id": "notebook_2f",
+      "title": "14:01 · 2階の外廊下",
+      "text": "私服の男が手帳に目を落としながら、2階の外廊下を歩いてくる。",
+      "clip": "10"
     }
   ],
   "report": {
