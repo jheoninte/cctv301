@@ -72,7 +72,7 @@ func set_language(code: String) -> void:
 	Store.reload_index()
 
 
-## Forget case progress, ranks and the tutorial.
+## Forget case progress, ranks and the tutorial (purchases stay).
 func reset_progress() -> void:
 	solved.clear()
 	ranks.clear()

@@ -32,6 +32,7 @@ var coach: Coach
 var _mark_btn: Button
 var _hint_btn: Button
 var _hint: Control
+var _hint_ad_pending := false
 var _flying_photo: PanelContainer
 var _camera_text := {}  # camera id -> base button text (★ is added on top)
 var _report_btn: Button
@@ -211,7 +212,7 @@ func _ready() -> void:
 	hint_btn.name = "HintButton"
 	hint_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ConsoleStyle.style_button(hint_btn, ConsoleStyle.angled(ConsoleStyle.PANEL_HI, ConsoleStyle.EDGE, 0.0))
-	ConsoleStyle.set_icon(hint_btn, "star", 36, ConsoleStyle.GOLD)
+	ConsoleStyle.set_icon(hint_btn, "star" if Store.no_ads() else "video_ad", 36, ConsoleStyle.GOLD)
 	hint_btn.add_theme_font_size_override("font_size", 28)
 	hint_btn.add_theme_color_override("font_color", ConsoleStyle.GOLD)
 	hint_btn.add_theme_color_override("font_pressed_color", ConsoleStyle.GOLD)
@@ -916,22 +917,31 @@ func _close_detail() -> void:
 	_detail = null
 
 
-# --- Hint ----------------------------------------------------
+# --- Hint (rewarded ad) ----------------------------------------------------
 # The hint points at one clue the solution needs that the player has not found:
-# its camera tab and time slot get a ★ when the player requests a hint.
+# its camera tab and time slot get a ★ after the player earns the ad reward or uses the paid benefit.
 
 func open_hint() -> void:
+	if _hint_ad_pending:
+		return
 	_close_hint()
 	var clue_id := GameState.next_hint_clue()
-	var box := _hint_content()
+	var entitled := Store.no_ads()
+	var ad_unavailable := clue_id != "" and not entitled and not Ads.is_ready()
+	var box := _hint_content(ad_unavailable)
 	if clue_id == "":
 		box.add_child(UiKit.story_label(UiText.t("hint_none"), 26))
+	elif ad_unavailable:
+		Ads.preload_ad()
 	else:
-		box.add_child(UiKit.story_label(UiText.t("hint_offer_free"), 26))
-		var go := UiKit.button(UiText.t("hint_show"), 88)
+		box.add_child(UiKit.story_label(UiText.t("hint_offer_free" if entitled else "hint_offer"), 26))
+		var go := UiKit.button(UiText.t("hint_show" if entitled else "hint_watch_ad"), 88)
 		go.name = "HintGoButton"
 		go.add_theme_color_override("font_color", UiKit.HINT)
-		ConsoleStyle.set_icon(go, "star", 30, UiKit.HINT)
+		if entitled:
+			ConsoleStyle.set_icon(go, "star", 30, UiKit.HINT)
+		else:
+			go.icon = UiKit.ad_icon(30)
 		go.add_theme_constant_override("h_separation", 12)
 		go.pressed.connect(_on_hint_go)
 		box.add_child(go)
@@ -939,14 +949,36 @@ func open_hint() -> void:
 
 
 func _on_hint_go() -> void:
+	if _hint_ad_pending:
+		return
 	_close_hint()
 	var clue_id := GameState.next_hint_clue()
 	if clue_id == "":
 		return
 	player.pause()
 	_refresh_play_button()
-	Analytics.log_event("hint_free", {"case_id": GameState.case_id, "clue_id": clue_id})
-	give_hint(clue_id)
+	if Store.no_ads():
+		Analytics.log_event("hint_free", {"case_id": GameState.case_id, "clue_id": clue_id})
+		give_hint(clue_id)
+		return
+	Analytics.log_event("hint_requested", {"case_id": GameState.case_id})
+	_hint_ad_pending = true
+	Ads.show_rewarded(_on_hint_ad.bind(clue_id))
+
+
+func _on_hint_ad(result: String, clue_id: String) -> void:
+	_hint_ad_pending = false
+	if not is_inside_tree() or is_queued_for_deletion():
+		return
+	Analytics.log_event("hint_" + ("rewarded" if result == "rewarded" else
+		"ad_skipped" if result == "skipped" else "ad_unavailable"),
+		{"case_id": GameState.case_id, "clue_id": clue_id})
+	if result == "rewarded":
+		give_hint(clue_id)
+	elif result == "skipped":
+		_show_toast(UiText.t("hint_skipped"), UiKit.TEXT_DIM)
+	else:
+		_show_toast(UiText.t("hint_no_ad"), UiKit.TEXT_DIM)
 
 
 ## Put the ★ on the clue's camera and time slot and say where to look.
@@ -974,7 +1006,7 @@ func give_hint(clue_id: String) -> void:
 	_hint = _modal(box, _close_hint)
 
 
-func _hint_content() -> VBoxContainer:
+func _hint_content(ad_unavailable: bool = false) -> VBoxContainer:
 	var box := UiKit.vbox(18)
 	var header := HBoxContainer.new()
 	header.add_theme_constant_override("separation", 12)
@@ -987,7 +1019,12 @@ func _hint_content() -> VBoxContainer:
 	close.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	close.pressed.connect(_close_hint)
 	box.add_child(header)
-	header.add_child(close)
+	if ad_unavailable:
+		box.add_child(UiKit.story_label(UiText.t("hint_no_ad"), 26))
+		close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		box.add_child(close)
+	else:
+		header.add_child(close)
 	return box
 
 

@@ -32,6 +32,10 @@ func _ready() -> void:
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 	move_child(ConsoleStyle.add_background(self), bg.get_index() + 1)
+	# On iOS the ad consent / tracking popups come first; the prologue (music,
+	# typing, haptics) starts only after they are answered.
+	if not Ads.consent_done:
+		await Ads.consent_finished
 	if OS.is_debug_build():
 		for arg in OS.get_cmdline_user_args():
 			if arg.begins_with("--preview-case="):
@@ -45,11 +49,19 @@ func _ready() -> void:
 						return
 	var show_prologue := not Settings.prologue_seen or "--prologue" in OS.get_cmdline_user_args()
 	go("prologue" if show_prologue else "title")
-	# Release exports can omit the development runners.
-	if "--smoke" in OS.get_cmdline_user_args() and ResourceLoader.exists("res://tests/smoke_runner.gd"):
-		add_child(load("res://tests/smoke_runner.gd").new())
-	elif "--demo" in OS.get_cmdline_user_args() and ResourceLoader.exists("res://tests/demo_runner.gd"):
-		add_child(load("res://tests/demo_runner.gd").new())
+	var args := OS.get_cmdline_user_args()
+	if "--smoke" in args:
+		_start_dev_runner("smoke")
+	elif "--demo" in args:
+		_start_dev_runner("demo")
+
+
+## The export compiler can turn a literal load path into a preload.
+## Resolve these development-only scripts at runtime.
+func _start_dev_runner(runner: String) -> void:
+	var path := "res://tests/%s_runner.gd" % runner
+	if ResourceLoader.exists(path):
+		add_child(ResourceLoader.load(path).new())
 
 
 func go(screen_name: String) -> void:

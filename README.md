@@ -32,6 +32,19 @@ godot --headless --path . --export-debug "Android Paid" builds/CCTV301-Android-P
 
 스토어용으로 내보낼 때는 배포 키를 Android 프리셋에 설정하고 `--export-release`를 사용한다.
 
+## 원스토어 및 Xiaomi 무료판
+
+원스토어와 Xiaomi는 무료 게임과 리워드 광고, 사건 해결 후 전면 광고를 사용한다. 광고 제거 인앱 상품은 원스토어판에서 제공한다. 두 Gradle 프리셋은 패키지 ID `jp.interest.cctv301`를 공유한다. 기존 유료판 소스와 APK는 `codex/android-paid` 브랜치를 참조한다.
+
+출시 빌드에는 배포 서명과 Android AdMob 앱 ID 및 리워드·전면 광고 단위 ID가 필요하다. Android 디버그 빌드는 Google 테스트 광고 단위를 사용한다. 배포 환경을 갖춘 뒤 `tools/export_presets.android-stores.cfg`를 로컬 `export_presets.cfg`로 사용한다.
+
+원스토어 프리셋은 `tools/android_store/build-billing.ps1`로 빌드한 플러그인을 사용한다. `-Market one-store`, Android SDK의 `platforms/android-36/android.jar`를 가리키는 `-AndroidJar`, Gradle 내보내기 템플릿의 Godot AAR을 가리키는 `-GodotAar`를 지정한다. 원스토어 콘솔의 해당 앱에 표시되는 IAP 공개 키는 내보낼 때 `CCTV301_ONESTORE_PUBLIC_KEY` 환경 변수로 설정한다.
+
+```powershell
+godot --headless --path . --export-release "ONE Store" builds/CCTV301-ONEStore.apk
+godot --headless --path . --export-release "Xiaomi GetApps" builds/CCTV301-Xiaomi.apk
+```
+
 ## 테스트
 
 ```

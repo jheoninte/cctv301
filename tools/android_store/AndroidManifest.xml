@@ -1,0 +1,15 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="jp.interest.cctv301.billing">
+    <queries>
+        <intent>
+            <action android:name="com.onestore.ipc.iap.IapService.ACTION" />
+        </intent>
+        <intent>
+            <action android:name="com.gaa.extern.iap.GlobalInAppService.ACTION" />
+        </intent>
+    </queries>
+    <application>
+        <meta-data android:name="org.godotengine.plugin.v2.CctvOneStoreBilling"
+            android:value="jp.interest.cctv301.billing.OneStoreBilling" />
+    </application>
+</manifest>

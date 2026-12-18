@@ -15,6 +15,7 @@ var _recap_done := false
 var _new_result := false
 var _result_announced := false
 var _hint_actions: VBoxContainer
+var _hint_ad_pending := false
 
 
 func _ready() -> void:
@@ -119,13 +120,13 @@ func _ready() -> void:
 			next_button = UiKit.button(UiText.t("next_case"), 100)
 			ConsoleStyle.primary(next_button, "next")
 			if act_ends:
-				next_button.pressed.connect(navigate.emit.bind("interlude"))
+				next_button.pressed.connect(func(): _after_ad(navigate.emit.bind("interlude")))
 			else:
-				next_button.pressed.connect(_go_next.bind(nxt))
+				next_button.pressed.connect(func(): _after_ad(_go_next.bind(nxt)))
 			var files := UiKit.button(UiText.t("to_cases"), 76)
 			files.name = "FilesButton"
 			files.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			files.pressed.connect(navigate.emit.bind("cases"))
+			files.pressed.connect(func(): _after_ad(navigate.emit.bind("cases")))
 			row.add_child(files)
 			footer.add_child(row)
 			footer.add_child(next_button)
@@ -134,7 +135,7 @@ func _ready() -> void:
 			footer.add_child(row)
 			next_button = UiKit.button(UiText.t("to_cases"), 100)
 			ConsoleStyle.primary(next_button, "folder")
-			next_button.pressed.connect(navigate.emit.bind("cases"))
+			next_button.pressed.connect(func(): _after_ad(navigate.emit.bind("cases")))
 	else:
 		var report := ConsoleStyle.console_button(UiText.t("verdict_review_report"), "report", 82)
 		report.name = "ReviewReportButton"
@@ -267,20 +268,45 @@ func _build_hint_actions() -> void:
 	if GameState.verdict_revealed:
 		_add_star_clips(_hint_actions)
 	elif not GameState.last_verdict.get("hint_clips", []).is_empty():
-		var button := UiKit.button(UiText.t("hint_show"), 80)
+		var entitled := Store.no_ads()
+		var button := UiKit.button(UiText.t("hint_show" if entitled else "hint_watch_ad"), 80)
 		button.name = "VerdictHint"
 		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		button.add_theme_color_override("font_color", UiKit.HINT)
-		ConsoleStyle.set_icon(button, "star", 30, UiKit.HINT)
+		if entitled:
+			ConsoleStyle.set_icon(button, "star", 30, UiKit.HINT)
+		else:
+			button.icon = UiKit.ad_icon(30)
 		button.add_theme_constant_override("h_separation", 12)
 		button.pressed.connect(_request_hint)
 		_hint_actions.add_child(button)
 
 
 func _request_hint() -> void:
-	if GameState.verdict_revealed:
+	if _hint_ad_pending or GameState.verdict_revealed:
 		return
-	Analytics.log_event("hint_free", {"case_id": GameState.case_id, "where": "verdict"})
+	if Store.no_ads():
+		Analytics.log_event("hint_free", {"case_id": GameState.case_id, "where": "verdict"})
+		_reveal_hint()
+		return
+	_hint_ad_pending = true
+	Analytics.log_event("hint_requested", {"case_id": GameState.case_id, "where": "verdict"})
+	Ads.show_rewarded(_on_hint_ad_result)
+
+
+func _on_hint_ad_result(result: String) -> void:
+	_hint_ad_pending = false
+	if not is_inside_tree() or is_queued_for_deletion():
+		return
+	if result == "rewarded":
+		Analytics.log_event("hint_rewarded", {"case_id": GameState.case_id, "where": "verdict"})
+		_reveal_hint()
+	else:
+		_show_toast(UiText.t("hint_skipped" if result == "skipped" else "hint_no_ad"), UiKit.TEXT_DIM)
+
+
+func _reveal_hint() -> void:
+	_dismiss_toast()
 	GameState.reveal_verdict()
 	Sfx.play("card")
 	Haptics.play("switch")
@@ -326,6 +352,18 @@ func next_case() -> Dictionary:
 		if str(e.get("id", "")) == GameState.case_id:
 			found = true
 	return {}
+
+
+## The only forced ad in the game: once, when leaving a solved case.
+var _ad_shown := false
+
+
+func _after_ad(then: Callable) -> void:
+	if _ad_shown:
+		then.call()
+		return
+	_ad_shown = true
+	Ads.show_after_case(then)
 
 
 func _go_next(entry: Dictionary) -> void:
